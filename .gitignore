@@ -62,9 +62,7 @@ key.properties
 # Widget Preview
 .widget_preview/
 
-# Local working docs / notes (not source)
-*.docx
-*.doc
+# Temp / editor junk
 *.tmp
 *.bak
 ~$*
