@@ -1,0 +1,1533 @@
+{
+  "categories": [
+    "Popular",
+    "Film",
+    "Instant",
+    "Bright",
+    "Dark",
+    "B&W",
+    "Warm",
+    "Vintage",
+    "Cool",
+    "Autumn",
+    "Retro",
+    "Cinematic",
+    "Pop",
+    "Travel"
+  ],
+  "lutSize": 64,
+  "filters": [
+    {
+      "id": "coast",
+      "name": "Amalfi",
+      "categories": [
+        "Popular"
+      ],
+      "lut": "coast.png",
+      "defaultIntensity": 0.9,
+      "grain": {
+        "amount": 0.0,
+        "size": 1.0
+      },
+      "bloom": {
+        "intensity": 0.0,
+        "radius": 0.02
+      },
+      "vignette": {
+        "intensity": 0.0,
+        "radius": 0.8
+      }
+    },
+    {
+      "id": "reel",
+      "name": "Film 200",
+      "categories": [
+        "Popular"
+      ],
+      "lut": "reel.png",
+      "defaultIntensity": 0.35,
+      "grain": {
+        "amount": 0.0,
+        "size": 1.0
+      },
+      "bloom": {
+        "intensity": 0.0,
+        "radius": 0.02
+      },
+      "vignette": {
+        "intensity": 0.0,
+        "radius": 0.8
+      }
+    },
+    {
+      "id": "lilac",
+      "name": "Kodak",
+      "categories": [
+        "Popular"
+      ],
+      "lut": "lilac.png",
+      "defaultIntensity": 0.7,
+      "grain": {
+        "amount": 0.0,
+        "size": 1.0
+      },
+      "bloom": {
+        "intensity": 0.0,
+        "radius": 0.02
+      },
+      "vignette": {
+        "intensity": 0.0,
+        "radius": 0.8
+      }
+    },
+    {
+      "id": "bask",
+      "name": "Sunkissed",
+      "categories": [
+        "Popular"
+      ],
+      "lut": "bask.png",
+      "defaultIntensity": 0.7,
+      "grain": {
+        "amount": 0.0,
+        "size": 1.0
+      },
+      "bloom": {
+        "intensity": 0.0,
+        "radius": 0.02
+      },
+      "vignette": {
+        "intensity": 0.0,
+        "radius": 0.8
+      }
+    },
+    {
+      "id": "honey",
+      "name": "Gold200",
+      "categories": [
+        "Popular"
+      ],
+      "lut": "honey.png",
+      "defaultIntensity": 0.7,
+      "grain": {
+        "amount": 0.0,
+        "size": 1.0
+      },
+      "bloom": {
+        "intensity": 0.0,
+        "radius": 0.02
+      },
+      "vignette": {
+        "intensity": 0.0,
+        "radius": 0.8
+      }
+    },
+    {
+      "id": "peach",
+      "name": "Cutie",
+      "categories": [
+        "Popular"
+      ],
+      "lut": "peach.png",
+      "defaultIntensity": 0.7,
+      "grain": {
+        "amount": 0.0,
+        "size": 1.0
+      },
+      "bloom": {
+        "intensity": 0.0,
+        "radius": 0.02
+      },
+      "vignette": {
+        "intensity": 0.0,
+        "radius": 0.8
+      }
+    },
+    {
+      "id": "hush",
+      "name": "Cine Fade",
+      "categories": [
+        "Film"
+      ],
+      "lut": "hush.png",
+      "defaultIntensity": 0.8,
+      "grain": {
+        "amount": 0.0,
+        "size": 1.0
+      },
+      "bloom": {
+        "intensity": 0.0,
+        "radius": 0.02
+      },
+      "vignette": {
+        "intensity": 0.0,
+        "radius": 0.8
+      }
+    },
+    {
+      "id": "linen",
+      "name": "Portra 800",
+      "categories": [
+        "Film"
+      ],
+      "lut": "linen.png",
+      "defaultIntensity": 0.7,
+      "grain": {
+        "amount": 0.0,
+        "size": 1.0
+      },
+      "bloom": {
+        "intensity": 0.0,
+        "radius": 0.02
+      },
+      "vignette": {
+        "intensity": 0.0,
+        "radius": 0.8
+      }
+    },
+    {
+      "id": "toast",
+      "name": "Portra Warm",
+      "categories": [
+        "Film"
+      ],
+      "lut": "toast.png",
+      "defaultIntensity": 0.7,
+      "grain": {
+        "amount": 0.0,
+        "size": 1.0
+      },
+      "bloom": {
+        "intensity": 0.0,
+        "radius": 0.02
+      },
+      "vignette": {
+        "intensity": 0.0,
+        "radius": 0.8
+      }
+    },
+    {
+      "id": "prism",
+      "name": "Kodak Color",
+      "categories": [
+        "Film"
+      ],
+      "lut": "prism.png",
+      "defaultIntensity": 0.7,
+      "grain": {
+        "amount": 0.0,
+        "size": 1.0
+      },
+      "bloom": {
+        "intensity": 0.0,
+        "radius": 0.02
+      },
+      "vignette": {
+        "intensity": 0.0,
+        "radius": 0.8
+      }
+    },
+    {
+      "id": "meadow",
+      "name": "Fuji Film",
+      "categories": [
+        "Film"
+      ],
+      "lut": "meadow.png",
+      "defaultIntensity": 0.7,
+      "grain": {
+        "amount": 0.0,
+        "size": 1.0
+      },
+      "bloom": {
+        "intensity": 0.0,
+        "radius": 0.02
+      },
+      "vignette": {
+        "intensity": 0.0,
+        "radius": 0.8
+      }
+    },
+    {
+      "id": "rosy",
+      "name": "Blush",
+      "categories": [
+        "Film"
+      ],
+      "lut": "rosy.png",
+      "defaultIntensity": 0.7,
+      "grain": {
+        "amount": 0.0,
+        "size": 1.0
+      },
+      "bloom": {
+        "intensity": 0.0,
+        "radius": 0.02
+      },
+      "vignette": {
+        "intensity": 0.0,
+        "radius": 0.8
+      }
+    },
+    {
+      "id": "clover",
+      "name": "Fuji Provia",
+      "categories": [
+        "Film"
+      ],
+      "lut": "clover.png",
+      "defaultIntensity": 0.7,
+      "grain": {
+        "amount": 0.0,
+        "size": 1.0
+      },
+      "bloom": {
+        "intensity": 0.0,
+        "radius": 0.02
+      },
+      "vignette": {
+        "intensity": 0.0,
+        "radius": 0.8
+      }
+    },
+    {
+      "id": "grove",
+      "name": "Film 300",
+      "categories": [
+        "Film"
+      ],
+      "lut": "grove.png",
+      "defaultIntensity": 0.7,
+      "grain": {
+        "amount": 0.0,
+        "size": 1.0
+      },
+      "bloom": {
+        "intensity": 0.0,
+        "radius": 0.02
+      },
+      "vignette": {
+        "intensity": 0.0,
+        "radius": 0.8
+      }
+    },
+    {
+      "id": "click",
+      "name": "Snapshot",
+      "categories": [
+        "Instant"
+      ],
+      "lut": "click.png",
+      "defaultIntensity": 0.7,
+      "grain": {
+        "amount": 0.0,
+        "size": 1.0
+      },
+      "bloom": {
+        "intensity": 0.0,
+        "radius": 0.02
+      },
+      "vignette": {
+        "intensity": 0.0,
+        "radius": 0.8
+      }
+    },
+    {
+      "id": "print",
+      "name": "Polaroid",
+      "categories": [
+        "Instant"
+      ],
+      "lut": "print.png",
+      "defaultIntensity": 0.7,
+      "grain": {
+        "amount": 0.0,
+        "size": 1.0
+      },
+      "bloom": {
+        "intensity": 0.0,
+        "radius": 0.02
+      },
+      "vignette": {
+        "intensity": 0.0,
+        "radius": 0.8
+      }
+    },
+    {
+      "id": "russet",
+      "name": "Vintage Fox",
+      "categories": [
+        "Instant"
+      ],
+      "lut": "russet.png",
+      "defaultIntensity": 0.7,
+      "grain": {
+        "amount": 0.0,
+        "size": 1.0
+      },
+      "bloom": {
+        "intensity": 0.0,
+        "radius": 0.02
+      },
+      "vignette": {
+        "intensity": 0.0,
+        "radius": 0.8
+      }
+    },
+    {
+      "id": "amber",
+      "name": "Golden",
+      "categories": [
+        "Instant"
+      ],
+      "lut": "amber.png",
+      "defaultIntensity": 0.7,
+      "grain": {
+        "amount": 0.0,
+        "size": 1.0
+      },
+      "bloom": {
+        "intensity": 0.0,
+        "radius": 0.02
+      },
+      "vignette": {
+        "intensity": 0.113,
+        "radius": 0.8
+      }
+    },
+    {
+      "id": "breeze",
+      "name": "Fresh",
+      "categories": [
+        "Bright"
+      ],
+      "lut": "breeze.png",
+      "defaultIntensity": 0.3,
+      "grain": {
+        "amount": 0.0,
+        "size": 1.0
+      },
+      "bloom": {
+        "intensity": 0.0,
+        "radius": 0.02
+      },
+      "vignette": {
+        "intensity": 0.0,
+        "radius": 0.8
+      }
+    },
+    {
+      "id": "samba",
+      "name": "Rio",
+      "categories": [
+        "Bright"
+      ],
+      "lut": "samba.png",
+      "defaultIntensity": 0.7,
+      "grain": {
+        "amount": 0.0,
+        "size": 1.0
+      },
+      "bloom": {
+        "intensity": 0.0,
+        "radius": 0.02
+      },
+      "vignette": {
+        "intensity": 0.0,
+        "radius": 0.8
+      }
+    },
+    {
+      "id": "crisp",
+      "name": "Cool Air",
+      "categories": [
+        "Bright"
+      ],
+      "lut": "crisp.png",
+      "defaultIntensity": 0.3,
+      "grain": {
+        "amount": 0.0,
+        "size": 1.0
+      },
+      "bloom": {
+        "intensity": 0.0,
+        "radius": 0.02
+      },
+      "vignette": {
+        "intensity": 0.0,
+        "radius": 0.8
+      }
+    },
+    {
+      "id": "punch",
+      "name": "HDR Color",
+      "categories": [
+        "Bright"
+      ],
+      "lut": "punch.png",
+      "defaultIntensity": 0.5,
+      "grain": {
+        "amount": 0.0,
+        "size": 1.0
+      },
+      "bloom": {
+        "intensity": 0.0,
+        "radius": 0.02
+      },
+      "vignette": {
+        "intensity": 0.0,
+        "radius": 0.8
+      }
+    },
+    {
+      "id": "synth",
+      "name": "Vaporwave",
+      "categories": [
+        "Bright"
+      ],
+      "lut": "synth.png",
+      "defaultIntensity": 0.7,
+      "grain": {
+        "amount": 0.0,
+        "size": 1.0
+      },
+      "bloom": {
+        "intensity": 0.0,
+        "radius": 0.02
+      },
+      "vignette": {
+        "intensity": 0.0,
+        "radius": 0.8
+      }
+    },
+    {
+      "id": "spectra",
+      "name": "Infrared",
+      "categories": [
+        "Bright"
+      ],
+      "lut": "spectra.png",
+      "defaultIntensity": 0.7,
+      "grain": {
+        "amount": 0.0,
+        "size": 1.0
+      },
+      "bloom": {
+        "intensity": 0.0,
+        "radius": 0.02
+      },
+      "vignette": {
+        "intensity": 0.0,
+        "radius": 0.8
+      }
+    },
+    {
+      "id": "shadow",
+      "name": "Midnight",
+      "categories": [
+        "Dark"
+      ],
+      "lut": "shadow.png",
+      "defaultIntensity": 0.7,
+      "grain": {
+        "amount": 0.0,
+        "size": 1.0
+      },
+      "bloom": {
+        "intensity": 0.0,
+        "radius": 0.02
+      },
+      "vignette": {
+        "intensity": 0.0,
+        "radius": 0.8
+      }
+    },
+    {
+      "id": "gloam",
+      "name": "Twilight",
+      "categories": [
+        "Dark"
+      ],
+      "lut": "gloam.png",
+      "defaultIntensity": 0.7,
+      "grain": {
+        "amount": 0.0,
+        "size": 1.0
+      },
+      "bloom": {
+        "intensity": 0.0,
+        "radius": 0.02
+      },
+      "vignette": {
+        "intensity": 0.0,
+        "radius": 0.8
+      }
+    },
+    {
+      "id": "runway",
+      "name": "Fashion",
+      "categories": [
+        "Dark"
+      ],
+      "lut": "runway.png",
+      "defaultIntensity": 0.7,
+      "grain": {
+        "amount": 0.0,
+        "size": 1.0
+      },
+      "bloom": {
+        "intensity": 0.0,
+        "radius": 0.02
+      },
+      "vignette": {
+        "intensity": 0.101,
+        "radius": 0.8
+      }
+    },
+    {
+      "id": "mono",
+      "name": "BW Film",
+      "categories": [
+        "B&W"
+      ],
+      "lut": "mono.png",
+      "defaultIntensity": 0.95,
+      "grain": {
+        "amount": 0.0,
+        "size": 1.0
+      },
+      "bloom": {
+        "intensity": 0.0,
+        "radius": 0.02
+      },
+      "vignette": {
+        "intensity": 0.0,
+        "radius": 0.8
+      }
+    },
+    {
+      "id": "silver",
+      "name": "Instant BW",
+      "categories": [
+        "B&W"
+      ],
+      "lut": "silver.png",
+      "defaultIntensity": 0.95,
+      "grain": {
+        "amount": 0.0,
+        "size": 1.0
+      },
+      "bloom": {
+        "intensity": 0.0,
+        "radius": 0.02
+      },
+      "vignette": {
+        "intensity": 0.0,
+        "radius": 0.8
+      }
+    },
+    {
+      "id": "granite",
+      "name": "Neopan",
+      "categories": [
+        "B&W"
+      ],
+      "lut": "granite.png",
+      "defaultIntensity": 0.95,
+      "grain": {
+        "amount": 0.0,
+        "size": 1.0
+      },
+      "bloom": {
+        "intensity": 0.0,
+        "radius": 0.02
+      },
+      "vignette": {
+        "intensity": 0.0,
+        "radius": 0.8
+      }
+    },
+    {
+      "id": "ink",
+      "name": "Noir",
+      "categories": [
+        "B&W"
+      ],
+      "lut": "ink.png",
+      "defaultIntensity": 0.95,
+      "grain": {
+        "amount": 0.0,
+        "size": 1.0
+      },
+      "bloom": {
+        "intensity": 0.0,
+        "radius": 0.02
+      },
+      "vignette": {
+        "intensity": 0.0,
+        "radius": 0.8
+      }
+    },
+    {
+      "id": "sunlit",
+      "name": "Golden Glow",
+      "categories": [
+        "Warm"
+      ],
+      "lut": "sunlit.png",
+      "defaultIntensity": 0.7,
+      "grain": {
+        "amount": 0.0,
+        "size": 1.0
+      },
+      "bloom": {
+        "intensity": 0.0,
+        "radius": 0.02
+      },
+      "vignette": {
+        "intensity": 0.0,
+        "radius": 0.8
+      }
+    },
+    {
+      "id": "dune",
+      "name": "Desert Heat",
+      "categories": [
+        "Warm"
+      ],
+      "lut": "dune.png",
+      "defaultIntensity": 0.7,
+      "grain": {
+        "amount": 0.0,
+        "size": 1.0
+      },
+      "bloom": {
+        "intensity": 0.0,
+        "radius": 0.02
+      },
+      "vignette": {
+        "intensity": 0.0,
+        "radius": 0.8
+      }
+    },
+    {
+      "id": "cedar",
+      "name": "Beachwood",
+      "categories": [
+        "Warm"
+      ],
+      "lut": "cedar.png",
+      "defaultIntensity": 0.7,
+      "grain": {
+        "amount": 0.0,
+        "size": 1.0
+      },
+      "bloom": {
+        "intensity": 0.0,
+        "radius": 0.02
+      },
+      "vignette": {
+        "intensity": 0.0,
+        "radius": 0.8
+      }
+    },
+    {
+      "id": "surf",
+      "name": "Cali Vibes",
+      "categories": [
+        "Warm"
+      ],
+      "lut": "surf.png",
+      "defaultIntensity": 0.7,
+      "grain": {
+        "amount": 0.0,
+        "size": 1.0
+      },
+      "bloom": {
+        "intensity": 0.0,
+        "radius": 0.02
+      },
+      "vignette": {
+        "intensity": 0.0,
+        "radius": 0.8
+      }
+    },
+    {
+      "id": "plum",
+      "name": "Neon",
+      "categories": [
+        "Vintage"
+      ],
+      "lut": "plum.png",
+      "defaultIntensity": 0.85,
+      "grain": {
+        "amount": 0.0,
+        "size": 1.0
+      },
+      "bloom": {
+        "intensity": 0.0,
+        "radius": 0.02
+      },
+      "vignette": {
+        "intensity": 0.0,
+        "radius": 0.8
+      }
+    },
+    {
+      "id": "mint",
+      "name": "35mm",
+      "categories": [
+        "Vintage"
+      ],
+      "lut": "mint.png",
+      "defaultIntensity": 0.95,
+      "grain": {
+        "amount": 0.433,
+        "size": 1.0
+      },
+      "bloom": {
+        "intensity": 0.0,
+        "radius": 0.02
+      },
+      "vignette": {
+        "intensity": 0.0,
+        "radius": 0.8
+      }
+    },
+    {
+      "id": "aura",
+      "name": "Halo",
+      "categories": [
+        "Vintage"
+      ],
+      "lut": "aura.png",
+      "defaultIntensity": 0.55,
+      "grain": {
+        "amount": 0.0,
+        "size": 1.0
+      },
+      "bloom": {
+        "intensity": 0.0,
+        "radius": 0.02
+      },
+      "vignette": {
+        "intensity": 0.0,
+        "radius": 0.8
+      }
+    },
+    {
+      "id": "gilt",
+      "name": "Gold Haze",
+      "categories": [
+        "Vintage"
+      ],
+      "lut": "gilt.png",
+      "defaultIntensity": 0.7,
+      "grain": {
+        "amount": 0.0,
+        "size": 1.0
+      },
+      "bloom": {
+        "intensity": 0.0,
+        "radius": 0.02
+      },
+      "vignette": {
+        "intensity": 0.0,
+        "radius": 0.8
+      }
+    },
+    {
+      "id": "chalk",
+      "name": "Frost Matte",
+      "categories": [
+        "Vintage"
+      ],
+      "lut": "chalk.png",
+      "defaultIntensity": 0.7,
+      "grain": {
+        "amount": 0.0,
+        "size": 1.0
+      },
+      "bloom": {
+        "intensity": 0.0,
+        "radius": 0.02
+      },
+      "vignette": {
+        "intensity": 0.0,
+        "radius": 0.8
+      }
+    },
+    {
+      "id": "saffron",
+      "name": "Fuji 400",
+      "categories": [
+        "Vintage"
+      ],
+      "lut": "saffron.png",
+      "defaultIntensity": 0.7,
+      "grain": {
+        "amount": 0.0,
+        "size": 1.0
+      },
+      "bloom": {
+        "intensity": 0.35,
+        "radius": 0.03
+      },
+      "vignette": {
+        "intensity": 0.096,
+        "radius": 0.8
+      }
+    },
+    {
+      "id": "glacier",
+      "name": "Ice Cool",
+      "categories": [
+        "Cool"
+      ],
+      "lut": "glacier.png",
+      "defaultIntensity": 0.7,
+      "grain": {
+        "amount": 0.0,
+        "size": 1.0
+      },
+      "bloom": {
+        "intensity": 0.0,
+        "radius": 0.02
+      },
+      "vignette": {
+        "intensity": 0.0,
+        "radius": 0.8
+      }
+    },
+    {
+      "id": "cobalt",
+      "name": "Blue Hour",
+      "categories": [
+        "Cool"
+      ],
+      "lut": "cobalt.png",
+      "defaultIntensity": 0.7,
+      "grain": {
+        "amount": 0.0,
+        "size": 1.0
+      },
+      "bloom": {
+        "intensity": 0.0,
+        "radius": 0.02
+      },
+      "vignette": {
+        "intensity": 0.0,
+        "radius": 0.8
+      }
+    },
+    {
+      "id": "arctic",
+      "name": "Frozen Blue",
+      "categories": [
+        "Cool"
+      ],
+      "lut": "arctic.png",
+      "defaultIntensity": 0.7,
+      "grain": {
+        "amount": 0.0,
+        "size": 1.0
+      },
+      "bloom": {
+        "intensity": 0.0,
+        "radius": 0.02
+      },
+      "vignette": {
+        "intensity": 0.0,
+        "radius": 0.8
+      }
+    },
+    {
+      "id": "slate",
+      "name": "Cool Grey",
+      "categories": [
+        "Cool"
+      ],
+      "lut": "slate.png",
+      "defaultIntensity": 0.7,
+      "grain": {
+        "amount": 0.0,
+        "size": 1.0
+      },
+      "bloom": {
+        "intensity": 0.0,
+        "radius": 0.02
+      },
+      "vignette": {
+        "intensity": 0.0,
+        "radius": 0.8
+      }
+    },
+    {
+      "id": "lush",
+      "name": "Velvia",
+      "categories": [
+        "Autumn"
+      ],
+      "lut": "lush.png",
+      "defaultIntensity": 0.7,
+      "grain": {
+        "amount": 0.0,
+        "size": 1.0
+      },
+      "bloom": {
+        "intensity": 0.0,
+        "radius": 0.02
+      },
+      "vignette": {
+        "intensity": 0.08,
+        "radius": 0.8
+      }
+    },
+    {
+      "id": "chroma",
+      "name": "Ektachrome",
+      "categories": [
+        "Autumn"
+      ],
+      "lut": "chroma.png",
+      "defaultIntensity": 0.7,
+      "grain": {
+        "amount": 0.0,
+        "size": 1.0
+      },
+      "bloom": {
+        "intensity": 0.0,
+        "radius": 0.02
+      },
+      "vignette": {
+        "intensity": 0.0,
+        "radius": 0.8
+      }
+    },
+    {
+      "id": "regal",
+      "name": "Elite",
+      "categories": [
+        "Autumn"
+      ],
+      "lut": "regal.png",
+      "defaultIntensity": 0.7,
+      "grain": {
+        "amount": 0.0,
+        "size": 1.0
+      },
+      "bloom": {
+        "intensity": 0.0,
+        "radius": 0.02
+      },
+      "vignette": {
+        "intensity": 0.0,
+        "radius": 0.8
+      }
+    },
+    {
+      "id": "harvest",
+      "name": "Maple",
+      "categories": [
+        "Autumn"
+      ],
+      "lut": "harvest.png",
+      "defaultIntensity": 0.7,
+      "grain": {
+        "amount": 0.0,
+        "size": 1.0
+      },
+      "bloom": {
+        "intensity": 0.0,
+        "radius": 0.02
+      },
+      "vignette": {
+        "intensity": 0.0,
+        "radius": 0.8
+      }
+    },
+    {
+      "id": "frame",
+      "name": "16mm",
+      "categories": [
+        "Autumn"
+      ],
+      "lut": "frame.png",
+      "defaultIntensity": 0.7,
+      "grain": {
+        "amount": 0.0,
+        "size": 1.0
+      },
+      "bloom": {
+        "intensity": 0.0,
+        "radius": 0.02
+      },
+      "vignette": {
+        "intensity": 0.0,
+        "radius": 0.8
+      }
+    },
+    {
+      "id": "relic",
+      "name": "Expired",
+      "categories": [
+        "Autumn"
+      ],
+      "lut": "relic.png",
+      "defaultIntensity": 0.7,
+      "grain": {
+        "amount": 0.0,
+        "size": 1.0
+      },
+      "bloom": {
+        "intensity": 0.0,
+        "radius": 0.02
+      },
+      "vignette": {
+        "intensity": 0.0,
+        "radius": 0.8
+      }
+    },
+    {
+      "id": "cocoa",
+      "name": "Brownie",
+      "categories": [
+        "Autumn"
+      ],
+      "lut": "cocoa.png",
+      "defaultIntensity": 0.7,
+      "grain": {
+        "amount": 0.0,
+        "size": 1.0
+      },
+      "bloom": {
+        "intensity": 0.0,
+        "radius": 0.02
+      },
+      "vignette": {
+        "intensity": 0.0,
+        "radius": 0.8
+      }
+    },
+    {
+      "id": "rime",
+      "name": "Frost",
+      "categories": [
+        "Autumn"
+      ],
+      "lut": "rime.png",
+      "defaultIntensity": 0.8,
+      "grain": {
+        "amount": 0.0,
+        "size": 1.0
+      },
+      "bloom": {
+        "intensity": 0.0,
+        "radius": 0.02
+      },
+      "vignette": {
+        "intensity": 0.0,
+        "radius": 0.8
+      }
+    },
+    {
+      "id": "lagoon",
+      "name": "Azure",
+      "categories": [
+        "Autumn"
+      ],
+      "lut": "lagoon.png",
+      "defaultIntensity": 0.7,
+      "grain": {
+        "amount": 0.0,
+        "size": 1.0
+      },
+      "bloom": {
+        "intensity": 0.0,
+        "radius": 0.02
+      },
+      "vignette": {
+        "intensity": 0.0,
+        "radius": 0.8
+      }
+    },
+    {
+      "id": "fog",
+      "name": "Blue Mist",
+      "categories": [
+        "Retro"
+      ],
+      "lut": "fog.png",
+      "defaultIntensity": 0.7,
+      "grain": {
+        "amount": 0.0,
+        "size": 1.0
+      },
+      "bloom": {
+        "intensity": 0.0,
+        "radius": 0.02
+      },
+      "vignette": {
+        "intensity": 0.0,
+        "radius": 0.8
+      }
+    },
+    {
+      "id": "turret",
+      "name": "Castle Cool",
+      "categories": [
+        "Retro"
+      ],
+      "lut": "turret.png",
+      "defaultIntensity": 0.7,
+      "grain": {
+        "amount": 0.0,
+        "size": 1.0
+      },
+      "bloom": {
+        "intensity": 0.0,
+        "radius": 0.02
+      },
+      "vignette": {
+        "intensity": 0.0,
+        "radius": 0.8
+      }
+    },
+    {
+      "id": "reverie",
+      "name": "Daydream",
+      "categories": [
+        "Retro"
+      ],
+      "lut": "reverie.png",
+      "defaultIntensity": 0.7,
+      "grain": {
+        "amount": 0.0,
+        "size": 1.0
+      },
+      "bloom": {
+        "intensity": 0.0,
+        "radius": 0.02
+      },
+      "vignette": {
+        "intensity": 0.0,
+        "radius": 0.8
+      }
+    },
+    {
+      "id": "moss",
+      "name": "Cine Green",
+      "categories": [
+        "Cinematic"
+      ],
+      "lut": "moss.png",
+      "defaultIntensity": 0.7,
+      "grain": {
+        "amount": 0.0,
+        "size": 1.0
+      },
+      "bloom": {
+        "intensity": 0.0,
+        "radius": 0.02
+      },
+      "vignette": {
+        "intensity": 0.0,
+        "radius": 0.8
+      }
+    },
+    {
+      "id": "debut",
+      "name": "Premiere",
+      "categories": [
+        "Cinematic"
+      ],
+      "lut": "debut.png",
+      "defaultIntensity": 0.7,
+      "grain": {
+        "amount": 0.0,
+        "size": 1.0
+      },
+      "bloom": {
+        "intensity": 0.0,
+        "radius": 0.02
+      },
+      "vignette": {
+        "intensity": 0.0,
+        "radius": 0.8
+      }
+    },
+    {
+      "id": "umber",
+      "name": "Shade",
+      "categories": [
+        "Cinematic"
+      ],
+      "lut": "umber.png",
+      "defaultIntensity": 0.7,
+      "grain": {
+        "amount": 0.0,
+        "size": 1.0
+      },
+      "bloom": {
+        "intensity": 0.0,
+        "radius": 0.02
+      },
+      "vignette": {
+        "intensity": 0.0,
+        "radius": 0.8
+      }
+    },
+    {
+      "id": "wash",
+      "name": "Faded",
+      "categories": [
+        "Cinematic"
+      ],
+      "lut": "wash.png",
+      "defaultIntensity": 0.7,
+      "grain": {
+        "amount": 0.0,
+        "size": 1.0
+      },
+      "bloom": {
+        "intensity": 0.0,
+        "radius": 0.02
+      },
+      "vignette": {
+        "intensity": 0.128,
+        "radius": 0.8
+      }
+    },
+    {
+      "id": "bold",
+      "name": "Vivid",
+      "categories": [
+        "Pop"
+      ],
+      "lut": "bold.png",
+      "defaultIntensity": 0.7,
+      "grain": {
+        "amount": 0.0,
+        "size": 1.0
+      },
+      "bloom": {
+        "intensity": 0.0,
+        "radius": 0.02
+      },
+      "vignette": {
+        "intensity": 0.0,
+        "radius": 0.8
+      }
+    },
+    {
+      "id": "reef",
+      "name": "Coral",
+      "categories": [
+        "Pop"
+      ],
+      "lut": "reef.png",
+      "defaultIntensity": 0.7,
+      "grain": {
+        "amount": 0.0,
+        "size": 1.0
+      },
+      "bloom": {
+        "intensity": 0.0,
+        "radius": 0.02
+      },
+      "vignette": {
+        "intensity": 0.0,
+        "radius": 0.8
+      }
+    },
+    {
+      "id": "disco",
+      "name": "Night Colors",
+      "categories": [
+        "Pop"
+      ],
+      "lut": "disco.png",
+      "defaultIntensity": 0.7,
+      "grain": {
+        "amount": 0.0,
+        "size": 1.0
+      },
+      "bloom": {
+        "intensity": 0.0,
+        "radius": 0.02
+      },
+      "vignette": {
+        "intensity": 0.0,
+        "radius": 0.8
+      }
+    },
+    {
+      "id": "loft",
+      "name": "Brooklyn",
+      "categories": [
+        "Travel"
+      ],
+      "lut": "loft.png",
+      "defaultIntensity": 0.7,
+      "grain": {
+        "amount": 0.0,
+        "size": 1.0
+      },
+      "bloom": {
+        "intensity": 0.0,
+        "radius": 0.02
+      },
+      "vignette": {
+        "intensity": 0.0,
+        "radius": 0.8
+      }
+    },
+    {
+      "id": "scope",
+      "name": "Cinematic",
+      "categories": [
+        "Travel"
+      ],
+      "lut": "scope.png",
+      "defaultIntensity": 0.7,
+      "grain": {
+        "amount": 0.0,
+        "size": 1.0
+      },
+      "bloom": {
+        "intensity": 0.0,
+        "radius": 0.02
+      },
+      "vignette": {
+        "intensity": 0.106,
+        "radius": 0.8
+      }
+    },
+    {
+      "id": "urban",
+      "name": "Concrete",
+      "categories": [
+        "Travel"
+      ],
+      "lut": "urban.png",
+      "defaultIntensity": 0.7,
+      "grain": {
+        "amount": 0.0,
+        "size": 1.0
+      },
+      "bloom": {
+        "intensity": 0.0,
+        "radius": 0.02
+      },
+      "vignette": {
+        "intensity": 0.0,
+        "radius": 0.8
+      }
+    },
+    {
+      "id": "canopy",
+      "name": "Jungle",
+      "categories": [
+        "Travel"
+      ],
+      "lut": "canopy.png",
+      "defaultIntensity": 0.7,
+      "grain": {
+        "amount": 0.0,
+        "size": 1.0
+      },
+      "bloom": {
+        "intensity": 0.0,
+        "radius": 0.02
+      },
+      "vignette": {
+        "intensity": 0.081,
+        "radius": 0.8
+      }
+    },
+    {
+      "id": "pastel",
+      "name": "Flat Pop",
+      "categories": [
+        "Travel"
+      ],
+      "lut": "pastel.png",
+      "defaultIntensity": 0.7,
+      "grain": {
+        "amount": 0.0,
+        "size": 1.0
+      },
+      "bloom": {
+        "intensity": 0.0,
+        "radius": 0.02
+      },
+      "vignette": {
+        "intensity": 0.0,
+        "radius": 0.8
+      }
+    },
+    {
+      "id": "vesper",
+      "name": "Dusk",
+      "categories": [
+        "Travel"
+      ],
+      "lut": "vesper.png",
+      "defaultIntensity": 0.7,
+      "grain": {
+        "amount": 0.0,
+        "size": 1.0
+      },
+      "bloom": {
+        "intensity": 0.0,
+        "radius": 0.02
+      },
+      "vignette": {
+        "intensity": 0.0,
+        "radius": 0.8
+      }
+    },
+    {
+      "id": "screen",
+      "name": "Movie",
+      "categories": [
+        "Travel"
+      ],
+      "lut": "screen.png",
+      "defaultIntensity": 0.7,
+      "grain": {
+        "amount": 0.0,
+        "size": 1.0
+      },
+      "bloom": {
+        "intensity": 0.0,
+        "radius": 0.02
+      },
+      "vignette": {
+        "intensity": 0.0,
+        "radius": 0.8
+      }
+    },
+    {
+      "id": "cloud",
+      "name": "Mist",
+      "categories": [
+        "Travel"
+      ],
+      "lut": "cloud.png",
+      "defaultIntensity": 0.7,
+      "grain": {
+        "amount": 0.0,
+        "size": 1.0
+      },
+      "bloom": {
+        "intensity": 0.0,
+        "radius": 0.02
+      },
+      "vignette": {
+        "intensity": 0.0,
+        "radius": 0.8
+      }
+    }
+  ]
+}

@@ -1,0 +1,128 @@
+import SwiftData
+import SwiftUI
+
+/// Profile (sheet from the avatar on AI Create): guest card, credits, recent creations, privacy note, settings.
+struct ProfileView: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) private var openURL
+    @Environment(AppRouter.self) private var router
+    @Environment(CreditStore.self) private var credits
+    @Environment(PurchaseStore.self) private var purchases
+    @Environment(JobStore.self) private var jobs
+    @Query(sort: \Creation.createdAt, order: .reverse) private var creations: [Creation]
+
+    var auth: AuthService = MockAuthService()
+
+    @State private var toast: ToastMessage?
+    @State private var page: WebPage?
+    @State private var purchaseRoute: PurchaseRoute?
+    @State private var isRestoring = false
+    @State private var isShowingDelete = DebugLaunch.flag("deleteSheet")
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                HStack {
+                    Text("Profile")
+                        .lumoStyle(.display)
+                        .foregroundStyle(LumoColor.textPrimary)
+                        .accessibilityAddTraits(.isHeader)
+                    Spacer()
+                    GlassIconButton(systemImage: "xmark", accessibilityLabel: "Close") { dismiss() }
+                        .accessibilityIdentifier("profile.close")
+                }
+                .padding(.bottom, 6)
+
+                GuestCard { provider in signIn(provider) }
+                CreditsCard(onGetMore: { purchaseRoute = credits.gateRoute })
+                if !creations.isEmpty {
+                    RecentCreationsSection(creations: Array(creations.prefix(3))) {
+                        dismiss()
+                        router.selection = .creations
+                    }
+                    .padding(.top, 8)
+                }
+                Text("Your photos are processed only to make your result. Results are kept online for \(AppConfig.retentionText) so you can re-download them, then deleted.")
+                    .lumoStyle(.subhead)
+                    .foregroundStyle(LumoColor.textTertiary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 4)
+                    .accessibilityIdentifier("profile.privacyNote")
+                Text("Settings")
+                    .lumoStyle(.sectionTitle)
+                    .foregroundStyle(LumoColor.textPrimary)
+                    .accessibilityAddTraits(.isHeader)
+                    .padding(.top, 12)
+                SettingsList(isRestoring: isRestoring, action: perform)
+                DestructiveButton(title: SettingsList.Row.deleteData.title) { perform(.deleteData) }
+                    .accessibilityIdentifier("profile.\(SettingsList.Row.deleteData.rawValue)")
+                    .padding(.top, 4)
+                Text("\(AppConfig.appName) · Version \(AppConfig.version())")
+                    .lumoStyle(.subhead)
+                    .foregroundStyle(LumoColor.textTertiary)
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, 4)
+                    .accessibilityIdentifier("profile.version")
+            }
+            .padding(.horizontal, LumoSpacing.textMargin - 4)
+            .padding(.top, 24)
+            .padding(.bottom, 24)
+        }
+        .scrollIndicators(.hidden)
+        .lumoToast($toast)
+        .safariSheet($page)
+        .purchaseFlow($purchaseRoute)
+        .sheet(isPresented: $isShowingDelete) {
+            DeleteDataSheet(onDelete: deleteData, onCancel: { isShowingDelete = false })
+        }
+    }
+
+    private func signIn(_ provider: AuthProvider) {
+        Task {
+            do {
+                try await auth.signIn(with: provider)
+            } catch {
+                toast = ToastMessage(text: error.localizedDescription, systemImage: "clock")
+            }
+        }
+    }
+
+    private func perform(_ row: SettingsList.Row) {
+        switch row {
+        case .restore: restore()
+        case .manageSubscription: openURL(AppConfig.manageSubscriptionsURL)
+        case .support: AppConfig.supportMailURL.map { openURL($0) }
+        case .privacy: page = .privacy
+        case .terms: page = .terms
+        case .deleteData: isShowingDelete = true
+        }
+    }
+
+    private func restore() {
+        isRestoring = true
+        Task {
+            defer { isRestoring = false }
+            do {
+                let restored = try await purchases.restore()
+                toast = ToastMessage(text: restored ? "Purchases restored" : "Nothing to restore",
+                                     systemImage: restored ? "checkmark.circle.fill" : nil)
+            } catch {
+                toast = ToastMessage(text: error.localizedDescription, systemImage: "exclamationmark.circle")
+            }
+        }
+    }
+
+    private func deleteData() {
+        isShowingDelete = false
+        AccountData.deleteMyData(jobs: jobs)
+        toast = ToastMessage(text: "Your data was deleted", systemImage: "checkmark.circle.fill")
+    }
+}
+
+#if DEBUG
+#Preview {
+    ProfileView()
+        .background(LumoColor.background)
+        .previewStores()
+}
+#endif

@@ -1,0 +1,982 @@
+{
+  "looks": [
+    {
+      "id": "bg-cleaner",
+      "title": "Background Clean",
+      "type": "effect",
+      "genders": [
+        "women",
+        "men"
+      ],
+      "categories": [
+        "Retouch"
+      ],
+      "isNew": false,
+      "isFeatured": false,
+      "samples": {
+        "women": {
+          "before": "bg-cleaner_women_before",
+          "after": "bg-cleaner_women_after"
+        },
+        "men": {
+          "before": "bg-cleaner_men_before",
+          "after": "bg-cleaner_men_after"
+        }
+      }
+    },
+    {
+      "id": "crimson-glow",
+      "title": "Crimson Glow",
+      "type": "effect",
+      "genders": [
+        "women",
+        "men"
+      ],
+      "categories": [
+        "Glam",
+        "Night"
+      ],
+      "isNew": false,
+      "isFeatured": false,
+      "samples": {
+        "women": {
+          "before": "crimson-glow_women_before",
+          "after": "crimson-glow_women_after"
+        },
+        "men": {
+          "before": "crimson-glow_men_before",
+          "after": "crimson-glow_men_after"
+        }
+      }
+    },
+    {
+      "id": "crimson-night",
+      "title": "Crimson Night",
+      "type": "effect",
+      "genders": [
+        "women",
+        "men"
+      ],
+      "categories": [
+        "Night"
+      ],
+      "isNew": false,
+      "isFeatured": false,
+      "samples": {
+        "women": {
+          "before": "crimson-night_women_before",
+          "after": "crimson-night_women_after"
+        },
+        "men": {
+          "before": "crimson-night_men_before",
+          "after": "crimson-night_men_after"
+        }
+      }
+    },
+    {
+      "id": "cyber-shot-2000",
+      "title": "Cyber Shot 2000",
+      "type": "effect",
+      "genders": [
+        "women",
+        "men"
+      ],
+      "categories": [
+        "Y2K"
+      ],
+      "isNew": false,
+      "isFeatured": false,
+      "samples": {
+        "women": {
+          "before": "cyber-shot-2000_women_before",
+          "after": "cyber-shot-2000_women_after"
+        },
+        "men": {
+          "before": "cyber-shot-2000_men_before",
+          "after": "cyber-shot-2000_men_after"
+        }
+      }
+    },
+    {
+      "id": "dark-sunset",
+      "title": "Dark Sunset",
+      "type": "effect",
+      "genders": [
+        "women",
+        "men"
+      ],
+      "categories": [
+        "Film",
+        "Night"
+      ],
+      "isNew": false,
+      "isFeatured": false,
+      "samples": {
+        "women": {
+          "before": "dark-sunset_women_before",
+          "after": "dark-sunset_women_after"
+        },
+        "men": {
+          "before": "dark-sunset_men_before",
+          "after": "dark-sunset_men_after"
+        }
+      }
+    },
+    {
+      "id": "day-flash",
+      "title": "Day Flash",
+      "type": "effect",
+      "genders": [
+        "women",
+        "men"
+      ],
+      "categories": [
+        "Party"
+      ],
+      "isNew": false,
+      "isFeatured": false,
+      "samples": {
+        "women": {
+          "before": "day-flash_women_before",
+          "after": "day-flash_women_after"
+        },
+        "men": {
+          "before": "day-flash_men_before",
+          "after": "day-flash_men_after"
+        }
+      }
+    },
+    {
+      "id": "digicam-g7",
+      "title": "Digicam G7",
+      "type": "effect",
+      "genders": [
+        "women",
+        "men"
+      ],
+      "categories": [
+        "Trending",
+        "Y2K"
+      ],
+      "isNew": false,
+      "isFeatured": false,
+      "samples": {
+        "women": {
+          "before": "digicam-g7_women_before",
+          "after": "digicam-g7_women_after"
+        },
+        "men": {
+          "before": "digicam-g7_men_before",
+          "after": "digicam-g7_men_after"
+        }
+      }
+    },
+    {
+      "id": "compact-cam",
+      "title": "Compact Cam",
+      "type": "effect",
+      "genders": [
+        "women",
+        "men"
+      ],
+      "categories": [
+        "Y2K"
+      ],
+      "isNew": false,
+      "isFeatured": false,
+      "samples": {
+        "women": {
+          "before": "compact-cam_women_before",
+          "after": "compact-cam_women_after"
+        },
+        "men": {
+          "before": "compact-cam_men_before",
+          "after": "compact-cam_men_after"
+        }
+      }
+    },
+    {
+      "id": "point-and-shoot",
+      "title": "Point & Shoot",
+      "type": "effect",
+      "genders": [
+        "women",
+        "men"
+      ],
+      "categories": [
+        "Y2K"
+      ],
+      "isNew": false,
+      "isFeatured": false,
+      "samples": {
+        "women": {
+          "before": "point-and-shoot_women_before",
+          "after": "point-and-shoot_women_after"
+        },
+        "men": {
+          "before": "point-and-shoot_men_before",
+          "after": "point-and-shoot_men_after"
+        }
+      }
+    },
+    {
+      "id": "golden-blacklight",
+      "title": "Golden Backlight",
+      "type": "effect",
+      "genders": [
+        "women",
+        "men"
+      ],
+      "categories": [
+        "Film",
+        "Night"
+      ],
+      "isNew": false,
+      "isFeatured": false,
+      "samples": {
+        "women": {
+          "before": "golden-blacklight_women_before",
+          "after": "golden-blacklight_women_after"
+        },
+        "men": {
+          "before": "golden-blacklight_men_before",
+          "after": "golden-blacklight_men_after"
+        }
+      }
+    },
+    {
+      "id": "golden-hour",
+      "title": "Golden Hour",
+      "type": "effect",
+      "genders": [
+        "women",
+        "men"
+      ],
+      "categories": [
+        "Film"
+      ],
+      "isNew": true,
+      "isFeatured": true,
+      "samples": {
+        "women": {
+          "before": "golden-hour_women_before",
+          "after": "golden-hour_women_after"
+        },
+        "men": {
+          "before": "golden-hour_men_before",
+          "after": "golden-hour_men_after"
+        }
+      }
+    },
+    {
+      "id": "hd-remaster",
+      "title": "HD Remaster",
+      "type": "effect",
+      "genders": [
+        "women",
+        "men"
+      ],
+      "categories": [
+        "Retouch"
+      ],
+      "isNew": false,
+      "isFeatured": false,
+      "samples": {
+        "women": {
+          "before": "hd-remaster_women_before",
+          "after": "hd-remaster_women_after"
+        },
+        "men": {
+          "before": "hd-remaster_men_before",
+          "after": "hd-remaster_men_after"
+        }
+      }
+    },
+    {
+      "id": "gold-film",
+      "title": "Gold Film",
+      "type": "effect",
+      "genders": [
+        "women",
+        "men"
+      ],
+      "categories": [
+        "Film"
+      ],
+      "isNew": false,
+      "isFeatured": false,
+      "samples": {
+        "women": {
+          "before": "gold-film_women_before",
+          "after": "gold-film_women_after"
+        },
+        "men": {
+          "before": "gold-film_men_before",
+          "after": "gold-film_men_after"
+        }
+      }
+    },
+    {
+      "id": "light-and-colour",
+      "title": "Light & Colour",
+      "type": "effect",
+      "genders": [
+        "women",
+        "men"
+      ],
+      "categories": [
+        "Glam"
+      ],
+      "isNew": false,
+      "isFeatured": false,
+      "samples": {
+        "women": {
+          "before": "light-and-colour_women_before",
+          "after": "light-and-colour_women_after"
+        },
+        "men": {
+          "before": "light-and-colour_men_before",
+          "after": "light-and-colour_men_after"
+        }
+      }
+    },
+    {
+      "id": "night-flash",
+      "title": "Night Flash",
+      "type": "effect",
+      "genders": [
+        "women",
+        "men"
+      ],
+      "categories": [
+        "Trending",
+        "Party",
+        "Night"
+      ],
+      "isNew": true,
+      "isFeatured": true,
+      "samples": {
+        "women": {
+          "before": "night-flash_women_before",
+          "after": "night-flash_women_after"
+        },
+        "men": {
+          "before": "night-flash_men_before",
+          "after": "night-flash_men_after"
+        }
+      }
+    },
+    {
+      "id": "pro-lighting",
+      "title": "Pro Lighting",
+      "type": "effect",
+      "genders": [
+        "women",
+        "men"
+      ],
+      "categories": [
+        "Glam",
+        "Studio"
+      ],
+      "isNew": false,
+      "isFeatured": false,
+      "samples": {
+        "women": {
+          "before": "pro-lighting_women_before",
+          "after": "pro-lighting_women_after"
+        },
+        "men": {
+          "before": "pro-lighting_men_before",
+          "after": "pro-lighting_men_after"
+        }
+      }
+    },
+    {
+      "id": "red-flash",
+      "title": "Red Flash",
+      "type": "effect",
+      "genders": [
+        "women",
+        "men"
+      ],
+      "categories": [
+        "Party"
+      ],
+      "isNew": false,
+      "isFeatured": false,
+      "samples": {
+        "women": {
+          "before": "red-flash_women_before",
+          "after": "red-flash_women_after"
+        },
+        "men": {
+          "before": "red-flash_men_before",
+          "after": "red-flash_men_after"
+        }
+      }
+    },
+    {
+      "id": "retake",
+      "title": "Retake",
+      "type": "effect",
+      "genders": [
+        "women",
+        "men"
+      ],
+      "categories": [
+        "Trending",
+        "Retouch"
+      ],
+      "isNew": false,
+      "isFeatured": false,
+      "samples": {
+        "women": {
+          "before": "retake_women_before",
+          "after": "retake_women_after"
+        },
+        "men": {
+          "before": "retake_men_before",
+          "after": "retake_men_after"
+        }
+      }
+    },
+    {
+      "id": "soft-sunlight",
+      "title": "Soft Sunlight",
+      "type": "effect",
+      "genders": [
+        "women",
+        "men"
+      ],
+      "categories": [
+        "Glam"
+      ],
+      "isNew": false,
+      "isFeatured": false,
+      "samples": {
+        "women": {
+          "before": "soft-sunlight_women_before",
+          "after": "soft-sunlight_women_after"
+        },
+        "men": {
+          "before": "soft-sunlight_men_before",
+          "after": "soft-sunlight_men_after"
+        }
+      }
+    },
+    {
+      "id": "stardust",
+      "title": "Stardust",
+      "type": "effect",
+      "genders": [
+        "women",
+        "men"
+      ],
+      "categories": [
+        "Glam"
+      ],
+      "isNew": false,
+      "isFeatured": false,
+      "samples": {
+        "women": {
+          "before": "stardust_women_before",
+          "after": "stardust_women_after"
+        },
+        "men": {
+          "before": "stardust_men_before",
+          "after": "stardust_men_after"
+        }
+      }
+    },
+    {
+      "id": "sunset-glow",
+      "title": "Sunset Glow",
+      "type": "effect",
+      "genders": [
+        "women",
+        "men"
+      ],
+      "categories": [
+        "Glam",
+        "Film"
+      ],
+      "isNew": false,
+      "isFeatured": false,
+      "samples": {
+        "women": {
+          "before": "sunset-glow_women_before",
+          "after": "sunset-glow_women_after"
+        },
+        "men": {
+          "before": "sunset-glow_men_before",
+          "after": "sunset-glow_men_after"
+        }
+      }
+    },
+    {
+      "id": "bedroom-duo",
+      "title": "Bedroom Duo",
+      "type": "template",
+      "genders": [
+        "women",
+        "men"
+      ],
+      "categories": [
+        "Studio"
+      ],
+      "isNew": false,
+      "isFeatured": false,
+      "samples": {
+        "women": {
+          "before": "bedroom-duo_women_before",
+          "after": "bedroom-duo_women_after"
+        },
+        "men": {
+          "before": "bedroom-duo_men_before",
+          "after": "bedroom-duo_men_after"
+        }
+      }
+    },
+    {
+      "id": "city-girl",
+      "title": "City Girl",
+      "type": "template",
+      "genders": [
+        "women",
+        "men"
+      ],
+      "categories": [
+        "Travel"
+      ],
+      "isNew": false,
+      "isFeatured": false,
+      "samples": {
+        "women": {
+          "before": "city-girl_women_before",
+          "after": "city-girl_women_after"
+        },
+        "men": {
+          "before": "city-girl_men_before",
+          "after": "city-girl_men_after"
+        }
+      }
+    },
+    {
+      "id": "coffee-run",
+      "title": "Coffee Run",
+      "type": "template",
+      "genders": [
+        "women",
+        "men"
+      ],
+      "categories": [
+        "Travel"
+      ],
+      "isNew": false,
+      "isFeatured": false,
+      "samples": {
+        "women": {
+          "before": "coffee-run_women_before",
+          "after": "coffee-run_women_after"
+        },
+        "men": {
+          "before": "coffee-run_men_before",
+          "after": "coffee-run_men_after"
+        }
+      }
+    },
+    {
+      "id": "country-girl",
+      "title": "Country Girl",
+      "type": "template",
+      "genders": [
+        "women",
+        "men"
+      ],
+      "categories": [
+        "Travel"
+      ],
+      "isNew": false,
+      "isFeatured": false,
+      "samples": {
+        "women": {
+          "before": "country-girl_women_before",
+          "after": "country-girl_women_after"
+        },
+        "men": {
+          "before": "country-girl_men_before",
+          "after": "country-girl_men_after"
+        }
+      }
+    },
+    {
+      "id": "dive-bar",
+      "title": "Dive Bar",
+      "type": "template",
+      "genders": [
+        "women",
+        "men"
+      ],
+      "categories": [
+        "Party",
+        "Night"
+      ],
+      "isNew": false,
+      "isFeatured": false,
+      "samples": {
+        "women": {
+          "before": "dive-bar_women_before",
+          "after": "dive-bar_women_after"
+        },
+        "men": {
+          "before": "dive-bar_men_before",
+          "after": "dive-bar_men_after"
+        }
+      }
+    },
+    {
+      "id": "glam-shot",
+      "title": "Glam Shot",
+      "type": "template",
+      "genders": [
+        "women",
+        "men"
+      ],
+      "categories": [
+        "Glam",
+        "Studio"
+      ],
+      "isNew": false,
+      "isFeatured": true,
+      "samples": {
+        "women": {
+          "before": "glam-shot_women_before",
+          "after": "glam-shot_women_after"
+        },
+        "men": {
+          "before": "glam-shot_men_before",
+          "after": "glam-shot_men_after"
+        }
+      }
+    },
+    {
+      "id": "island-girl",
+      "title": "Island Girl",
+      "type": "template",
+      "genders": [
+        "women",
+        "men"
+      ],
+      "categories": [
+        "Travel"
+      ],
+      "isNew": false,
+      "isFeatured": false,
+      "samples": {
+        "women": {
+          "before": "island-girl_women_before",
+          "after": "island-girl_women_after"
+        },
+        "men": {
+          "before": "island-girl_men_before",
+          "after": "island-girl_men_after"
+        }
+      }
+    },
+    {
+      "id": "jersey-flash",
+      "title": "Jersey Flash",
+      "type": "template",
+      "genders": [
+        "women",
+        "men"
+      ],
+      "categories": [
+        "Trending",
+        "Party"
+      ],
+      "isNew": false,
+      "isFeatured": false,
+      "samples": {
+        "women": {
+          "before": "jersey-flash_women_before",
+          "after": "jersey-flash_women_after"
+        },
+        "men": {
+          "before": "jersey-flash_men_before",
+          "after": "jersey-flash_men_after"
+        }
+      }
+    },
+    {
+      "id": "k-pop-idol",
+      "title": "K-pop Idol",
+      "type": "template",
+      "genders": [
+        "women",
+        "men"
+      ],
+      "categories": [
+        "Trending",
+        "Party"
+      ],
+      "isNew": true,
+      "isFeatured": true,
+      "samples": {
+        "women": {
+          "before": "k-pop-idol_women_before",
+          "after": "k-pop-idol_women_after"
+        },
+        "men": {
+          "before": "k-pop-idol_men_before",
+          "after": "k-pop-idol_men_after"
+        }
+      }
+    },
+    {
+      "id": "matcha-time",
+      "title": "Matcha Time",
+      "type": "template",
+      "genders": [
+        "women",
+        "men"
+      ],
+      "categories": [
+        "Travel"
+      ],
+      "isNew": false,
+      "isFeatured": false,
+      "samples": {
+        "women": {
+          "before": "matcha-time_women_before",
+          "after": "matcha-time_women_after"
+        },
+        "men": {
+          "before": "matcha-time_men_before",
+          "after": "matcha-time_men_after"
+        }
+      }
+    },
+    {
+      "id": "midnight-bar",
+      "title": "Midnight Bar",
+      "type": "template",
+      "genders": [
+        "women",
+        "men"
+      ],
+      "categories": [
+        "Party",
+        "Night"
+      ],
+      "isNew": false,
+      "isFeatured": false,
+      "samples": {
+        "women": {
+          "before": "midnight-bar_women_before",
+          "after": "midnight-bar_women_after"
+        },
+        "men": {
+          "before": "midnight-bar_men_before",
+          "after": "midnight-bar_men_after"
+        }
+      }
+    },
+    {
+      "id": "night-drive",
+      "title": "Night Drive",
+      "type": "template",
+      "genders": [
+        "women",
+        "men"
+      ],
+      "categories": [
+        "Night",
+        "Travel"
+      ],
+      "isNew": false,
+      "isFeatured": false,
+      "samples": {
+        "women": {
+          "before": "night-drive_women_before",
+          "after": "night-drive_women_after"
+        },
+        "men": {
+          "before": "night-drive_men_before",
+          "after": "night-drive_men_after"
+        }
+      }
+    },
+    {
+      "id": "night-terrace",
+      "title": "Night Terrace",
+      "type": "template",
+      "genders": [
+        "women",
+        "men"
+      ],
+      "categories": [
+        "Night"
+      ],
+      "isNew": false,
+      "isFeatured": false,
+      "samples": {
+        "women": {
+          "before": "night-terrace_women_before",
+          "after": "night-terrace_women_after"
+        },
+        "men": {
+          "before": "night-terrace_men_before",
+          "after": "night-terrace_men_after"
+        }
+      }
+    },
+    {
+      "id": "old-town",
+      "title": "Old Town",
+      "type": "template",
+      "genders": [
+        "women",
+        "men"
+      ],
+      "categories": [
+        "Travel"
+      ],
+      "isNew": false,
+      "isFeatured": false,
+      "samples": {
+        "women": {
+          "before": "old-town_women_before",
+          "after": "old-town_women_after"
+        },
+        "men": {
+          "before": "old-town_men_before",
+          "after": "old-town_men_after"
+        }
+      }
+    },
+    {
+      "id": "seaside-spritz",
+      "title": "Seaside Spritz",
+      "type": "template",
+      "genders": [
+        "women",
+        "men"
+      ],
+      "categories": [
+        "Travel"
+      ],
+      "isNew": false,
+      "isFeatured": false,
+      "samples": {
+        "women": {
+          "before": "seaside-spritz_women_before",
+          "after": "seaside-spritz_women_after"
+        },
+        "men": {
+          "before": "seaside-spritz_men_before",
+          "after": "seaside-spritz_men_after"
+        }
+      }
+    },
+    {
+      "id": "tokyo-flash",
+      "title": "Tokyo Flash",
+      "type": "template",
+      "genders": [
+        "women",
+        "men"
+      ],
+      "categories": [
+        "Trending",
+        "Party",
+        "Travel"
+      ],
+      "isNew": true,
+      "isFeatured": false,
+      "samples": {
+        "women": {
+          "before": "tokyo-flash_women_before",
+          "after": "tokyo-flash_women_after"
+        },
+        "men": {
+          "before": "tokyo-flash_men_before",
+          "after": "tokyo-flash_men_after"
+        }
+      }
+    },
+    {
+      "id": "vintage-photobooth",
+      "title": "Vintage Photobooth",
+      "type": "template",
+      "genders": [
+        "women",
+        "men"
+      ],
+      "categories": [
+        "Film"
+      ],
+      "isNew": false,
+      "isFeatured": false,
+      "samples": {
+        "women": {
+          "before": "vintage-photobooth_women_before",
+          "after": "vintage-photobooth_women_after"
+        },
+        "men": {
+          "before": "vintage-photobooth_men_before",
+          "after": "vintage-photobooth_men_after"
+        }
+      }
+    },
+    {
+      "id": "webcam-aesthetic",
+      "title": "Webcam Aesthetic",
+      "type": "template",
+      "genders": [
+        "women",
+        "men"
+      ],
+      "categories": [
+        "Y2K"
+      ],
+      "isNew": false,
+      "isFeatured": false,
+      "samples": {
+        "women": {
+          "before": "webcam-aesthetic_women_before",
+          "after": "webcam-aesthetic_women_after"
+        },
+        "men": {
+          "before": "webcam-aesthetic_men_before",
+          "after": "webcam-aesthetic_men_after"
+        }
+      }
+    },
+    {
+      "id": "y2k-vibes",
+      "title": "Y2K Vibes",
+      "type": "template",
+      "genders": [
+        "women",
+        "men"
+      ],
+      "categories": [
+        "Trending",
+        "Y2K"
+      ],
+      "isNew": false,
+      "isFeatured": false,
+      "samples": {
+        "women": {
+          "before": "y2k-vibes_women_before",
+          "after": "y2k-vibes_women_after"
+        },
+        "men": {
+          "before": "y2k-vibes_men_before",
+          "after": "y2k-vibes_men_after"
+        }
+      }
+    }
+  ]
+}

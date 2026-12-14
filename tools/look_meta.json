@@ -1,0 +1,346 @@
+{
+  "bg-cleaner": {
+    "title": "Background Clean",
+    "categories": [
+      "Retouch"
+    ],
+    "isNew": false,
+    "isFeatured": false
+  },
+  "crimson-night": {
+    "title": "Crimson Night",
+    "categories": [
+      "Night"
+    ],
+    "isNew": false,
+    "isFeatured": false
+  },
+  "cybershot": {
+    "id": "cyber-shot-2000",
+    "title": "Cyber Shot 2000",
+    "categories": [
+      "Y2K"
+    ],
+    "isNew": false,
+    "isFeatured": false
+  },
+  "crimson-glow": {
+    "title": "Crimson Glow",
+    "categories": [
+      "Glam",
+      "Night"
+    ],
+    "isNew": false,
+    "isFeatured": false
+  },
+  "dark-sunset": {
+    "title": "Dark Sunset",
+    "categories": [
+      "Film",
+      "Night"
+    ],
+    "isNew": false,
+    "isFeatured": false
+  },
+  "day-flash": {
+    "title": "Day Flash",
+    "categories": [
+      "Party"
+    ],
+    "isNew": false,
+    "isFeatured": false
+  },
+  "digi-cam-canon-g7x": {
+    "id": "digicam-g7",
+    "title": "Digicam G7",
+    "categories": [
+      "Trending",
+      "Y2K"
+    ],
+    "isNew": false,
+    "isFeatured": false
+  },
+  "digi-cam-nikon-coolpix": {
+    "id": "compact-cam",
+    "title": "Compact Cam",
+    "categories": [
+      "Y2K"
+    ],
+    "isNew": false,
+    "isFeatured": false
+  },
+  "digi-cam-powershot": {
+    "id": "point-and-shoot",
+    "title": "Point & Shoot",
+    "categories": [
+      "Y2K"
+    ],
+    "isNew": false,
+    "isFeatured": false
+  },
+  "golden-blacklight": {
+    "title": "Golden Backlight",
+    "categories": [
+      "Film",
+      "Night"
+    ],
+    "isNew": false,
+    "isFeatured": false
+  },
+  "golden-hour": {
+    "title": "Golden Hour",
+    "categories": [
+      "Film"
+    ],
+    "isNew": true,
+    "isFeatured": true
+  },
+  "hd-remaster": {
+    "title": "HD Remaster",
+    "categories": [
+      "Retouch"
+    ],
+    "isNew": false,
+    "isFeatured": false
+  },
+  "kodak-gold": {
+    "id": "gold-film",
+    "title": "Gold Film",
+    "categories": [
+      "Film"
+    ],
+    "isNew": false,
+    "isFeatured": false
+  },
+  "lumicam-effect": {
+    "id": "light-and-colour",
+    "title": "Light & Colour",
+    "categories": [
+      "Glam"
+    ],
+    "isNew": false,
+    "isFeatured": false
+  },
+  "night-flash": {
+    "title": "Night Flash",
+    "categories": [
+      "Trending",
+      "Party",
+      "Night"
+    ],
+    "isNew": true,
+    "isFeatured": true
+  },
+  "pro-lighting": {
+    "title": "Pro Lighting",
+    "categories": [
+      "Glam",
+      "Studio"
+    ],
+    "isNew": false,
+    "isFeatured": false
+  },
+  "red-flash": {
+    "title": "Red Flash",
+    "categories": [
+      "Party"
+    ],
+    "isNew": false,
+    "isFeatured": false
+  },
+  "retake": {
+    "title": "Retake",
+    "categories": [
+      "Trending",
+      "Retouch"
+    ],
+    "isNew": false,
+    "isFeatured": false
+  },
+  "soft-sunlight": {
+    "title": "Soft Sunlight",
+    "categories": [
+      "Glam"
+    ],
+    "isNew": false,
+    "isFeatured": false
+  },
+  "stardust": {
+    "title": "Stardust",
+    "categories": [
+      "Glam"
+    ],
+    "isNew": false,
+    "isFeatured": false
+  },
+  "sunset-glow": {
+    "title": "Sunset Glow",
+    "categories": [
+      "Glam",
+      "Film"
+    ],
+    "isNew": false,
+    "isFeatured": false
+  },
+  "y2k-vibes": {
+    "title": "Y2K Vibes",
+    "categories": [
+      "Trending",
+      "Y2K"
+    ],
+    "isNew": false,
+    "isFeatured": false
+  },
+  "bedroom-duo": {
+    "title": "Bedroom Duo",
+    "categories": [
+      "Studio"
+    ],
+    "isNew": false,
+    "isFeatured": false
+  },
+  "city-girl": {
+    "title": "City Girl",
+    "categories": [
+      "Travel"
+    ],
+    "isNew": false,
+    "isFeatured": false
+  },
+  "coffee-run": {
+    "title": "Coffee Run",
+    "categories": [
+      "Travel"
+    ],
+    "isNew": false,
+    "isFeatured": false
+  },
+  "country-girl": {
+    "title": "Country Girl",
+    "categories": [
+      "Travel"
+    ],
+    "isNew": false,
+    "isFeatured": false
+  },
+  "dive-bar": {
+    "title": "Dive Bar",
+    "categories": [
+      "Party",
+      "Night"
+    ],
+    "isNew": false,
+    "isFeatured": false
+  },
+  "glam-shot": {
+    "title": "Glam Shot",
+    "categories": [
+      "Glam",
+      "Studio"
+    ],
+    "isNew": false,
+    "isFeatured": true
+  },
+  "island-girl": {
+    "title": "Island Girl",
+    "categories": [
+      "Travel"
+    ],
+    "isNew": false,
+    "isFeatured": false
+  },
+  "jersey-flash": {
+    "title": "Jersey Flash",
+    "categories": [
+      "Trending",
+      "Party"
+    ],
+    "isNew": false,
+    "isFeatured": false
+  },
+  "k-pop-idol": {
+    "title": "K-pop Idol",
+    "categories": [
+      "Trending",
+      "Party"
+    ],
+    "isNew": true,
+    "isFeatured": true
+  },
+  "matcha-time": {
+    "title": "Matcha Time",
+    "categories": [
+      "Travel"
+    ],
+    "isNew": false,
+    "isFeatured": false
+  },
+  "midnight-bar": {
+    "title": "Midnight Bar",
+    "categories": [
+      "Party",
+      "Night"
+    ],
+    "isNew": false,
+    "isFeatured": false
+  },
+  "night-drive": {
+    "title": "Night Drive",
+    "categories": [
+      "Night",
+      "Travel"
+    ],
+    "isNew": false,
+    "isFeatured": false
+  },
+  "night-terrace": {
+    "title": "Night Terrace",
+    "categories": [
+      "Night"
+    ],
+    "isNew": false,
+    "isFeatured": false
+  },
+  "old-town": {
+    "title": "Old Town",
+    "categories": [
+      "Travel"
+    ],
+    "isNew": false,
+    "isFeatured": false
+  },
+  "seaside-spritz": {
+    "title": "Seaside Spritz",
+    "categories": [
+      "Travel"
+    ],
+    "isNew": false,
+    "isFeatured": false
+  },
+  "tokyo-flash": {
+    "title": "Tokyo Flash",
+    "categories": [
+      "Trending",
+      "Party",
+      "Travel"
+    ],
+    "isNew": true,
+    "isFeatured": false
+  },
+  "vintage-photobooth": {
+    "title": "Vintage Photobooth",
+    "categories": [
+      "Film"
+    ],
+    "isNew": false,
+    "isFeatured": false
+  },
+  "webcam-aesthetic": {
+    "title": "Webcam Aesthetic",
+    "categories": [
+      "Y2K"
+    ],
+    "isNew": false,
+    "isFeatured": false
+  }
+}

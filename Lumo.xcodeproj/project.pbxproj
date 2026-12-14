@@ -1,0 +1,2120 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0254434CD7D7A257BC63DB53 /* frame.png in Resources */ = {isa = PBXBuildFile; fileRef = FB518830E749C3545E589978 /* frame.png */; };
+		032ACED1A5E5AF778CD45AA9 /* crimson-glow_men_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = DDDB12FE00BF53DE6642C2D5 /* crimson-glow_men_after.jpg */; };
+		0585BB9A40EAF0A6AA0A9EB1 /* FilterStripLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7E256D36938CAC2D431B162 /* FilterStripLayout.swift */; };
+		06FD5789B9BD38D8E345A982 /* golden-hour_women_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 30D71F3E9681B3740CFA6A5C /* golden-hour_women_after.jpg */; };
+		081B5011370ED42BF0639E42 /* LookImageLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F66F469B9AD6DFB8A074C5C /* LookImageLoader.swift */; };
+		08C19B5A24DC58C38D330485 /* russet.png in Resources */ = {isa = PBXBuildFile; fileRef = 5EBE5334D39DDE5204468E49 /* russet.png */; };
+		098031BAB8A9CE9D482F8454 /* FilterLabControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B24C58B7FE9288453F573DC /* FilterLabControls.swift */; };
+		0AA95B16ED49383C53149930 /* night-flash_women_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 37C5A843F2B3CA5B08814272 /* night-flash_women_after.jpg */; };
+		0B5F449C1A65010DAECA8F07 /* AdjustPipeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11CD0A9F04BDA6CBA8BB4ED4 /* AdjustPipeline.swift */; };
+		0B82F7EDCD9C7E329347A688 /* webcam-aesthetic_men_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 7D8B0D40CA817BA38BFE512B /* webcam-aesthetic_men_after.jpg */; };
+		0BD426EC2DCB430B0B71C1BC /* retake_men_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 8010CE20AF12C7C66DE2B61B /* retake_men_before.jpg */; };
+		0C0E5AFAE07E012C8F7A7CAE /* hd-remaster_men_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = F2DC6799334B1F0C95D81633 /* hd-remaster_men_after.jpg */; };
+		0C8572BD3B9594CE8DE0C218 /* Feedback.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08EA22C2A1704604287E0404 /* Feedback.swift */; };
+		0D09111C618D47DBACDBFB13 /* PreviewCompositorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FFDD9FBA1A5B23A0FE6A04D /* PreviewCompositorTests.swift */; };
+		0D300D05F97A6C88FD0BE064 /* bedroom-duo_women_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 3BB46D7213006491E7D23535 /* bedroom-duo_women_before.jpg */; };
+		0D954F17B4AE9AE77A897108 /* PaywallParts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D6A5924B097D4826519B535 /* PaywallParts.swift */; };
+		0D9A7309D8B38F752501D1CC /* point-and-shoot_women_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 86CEA62EECC677DDB8C020F8 /* point-and-shoot_women_after.jpg */; };
+		0E3DF6434165BD2C056A4C84 /* silver.png in Resources */ = {isa = PBXBuildFile; fileRef = B8F57E29EA50D7F0281F5340 /* silver.png */; };
+		0E80A4DA47CB54E8207CC208 /* ConfirmPhotoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C58FE2353DC6464AB09BD1D5 /* ConfirmPhotoView.swift */; };
+		0F0DBFBF0E330E81F6B2223D /* ResultView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BFC611624F53E3B498C50CB /* ResultView.swift */; };
+		100141ED4A4AFDA2593AE667 /* rime.png in Resources */ = {isa = PBXBuildFile; fileRef = 02A2382FEB6D8E2ACE87AE3C /* rime.png */; };
+		10CE3D8D41FAE53B4463A623 /* coffee-run_men_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = B92F064B8EDF3B255201C113 /* coffee-run_men_after.jpg */; };
+		10E111A51F2F9DA6B0EF01A7 /* red-flash_men_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 36E6A2CE0283C43C9DE78059 /* red-flash_men_after.jpg */; };
+		113E403B3F25CC9985BE3B68 /* gold-film_women_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 1E25DB3D59FE091E1C159EAD /* gold-film_women_before.jpg */; };
+		11744070252086F992DBC795 /* dark-sunset_women_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = CDA5B355B5F50352C4DC17FA /* dark-sunset_women_after.jpg */; };
+		11C85A5DABEBCA5933C1ED5D /* bg-cleaner_men_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 72A7D41B8475B58DAEF33BF4 /* bg-cleaner_men_after.jpg */; };
+		1263EFC92262BCEA44F4AEA6 /* Look.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7922B3924047352A1DFC088F /* Look.swift */; };
+		12675D223600031A65A07246 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B66B2546A48BFB0A95095C1 /* RootView.swift */; };
+		12EC1B02E248F08A3B5FBF15 /* FilterPipeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1BFFFC4D680043725CDA5400 /* FilterPipeline.swift */; };
+		132DB785C3BA42091C519E5F /* GenerateFlowUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 837569FFA0B4804F42B4F056 /* GenerateFlowUITests.swift */; };
+		14752F378C7BBD5BE43784F1 /* crimson-glow_women_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 60EA711CF72B6ED01729C190 /* crimson-glow_women_before.jpg */; };
+		15E6171B990AD14EFD00861B /* HomeUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2484CB265E26C42783A98DE /* HomeUITests.swift */; };
+		167512FA9FDCF0CF8A6A81B2 /* reel.png in Resources */ = {isa = PBXBuildFile; fileRef = 45B4E4A0F11BF312E6B728E5 /* reel.png */; };
+		168CDD41ACB3EB4E593AB6A4 /* day-flash_men_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 3CE09B08F8D94DB0FF1A02BE /* day-flash_men_after.jpg */; };
+		1945C3E84D914143BFAD8E3A /* CreationsUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EBE2B92C05B9C7E0376CBACB /* CreationsUITests.swift */; };
+		197D8A27B88BFA55248FC1F4 /* FilterCatalogTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C593F38B32B2D8FB03916CA8 /* FilterCatalogTests.swift */; };
+		198E57FE740EB22B3CB65437 /* night-drive_men_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = DF34583C41CB187A94BB1B40 /* night-drive_men_before.jpg */; };
+		1B2B9A2F2FBABE8D11C4690A /* mint.png in Resources */ = {isa = PBXBuildFile; fileRef = 6DA66CCEF3F852F1A07C1930 /* mint.png */; };
+		1BBFC6F012CD1F0DCB2EF696 /* umber.png in Resources */ = {isa = PBXBuildFile; fileRef = CBB7A6C9D8838292AC2A6DD0 /* umber.png */; };
+		1C6A553F009212A2B41BA1EC /* rosy.png in Resources */ = {isa = PBXBuildFile; fileRef = 4C9D49CC353CBC34C135C1C5 /* rosy.png */; };
+		1C8B26CBAF9EE7743092993E /* chalk.png in Resources */ = {isa = PBXBuildFile; fileRef = 6CC0D586706C6C48ECF96CE2 /* chalk.png */; };
+		1C9B175D521FD3A7D1338249 /* stardust_women_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 2B346ABF6E8D15CC37726134 /* stardust_women_before.jpg */; };
+		1E636615DE0B2497E53B7838 /* IntensitySlider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D4E35F90D5CBEFC2D068157 /* IntensitySlider.swift */; };
+		200483618817B4F4FC1CCF54 /* red-flash_men_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = C705EE3C193108202F691B8F /* red-flash_men_before.jpg */; };
+		2093BCA4B74D7F82AC42216A /* AdjustPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7425744CC8BC0CE20F9AC75A /* AdjustPanel.swift */; };
+		2173B7FD46172F301620ABEB /* matcha-time_men_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 51A16C16340C52AF1EB4800E /* matcha-time_men_after.jpg */; };
+		21C7AF0ED5AC284189647D94 /* PhotoSources.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2A0934C925D10306A9B550E /* PhotoSources.swift */; };
+		2211A8219DB4DA226AB8738D /* y2k-vibes_men_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = D8AA87853E32C77162E01E22 /* y2k-vibes_men_before.jpg */; };
+		22EDFD07791B28F24D91E38E /* old-town_women_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 7503DDC0456ECBFDF7F10149 /* old-town_women_after.jpg */; };
+		2360AA24E0AF480B2AF52FB1 /* country-girl_women_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = A72AFB2CB850BCBA77E373F3 /* country-girl_women_after.jpg */; };
+		23CAF12E9830F74306809F25 /* golden-blacklight_women_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 4A044C7ADC387C2F9864B50F /* golden-blacklight_women_after.jpg */; };
+		23FB10CF264FB2E42FBCDE14 /* Colors.swift in Sources */ = {isa = PBXBuildFile; fileRef = C05F1BAEBF4E0B81926DDD35 /* Colors.swift */; };
+		2404E09777995E8D2215BFD3 /* FilterLabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C8B761876E9FFA42AE8CF12 /* FilterLabView.swift */; };
+		243139447AC726D5217B732B /* day-flash_men_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = AB4C8D1212267DDA52A0B7C1 /* day-flash_men_before.jpg */; };
+		243D5DE8375F209198CE85AA /* seaside-spritz_women_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = F8B9D65175DCD0BF1ED380F4 /* seaside-spritz_women_after.jpg */; };
+		24A0CE42C611C0952AC010E1 /* sunset-glow_men_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 098403BB0B275D3A7DACFF13 /* sunset-glow_men_before.jpg */; };
+		24C7B26D553DC2F0F7E00ABE /* EditorControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 862F456A5E97C8B0888AB79B /* EditorControls.swift */; };
+		25A6E939840FEAAD689B18E6 /* harvest.png in Resources */ = {isa = PBXBuildFile; fileRef = 3B2A02F3E5C54D3DDEEDA849 /* harvest.png */; };
+		265440B222DBB94546304541 /* jersey-flash_women_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 80F3C38FD93D8F6185C7E93E /* jersey-flash_women_after.jpg */; };
+		26DEA7D9E81CCD344EBA5BD7 /* relic.png in Resources */ = {isa = PBXBuildFile; fileRef = 53F1476F18CD21F66D8B4B0B /* relic.png */; };
+		26EA37A549335D22E5CA10AF /* night-drive_women_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = C68066D3E70DE27A976B8704 /* night-drive_women_before.jpg */; };
+		2755BC8B9D9A4B470D3DCDC4 /* AdjustSlider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77849D37043935B50F88E8B4 /* AdjustSlider.swift */; };
+		29E05402594849412DB01414 /* bask.png in Resources */ = {isa = PBXBuildFile; fileRef = BC3673976D02047EA719D300 /* bask.png */; };
+		2A4118912F72931D86D49300 /* AccountData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73A6D1E050ACEACD35FAF1A8 /* AccountData.swift */; };
+		2A999BAE14E4A659AFA5C422 /* surf.png in Resources */ = {isa = PBXBuildFile; fileRef = 3AA811A4E6DE8666C68BE2AD /* surf.png */; };
+		2B100BC3EAA18893C84339EE /* RenderEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BFDF22AC2B0F968F8FC332B /* RenderEngine.swift */; };
+		2CB37A84D8811095472FF60B /* FaceCheck.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD72C8B546A788D50568548A /* FaceCheck.swift */; };
+		2D22E3A8355FF77AD20C1926 /* samba.png in Resources */ = {isa = PBXBuildFile; fileRef = 94EBD77903D675EC2D430B43 /* samba.png */; };
+		2E810BAE216565790C2A3875 /* country-girl_women_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 224780110E315B61FC0032CB /* country-girl_women_before.jpg */; };
+		2EC13EE1A1D9BA5F385615E4 /* mono.png in Resources */ = {isa = PBXBuildFile; fileRef = 6033BF33C8F6B1FA3522170C /* mono.png */; };
+		2FB68773F3AA9E9CF768E43E /* plum.png in Resources */ = {isa = PBXBuildFile; fileRef = 76AA78C5B53DAB364F835909 /* plum.png */; };
+		2FE03DB6545D2B51DE12D42C /* ProfileSections.swift in Sources */ = {isa = PBXBuildFile; fileRef = 301ACAA0194DFF041FBFB96D /* ProfileSections.swift */; };
+		31DD64AABA68CFFE0D6001E2 /* glam-shot_women_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 7FA1A6F1D7C3BD894BD6FAEC /* glam-shot_women_after.jpg */; };
+		323FCC4A169B81BA7DBD5B28 /* webcam-aesthetic_women_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 41E179E9A592CD796AAD3B96 /* webcam-aesthetic_women_before.jpg */; };
+		33225E75E5D665D7A6EFA730 /* CreationCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFD759601C12577CE60EFD3D /* CreationCard.swift */; };
+		348CEA165C41A7D4F7AE5561 /* arctic.png in Resources */ = {isa = PBXBuildFile; fileRef = 959D0C891A4E32D2C261E8A7 /* arctic.png */; };
+		3495F5C8716C1BEA0629D856 /* city-girl_women_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = BB3C505BB18F982CB20402F3 /* city-girl_women_after.jpg */; };
+		34D806B5846E7AA7F27B97E9 /* matcha-time_women_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = F53FAD85CE2BAF74DD5A7E29 /* matcha-time_women_before.jpg */; };
+		34D935B4574899B7A26BE2E7 /* JobStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25E1A567A1BBB19DCA7198D6 /* JobStore.swift */; };
+		34EB128A14DDBD8BD1E1AFE1 /* aura.png in Resources */ = {isa = PBXBuildFile; fileRef = 6EC836614F053C97A4517939 /* aura.png */; };
+		3668D27A835D4D1893F3DBFA /* jersey-flash_women_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 6B2167058BBC60F3C402FE4F /* jersey-flash_women_before.jpg */; };
+		367FD4664D7B7B42A20C7403 /* GenerationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 097EF872CE05BD6E0B079DC0 /* GenerationTests.swift */; };
+		36F1952E3FCA2A8A2DEC8896 /* meadow.png in Resources */ = {isa = PBXBuildFile; fileRef = 36E7884BB316B86B1C987CBF /* meadow.png */; };
+		37212C6ACC422F101FB8378D /* soft-sunlight_women_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 74F817597F79BD947E156F51 /* soft-sunlight_women_before.jpg */; };
+		380B30CFDB55204F665B5C46 /* vesper.png in Resources */ = {isa = PBXBuildFile; fileRef = 150229D776BA1AC71C9D10F8 /* vesper.png */; };
+		38D39BE42D4D965D62F3BD58 /* golden-blacklight_men_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 176C080B11E404CCA4DF2BB1 /* golden-blacklight_men_before.jpg */; };
+		38E1B378678E0A16E8A211A1 /* Buttons.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3F5A551F8AC4A60AA6C31E4 /* Buttons.swift */; };
+		396F16CA623AEAC29D4FFF65 /* disco.png in Resources */ = {isa = PBXBuildFile; fileRef = 98BF0568853D28C265A9FE37 /* disco.png */; };
+		3BA67B51E94A80E5B5FC7255 /* EditorLayoutUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2337796F5BEDFB12E64A0AEF /* EditorLayoutUITests.swift */; };
+		3BDF4214859364D574FE2F39 /* golden-hour_women_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 44F5721E33B88B064BD107B2 /* golden-hour_women_before.jpg */; };
+		3C8507D6A77AA63BFD22C9F5 /* AICreateModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFBE116B41B5CF749F382202 /* AICreateModelTests.swift */; };
+		3CDE4D718049ACACD63A3F47 /* debut.png in Resources */ = {isa = PBXBuildFile; fileRef = 12841E5B39B24D47DFC30194 /* debut.png */; };
+		3D6B1B176BD63967E4287F54 /* DeleteDataSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C536AF3792B1C38B41433D8 /* DeleteDataSheet.swift */; };
+		3D883AD7D92A5749BA3ACB1F /* city-girl_men_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = BBB504292C1F8C0421E6DD8E /* city-girl_men_before.jpg */; };
+		3DA6B9AB557274782BD883EC /* golden-hour_men_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = E162481400EDE25049DB44AA /* golden-hour_men_before.jpg */; };
+		3E46E49FB07D61C9CD8BF2A8 /* saffron.png in Resources */ = {isa = PBXBuildFile; fileRef = E38BACD19355E11712882B6F /* saffron.png */; };
+		3E69401925EF8E485F849339 /* cyber-shot-2000_women_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = F58BD7FFEB47413BB01B86AA /* cyber-shot-2000_women_before.jpg */; };
+		3EB6E40FE144E88DBBAA8E0D /* SweepReveal.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6CDCAAD061B7FEB32EE43283 /* SweepReveal.swift */; };
+		3EE23001CD8572DAD8AB32C5 /* loft.png in Resources */ = {isa = PBXBuildFile; fileRef = 3AA981BD6243BB90200A40EC /* loft.png */; };
+		3F28E42DC7F7EC76124EE5C3 /* crimson-glow_men_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 2B3D8AE0232B070EA34BBEBB /* crimson-glow_men_before.jpg */; };
+		3F3A0271E25B2742E613F3F5 /* crisp.png in Resources */ = {isa = PBXBuildFile; fileRef = B2B6119CE48555CDA83366AF /* crisp.png */; };
+		3F59976E38F063630F393837 /* point-and-shoot_men_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 11E517015102FE6120956888 /* point-and-shoot_men_after.jpg */; };
+		4049B18BA0FFDC7723494BE4 /* shadow.png in Resources */ = {isa = PBXBuildFile; fileRef = CFD7D952729DFC8DECC51976 /* shadow.png */; };
+		40CAA41D1530B8650931BEEE /* PreviewCompositor+SharpZoom.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47FDDB6312845D6032038311 /* PreviewCompositor+SharpZoom.swift */; };
+		4324DA423F7F06D04647AD01 /* bold.png in Resources */ = {isa = PBXBuildFile; fileRef = AF8E5599E48BA8E814ED3708 /* bold.png */; };
+		433575146AB78E343DD33610 /* EditorFilterPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 636738971EFC8145246F7FC8 /* EditorFilterPanel.swift */; };
+		43792C8335E9978C87F3310C /* cyber-shot-2000_men_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 479CBCD402905902DD768DAA /* cyber-shot-2000_men_before.jpg */; };
+		456E00A7965DCA37FB31EB1C /* crimson-night_women_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 5DBFFB213CDA4D405C94DD18 /* crimson-night_women_before.jpg */; };
+		45942E53577AC11F43910BBC /* sunset-glow_women_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 70489F4998CA1C7F84351C83 /* sunset-glow_women_after.jpg */; };
+		465B749CCFCF463A192979DA /* jersey-flash_men_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = BECC5ADD8088EC58AD115CEB /* jersey-flash_men_after.jpg */; };
+		49FF723B29C91D8579BB42E4 /* night-drive_men_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 96D2CF3476F9C5044FEF003D /* night-drive_men_after.jpg */; };
+		4B04939281C22FA92D4DE646 /* country-girl_men_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = E5C1E0F960ABA3795984E55A /* country-girl_men_after.jpg */; };
+		4B189FCD37D8B47FEED05364 /* digicam-g7_men_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = F866AE90C2E757A105480A50 /* digicam-g7_men_before.jpg */; };
+		4B44AB47EFD4C09827F76846 /* FilterPhoto.swift in Sources */ = {isa = PBXBuildFile; fileRef = E86119DA07609C8F89581492 /* FilterPhoto.swift */; };
+		4B5E003EDC26844C9FF60368 /* seaside-spritz_men_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 66D46E33384FBE1BEDDF2B58 /* seaside-spritz_men_after.jpg */; };
+		4CED15FBEC4D2B00653072AE /* city-girl_women_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 20C40E5B89C4680F09EDEB2A /* city-girl_women_before.jpg */; };
+		4F6F8A6BC0D6198A43700BEE /* hd-remaster_women_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = B110D6F32C7A5C1252ED6B10 /* hd-remaster_women_before.jpg */; };
+		4F72DEAEC5E50C5BD35E17DF /* Creation.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1F461650DF60D92E7094B9D /* Creation.swift */; };
+		4F909D6DB2341A1832BBB1AB /* click.png in Resources */ = {isa = PBXBuildFile; fileRef = DEB5B2AB2A8AEF72025404B7 /* click.png */; };
+		500D8F7565B61C372F33C3E5 /* crimson-night_men_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 2571F9F4360CDA4A67EF568B /* crimson-night_men_before.jpg */; };
+		5027A65ED2708B82055B246B /* gold-film_women_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 3549177740805D2858CBE3B2 /* gold-film_women_after.jpg */; };
+		503BA1E5E3CC11998364A7B5 /* sunset-glow_women_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 1C7A13C203D3A48CA08D2D56 /* sunset-glow_women_before.jpg */; };
+		50BE2498A28ACEBEBE6E81B9 /* night-flash_men_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 0494A7420B989F13463367A4 /* night-flash_men_before.jpg */; };
+		50CA742B7496B3449706F4EF /* red-flash_women_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = F9FA68598C706D0EC4E57326 /* red-flash_women_after.jpg */; };
+		50DBC1B664BBFFFF75E181DA /* vintage-photobooth_women_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = DF1ECF920555FE3FB5B321D9 /* vintage-photobooth_women_after.jpg */; };
+		519EE156E848DE6BB38B1CCF /* vintage-photobooth_men_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 6B8E84C71C385077837E939D /* vintage-photobooth_men_before.jpg */; };
+		51DE764E5BD89F0092F1D916 /* light-and-colour_men_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 3C1FBBBE346C5B490CBD7FF7 /* light-and-colour_men_after.jpg */; };
+		53EA7405E8917B3EA4AE942D /* AdjustTool.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F0924A09DA1CFEDCC5A9E61 /* AdjustTool.swift */; };
+		54B1DEF95F0C1CF4550F4D88 /* PurchasesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C91408EFA4472AA3027FCCC0 /* PurchasesTests.swift */; };
+		559E1B4D623BE3CEFBF1D146 /* compact-cam_women_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 10A14E8E6D956DFDEC436A95 /* compact-cam_women_before.jpg */; };
+		55A2A06486916CE967212D92 /* SelectionRing.swift in Sources */ = {isa = PBXBuildFile; fileRef = 693DE68815EB8F7F2916A4F1 /* SelectionRing.swift */; };
+		55B3E2F01FD2CFD0DD3EBD73 /* LookGrid.swift in Sources */ = {isa = PBXBuildFile; fileRef = 949F54D2BBC676397B590630 /* LookGrid.swift */; };
+		5643BDD7E80610EA143835F5 /* sunset-glow_men_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = B9A5246973F1C103F188641F /* sunset-glow_men_after.jpg */; };
+		56EA9D9D7EFC6040CC21799C /* FiltersView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CA4F74257B6EAD2A04041BD /* FiltersView.swift */; };
+		57FAF692C16A3BA0F34E920E /* PurchaseProduct.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00F24D6430037E68E2D1575E /* PurchaseProduct.swift */; };
+		58101CF6B34867641B05FBD2 /* night-flash_men_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = C92BC4A147AB11CD20F9F707 /* night-flash_men_after.jpg */; };
+		59318530E45B000BF8082597 /* FilterStrip.swift in Sources */ = {isa = PBXBuildFile; fileRef = E421C2BBA0E5CB7EC2CDEACA /* FilterStrip.swift */; };
+		59533FE00B50868B0092C518 /* glacier.png in Resources */ = {isa = PBXBuildFile; fileRef = BEDDFDFEB9746E05D03AC9E8 /* glacier.png */; };
+		5B09C12CA77AE4EE9E9C49C5 /* night-terrace_men_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = DC4F30BFCA57E6553D45247F /* night-terrace_men_before.jpg */; };
+		5BD85C6C82367B5AA2562F6D /* ClearCreationsSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1DA84EB3823A5AF9CB095B67 /* ClearCreationsSheet.swift */; };
+		5E0D91A8C75B3AEBD6DD6D33 /* matcha-time_women_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 3A3645FCB112812A2969F57A /* matcha-time_women_after.jpg */; };
+		5E77248843A940066B299F11 /* EditHistory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73D99D41078DCD13058E8F90 /* EditHistory.swift */; };
+		5E7B6DA1359BDC37A11ED800 /* PhotoSaver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29D2002896B9AB12684E86FB /* PhotoSaver.swift */; };
+		5F7E3FEF08AE76E89E5AFE8F /* country-girl_men_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 56ACEFDCEF276D6B052D4300 /* country-girl_men_before.jpg */; };
+		5F8D80E70BE78FE72E112A36 /* peach.png in Resources */ = {isa = PBXBuildFile; fileRef = EC24701AAF9548E9648A2857 /* peach.png */; };
+		5FB447CFB21C05A603877B38 /* dark-sunset_men_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 0989D11B2242FCCA167A55D6 /* dark-sunset_men_after.jpg */; };
+		5FDE8B153940B2E9C71F6F40 /* compact-cam_women_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 7DC745420169D011251D46F7 /* compact-cam_women_after.jpg */; };
+		61261459EFD1D9890E224E18 /* PurchasesUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C190380E723370C419FA4F1 /* PurchasesUITests.swift */; };
+		62E8AFD8E32BACC6A938604E /* TestPixels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A68810ABADE435464C350FE /* TestPixels.swift */; };
+		634E03BBD7938DF8FE5BF10D /* AppRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDA5508796E0F271B8E15AF9 /* AppRouter.swift */; };
+		6351C8D63F9FC54B86D4FEB2 /* hush.png in Resources */ = {isa = PBXBuildFile; fileRef = 2E9AE864190E324E90B4CF5E /* hush.png */; };
+		63FBB47F192AF01C95345223 /* soft-sunlight_women_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 433250C2355A424D62DE7E1F /* soft-sunlight_women_after.jpg */; };
+		64E0F55A6BE8C097EE71560D /* filters.json in Resources */ = {isa = PBXBuildFile; fileRef = 39A9BE52B61E03E3D80A4C5A /* filters.json */; };
+		6573C1289162CEA60C2A113D /* StarterPackSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8039B6F50D4735350F8422B6 /* StarterPackSheet.swift */; };
+		65C5D4D06A6C380347913FC6 /* dive-bar_women_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = B3C00C9580CA4C48A927F965 /* dive-bar_women_before.jpg */; };
+		661FE3A4A161C65F817FEC0B /* DebugSeed.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47B699DE833F111C07BFF3A7 /* DebugSeed.swift */; };
+		66390E599F60DBB836A38374 /* breeze.png in Resources */ = {isa = PBXBuildFile; fileRef = 29AAEF97867B966DD4CE6D68 /* breeze.png */; };
+		6853D02E45E6B47F871EE91D /* seaside-spritz_women_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 1C9CB4110F750CAA90E00053 /* seaside-spritz_women_before.jpg */; };
+		6B3EDDA647EDDA29A142B962 /* screen.png in Resources */ = {isa = PBXBuildFile; fileRef = 850D56D32DC7C634AB8CEB42 /* screen.png */; };
+		6BF56BDFB017385785C69C4B /* AdjustUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57E344B7306AFE1F9FD5D938 /* AdjustUITests.swift */; };
+		6D105B99A5FF4EF9D5FC2661 /* AICreateModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2C453A0601BFF6757EA988D /* AICreateModel.swift */; };
+		6E35E7781089C78F20DDFEA6 /* catalog.json in Resources */ = {isa = PBXBuildFile; fileRef = F410A5EC06927A0CE7829F00 /* catalog.json */; };
+		6E365CEB258FFE6CD6CE7655 /* crimson-night_women_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = BB2F3E40670BABBCF850C7CC /* crimson-night_women_after.jpg */; };
+		6FB181ACB527780B37FCE6CE /* k-pop-idol_men_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = A741BC6989104E25D0815664 /* k-pop-idol_men_before.jpg */; };
+		6FE8A5BE4D97720FD4FE4812 /* EditSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBF1B59E642B4814E6C7177A /* EditSession.swift */; };
+		6FF8D9EEDC939DB9FA101978 /* coffee-run_men_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = C366A18AD2977B496B4BEA14 /* coffee-run_men_before.jpg */; };
+		7013DED3B438A313FE0C7710 /* dive-bar_men_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = A49864576584A108B4F1A3AF /* dive-bar_men_before.jpg */; };
+		70FBC04946A2E554C2BCA5AF /* Geist-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 5FBC9833D45E0E2E79DA761E /* Geist-Bold.ttf */; };
+		719448F47F2C045CF59143B5 /* retake_women_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 450D91E44EF2B3FD303BC9D8 /* retake_women_after.jpg */; };
+		76A5ADFEDBBF876B131B29FE /* ink.png in Resources */ = {isa = PBXBuildFile; fileRef = 6BCCFA482BA873994863B8B9 /* ink.png */; };
+		76D3D62FE2CC9DA761152CB4 /* cyber-shot-2000_men_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = B8E8CEDE145F73D1464652AA /* cyber-shot-2000_men_after.jpg */; };
+		77124BDCFA0EAC38390C8C20 /* midnight-bar_women_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 85332250F1CEAA564A01A97E /* midnight-bar_women_after.jpg */; };
+		772714DDDBD8F820447763A8 /* GenerationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3577A8FFBE7A51C32590CEEB /* GenerationService.swift */; };
+		7756036B771EAF3D4AF8188A /* gold-film_men_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = E2BA952A85607E99671E6991 /* gold-film_men_after.jpg */; };
+		775928FDB4BC885BE42E4A7C /* island-girl_men_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 28DF37ADE62115D5A892C9ED /* island-girl_men_before.jpg */; };
+		7861668964F6932E11DAE8C5 /* glam-shot_women_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 92744DADD8A13AFB916AB845 /* glam-shot_women_before.jpg */; };
+		79DED5BE52FE3F10A1E21C83 /* canopy.png in Resources */ = {isa = PBXBuildFile; fileRef = D94D77922F64D88767B4686D /* canopy.png */; };
+		7A3B4DA7D67F734890DB4C17 /* webcam-aesthetic_men_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 84563791113622F901994D9A /* webcam-aesthetic_men_before.jpg */; };
+		7ACF6534B92AD869B64CFDCB /* CreationsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11F1A7DE1D358CEE433617EE /* CreationsView.swift */; };
+		7B1BD89D14DB60DC9D172BA9 /* vintage-photobooth_men_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = E972FE8C3C95CFE73C65E651 /* vintage-photobooth_men_after.jpg */; };
+		7CB29512CBE0DB4C5903C3C5 /* tokyo-flash_women_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 61EA23261B23851DAD398981 /* tokyo-flash_women_before.jpg */; };
+		7CDF06F746282DA0DF34A5ED /* PreviewCompositor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3779A2BE29A843A32A9D22BC /* PreviewCompositor.swift */; };
+		7D38C8DB58AE0FA150126DED /* FilterLabModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDAD4EAE6A4BA7E8A2E18C7A /* FilterLabModel.swift */; };
+		7E548798F264EE31C2BE0B9E /* jersey-flash_men_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = E6BCFDABD0210A6C4A062F5B /* jersey-flash_men_before.jpg */; };
+		80FD2CF6A9C5646D607B41F9 /* bedroom-duo_men_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = FBF22B845CCB7981B2C6638B /* bedroom-duo_men_before.jpg */; };
+		81B4DF88BA60B3F358C08DEF /* coffee-run_women_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = EB3F30065427AD9A6C7BF0F1 /* coffee-run_women_before.jpg */; };
+		82D9D3193B1A3151472215E5 /* grove.png in Resources */ = {isa = PBXBuildFile; fileRef = B06E233802A82DCF1687AD59 /* grove.png */; };
+		83844DD0AAB9F511DD665701 /* cobalt.png in Resources */ = {isa = PBXBuildFile; fileRef = E2D627CA4678E5258CD3076B /* cobalt.png */; };
+		83952E9480B17DFDC2F9FCED /* AICreateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 201905B9E9ED17FD0E2D0AA6 /* AICreateView.swift */; };
+		8398FF42639C6CAB1D85FAC0 /* PurchaseService.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFF04D258FD2CBB268722911 /* PurchaseService.swift */; };
+		83D834203FAF960C56754A9A /* SweepClock.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9CA6CEE6CE4473C90E26ADA /* SweepClock.swift */; };
+		84B75883B6C80A4A82618598 /* night-terrace_women_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = FC7F2B8D2FA5F0F72DFB4931 /* night-terrace_women_after.jpg */; };
+		84DA35FF4DC75C597EBD2B3F /* island-girl_women_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 49C56F160FEABEA09596F244 /* island-girl_women_before.jpg */; };
+		84FF5E53F0F1389586FDF910 /* PaywallView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1C9CBC1ED5C23239469987C /* PaywallView.swift */; };
+		861990F9A483FB4F176A8B68 /* Chips.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD38BA82E5E2B9EF93011206 /* Chips.swift */; };
+		866B3ECFEEE4772A73C575B3 /* clover.png in Resources */ = {isa = PBXBuildFile; fileRef = 0CDA8F9937CCBA7AA9886373 /* clover.png */; };
+		86EB5D60CC1E1878CE0D9649 /* CreditStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F15A0B86A9187BE31BDF312 /* CreditStore.swift */; };
+		887E5E059DDA717FE579FD4E /* stardust_women_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = DFDA16E36D4E89954AC48D1F /* stardust_women_after.jpg */; };
+		8974DBCE9284C4B3101E9A2A /* toast.png in Resources */ = {isa = PBXBuildFile; fileRef = C98631537288E31A22D74202 /* toast.png */; };
+		8987DA89A160DEA3B20CD500 /* PreviewRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FE9542265E02E1E87ADC963 /* PreviewRenderer.swift */; };
+		89BB5D9255C03B7972FFD425 /* spectra.png in Resources */ = {isa = PBXBuildFile; fileRef = 5C40AC7F36837AF4847C9045 /* spectra.png */; };
+		89C58BF204A27C2F83665744 /* vintage-photobooth_women_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 209F1ACF6F4787F6D04C4DF8 /* vintage-photobooth_women_before.jpg */; };
+		8A2C3F5055EDD85D4786CCC2 /* seaside-spritz_men_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 15343B0C3E4A01435CF2A18C /* seaside-spritz_men_before.jpg */; };
+		8A5862E654E76B8EA6805745 /* k-pop-idol_women_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = CDD10CBC33680DAAE9CE2E00 /* k-pop-idol_women_before.jpg */; };
+		8B2D87A59385B3F0DE754910 /* golden-hour_men_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 74D0A75E67C05EC9B99CF1C8 /* golden-hour_men_after.jpg */; };
+		8B4EF4C42FEF8F154DF71246 /* CreationsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6A57314E0D3030A438C1E41 /* CreationsTests.swift */; };
+		8C8745A3A6EF9BC4B50D4087 /* matcha-time_men_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 8629B167BB2152007A534720 /* matcha-time_men_before.jpg */; };
+		8DFF4FEB340CD9472B04F8D5 /* gilt.png in Resources */ = {isa = PBXBuildFile; fileRef = CC598A31402C8F100376A594 /* gilt.png */; };
+		8FFA0C82DCFF4923865EB128 /* pro-lighting_women_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = C5AE4A26236051CDF50F354C /* pro-lighting_women_before.jpg */; };
+		902E71883369ED385EAB9D51 /* TabBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02AE48F779A8231A25CEAF18 /* TabBar.swift */; };
+		91C57BAFB40CED38D6686338 /* midnight-bar_women_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 661670FC94B5363864A2D521 /* midnight-bar_women_before.jpg */; };
+		9229AFDE22120479DF155FCC /* stardust_men_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 24A52455F4DC9BA0E4073BAF /* stardust_men_before.jpg */; };
+		940F9C4AE41D5528DE4385FA /* golden-blacklight_men_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = D563B3EBFEF71C2BEBDCE22A /* golden-blacklight_men_after.jpg */; };
+		94571ED79B933CA7B20488FA /* PlaceholderArtwork.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A46CBB8C3E3089E804CBF79 /* PlaceholderArtwork.swift */; };
+		9502ACA9DABE4308417EE169 /* pro-lighting_women_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 71F8C6BE8E6F1216ED8A437A /* pro-lighting_women_after.jpg */; };
+		9538FFE2D281E8404EF58C23 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 371A185266FFC755A13EEDB9 /* OnboardingView.swift */; };
+		95CA27D4E968B8FD2B00C09E /* night-drive_women_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = E1220D46EF7D0F5F812E6C43 /* night-drive_women_after.jpg */; };
+		9783B8FB249C8E6EE42D1E87 /* bedroom-duo_women_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 11608C9D719B31E8E92242FC /* bedroom-duo_women_after.jpg */; };
+		9816B2A1347F6C463B320FA3 /* red-flash_women_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = A61FE60FEC63A2097DFC9331 /* red-flash_women_before.jpg */; };
+		98EEBC6186C3E5B001A73A51 /* golden-blacklight_women_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = EBA3FC2405C293677EA68825 /* golden-blacklight_women_before.jpg */; };
+		98F0F5A0E8DC5A8D8B37D9B0 /* LookDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 405D6C7ABD77AD8D0B724588 /* LookDetailView.swift */; };
+		994CC50D37FAEE4640C5E6D1 /* FilterBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 229C76ED3ED28715490ED8CB /* FilterBar.swift */; };
+		99CCB1073DD7613E265F00AB /* JobStore+Library.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88107EC62052D389A3E14B14 /* JobStore+Library.swift */; };
+		9A071F8DF61AD2935AFFA72D /* pastel.png in Resources */ = {isa = PBXBuildFile; fileRef = 15929F52A0DF6F85436EAFF2 /* pastel.png */; };
+		9A4DDD49E0450A71910175F4 /* MockGenerationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B815C694B76E77633B19655 /* MockGenerationService.swift */; };
+		9C5927535912CE49B60769BB /* dune.png in Resources */ = {isa = PBXBuildFile; fileRef = 81455CFB98D9C8F46500634D /* dune.png */; };
+		9CE752B67CA0390958E7F6D3 /* hd-remaster_men_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 3FDFE4648A568B6FC3C2C4ED /* hd-remaster_men_before.jpg */; };
+		9D0A25C8964CE4F0D845DF54 /* dive-bar_women_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 80822BB1D19D0EEA5AF6873F /* dive-bar_women_after.jpg */; };
+		9FC63629FCB4612299D8E0C7 /* pro-lighting_men_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = A2090036F185F82001794170 /* pro-lighting_men_before.jpg */; };
+		A01C735F06EDDF01722ECBDC /* lush.png in Resources */ = {isa = PBXBuildFile; fileRef = 340E0FF22E1757B12B7961F0 /* lush.png */; };
+		A0AB1351A303F983FF174C23 /* regal.png in Resources */ = {isa = PBXBuildFile; fileRef = 5B1E046E0CADF120B6B5EBA1 /* regal.png */; };
+		A0BAEA18E57446A49CA223D2 /* dark-sunset_women_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = BADFC9EBB698F0BC674459BF /* dark-sunset_women_before.jpg */; };
+		A355347FE8B564C0742C06A4 /* GeneratingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 484CAEF6B2F0109E5F4ED289 /* GeneratingView.swift */; };
+		A38F4C7423770F4865B0D07A /* island-girl_women_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 453407A9FC1ECDDE5A61E590 /* island-girl_women_after.jpg */; };
+		A4F29719CCFE973BD01B923E /* glam-shot_men_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = B4121377788FC8316BE26120 /* glam-shot_men_before.jpg */; };
+		A512EDF60E6C312C7B0DBEAB /* old-town_men_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 56AB9074761E40A82F341E65 /* old-town_men_before.jpg */; };
+		A55E5C80F2C7D26C0DF81C00 /* punch.png in Resources */ = {isa = PBXBuildFile; fileRef = 080573CB41349E111C24C0DD /* punch.png */; };
+		A6B60850B4F618C2D69183E5 /* cloud.png in Resources */ = {isa = PBXBuildFile; fileRef = A50F160142F746CDC93BB89E /* cloud.png */; };
+		A8813C7984780A4895F0B100 /* dark-sunset_men_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 8DE888E402DBB63119638836 /* dark-sunset_men_before.jpg */; };
+		A8A1E7C4B293638A4CB93783 /* cocoa.png in Resources */ = {isa = PBXBuildFile; fileRef = E654B93536907AB99BE15A84 /* cocoa.png */; };
+		AA916663D323B0A29918D819 /* linen.png in Resources */ = {isa = PBXBuildFile; fileRef = 530EC15367215F52E1001E43 /* linen.png */; };
+		AC4841E8AFCB735F4339419D /* night-terrace_men_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9C48F3FC2F29884A5C0A53AF /* night-terrace_men_after.jpg */; };
+		ACF03CF4EB5FA322E45BC2EE /* DesignSystemPreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70645CD7D2B285DBB1B1350F /* DesignSystemPreview.swift */; };
+		ACFBFD0A939CAD48EA38072F /* pro-lighting_men_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 5A69376A99235B241F748A66 /* pro-lighting_men_after.jpg */; };
+		ADB5B1411A9B39BA968B737E /* island-girl_men_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 19B05809F7F66BB25F454937 /* island-girl_men_after.jpg */; };
+		ADDC295319954305131816A0 /* bg-cleaner_women_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 2EFCFA809A5FF1E327BDC5D7 /* bg-cleaner_women_before.jpg */; };
+		AE6E25D474C612DF6DCAE528 /* bedroom-duo_men_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 05DE3CD757CB054BE5177247 /* bedroom-duo_men_after.jpg */; };
+		AEF3E1E6EEBECC97A45F4FA8 /* AppDestination.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59F68B215C8E91A255870371 /* AppDestination.swift */; };
+		AF6C5608CD323C8701888FBC /* gloam.png in Resources */ = {isa = PBXBuildFile; fileRef = A828AC53ABD75A9406EB7359 /* gloam.png */; };
+		AFE94414076443A942E57AF1 /* EditState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59E074F607B316CAA81415D8 /* EditState.swift */; };
+		AFEDE9883250BA884A51A6CC /* CatalogStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 018B75F4C099AD7D0B7536DB /* CatalogStore.swift */; };
+		B00645DDA7840156D412EE26 /* print.png in Resources */ = {isa = PBXBuildFile; fileRef = 62E89373506C4D52B8403D57 /* print.png */; };
+		B30252B3E349F1C9032539BE /* retake_women_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 62F5BC1DC45142510F6B1911 /* retake_women_before.jpg */; };
+		B3D52E1E6838EF6D99995BA4 /* lagoon.png in Resources */ = {isa = PBXBuildFile; fileRef = 0D4909CB5D8CD359D3BD7AF7 /* lagoon.png */; };
+		B484E1341995D8AD2B03E3A2 /* CreditPacksSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 610C4EED11DA212C0D5EBBB1 /* CreditPacksSheet.swift */; };
+		B4B18CBC89D03B360F10845E /* MockGenerationServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DDD87F822CC1259DB3C4484 /* MockGenerationServiceTests.swift */; };
+		B4EB3735C03BD866D5D44B06 /* SwipeBack.swift in Sources */ = {isa = PBXBuildFile; fileRef = 047C8751A8FEFDB432FFE60C /* SwipeBack.swift */; };
+		B575F7832380FA7C14E5FE0A /* amber.png in Resources */ = {isa = PBXBuildFile; fileRef = 5ED0CA760E910181DF627D8B /* amber.png */; };
+		B5A01F010B256B1055D50C97 /* midnight-bar_men_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 96D22AC45BCE9F106F1F6B56 /* midnight-bar_men_before.jpg */; };
+		B72DD96ABB2FE75A7842B677 /* EditorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86023AF5BA10D121EADB5D7D /* EditorTests.swift */; };
+		B853FDA0D3BDAB3BB96C3BEB /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E769AF189C70FECBE88DF329 /* Assets.xcassets */; };
+		B90B88B884EFD970E0886E92 /* Geist-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = AC06BE32C4AFE56CA6A62886 /* Geist-Medium.ttf */; };
+		BA6517354F5302EDF22682CA /* compact-cam_men_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = A39B3BF0E4B57D291D265439 /* compact-cam_men_after.jpg */; };
+		BB0D74286657630C4CF06CA8 /* runway.png in Resources */ = {isa = PBXBuildFile; fileRef = EB406965B578C049EE79A9CC /* runway.png */; };
+		BC06CAF3A20A153ABB57F0F1 /* digicam-g7_women_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 35A4F457187EE5264C96A1E8 /* digicam-g7_women_after.jpg */; };
+		BC18EA1DA02CDA9641DF9D15 /* tokyo-flash_men_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 590405E05B78570819BE2984 /* tokyo-flash_men_after.jpg */; };
+		BC3EDCADB5E00B00F3D472AA /* night-terrace_women_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 558623D0322BDCAB5516393A /* night-terrace_women_before.jpg */; };
+		BC9D9698F8E261D62DE5D7EB /* urban.png in Resources */ = {isa = PBXBuildFile; fileRef = CBEE7D722882A830E4530CED /* urban.png */; };
+		BCD2BE4996DEB71FDD4ED5E8 /* gold-film_men_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 05EA6D2D7A05725CBDF2D81A /* gold-film_men_before.jpg */; };
+		BD143F36F0619C86095498BB /* AppConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FC974890EA69F6AE8D74D80 /* AppConfig.swift */; };
+		BE6008111D25FEDFC4B1B339 /* lilac.png in Resources */ = {isa = PBXBuildFile; fileRef = ADF63307B40AB63A5F9791D1 /* lilac.png */; };
+		C0DFECFDCCC3A616D7A1864A /* k-pop-idol_women_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 552C37CD0CB7898F6537ECD1 /* k-pop-idol_women_after.jpg */; };
+		C1F17DD02674A592B271ECA2 /* JobView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73FB3FEFE74375735AF69635 /* JobView.swift */; };
+		C28857901C77597189B15F8F /* PhotoPreparation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82ED3C4C5E232B3F5623A49F /* PhotoPreparation.swift */; };
+		C2AA010FACB61A907EEFB376 /* dive-bar_men_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 3E49E0EC0499757B97269465 /* dive-bar_men_after.jpg */; };
+		C2B7D1C027456FCD90F5D595 /* FilterCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE80E28E07DAE36CAFF7F121 /* FilterCatalog.swift */; };
+		C4728C3907E39301D744EAC5 /* city-girl_men_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = CD4FA315F65A3D20C213A9B5 /* city-girl_men_after.jpg */; };
+		C49D34AC0EFAEE8631B46834 /* light-and-colour_women_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 916F67B073E55FBA00035F1C /* light-and-colour_women_after.jpg */; };
+		C5DE5E72B061740C3D9ACEFC /* MetalPhotoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44A38F3AD7FA5D61474402BD /* MetalPhotoView.swift */; };
+		C61420095715B3C43898BB64 /* CreationFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3C615597F9F6F01712CECD5 /* CreationFiles.swift */; };
+		C6CD5B43CE99ABB5880FCCE8 /* retake_men_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 38C35DBB3EC75061DB76A46B /* retake_men_after.jpg */; };
+		C8768A558B1EF59E97FDCB7B /* SharpZoomMemoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B78E05DEBCFF26FB6F5A431E /* SharpZoomMemoryTests.swift */; };
+		C8FA93F1791BAEF519AC54BB /* chroma.png in Resources */ = {isa = PBXBuildFile; fileRef = EBD4266D2D996C581CDED094 /* chroma.png */; };
+		C9C392F5389CBCA3C3FD18FF /* slate.png in Resources */ = {isa = PBXBuildFile; fileRef = 1E08DA597F6B5F9593BF2F91 /* slate.png */; };
+		CD5818660D2CB2EC74300A83 /* OFL.txt in Resources */ = {isa = PBXBuildFile; fileRef = 55E73C398319DE9F4F04E9F1 /* OFL.txt */; };
+		CDD027DBE245B8151A50C0A0 /* scope.png in Resources */ = {isa = PBXBuildFile; fileRef = 7F1BE631A097221E3DC1D425 /* scope.png */; };
+		CE481FE9697E2145B1935542 /* cedar.png in Resources */ = {isa = PBXBuildFile; fileRef = 09FA3222725113F4F0AAB394 /* cedar.png */; };
+		CF667624AA2FCF1F73659157 /* Glass.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9E71A5270EEA205AE2698B6 /* Glass.swift */; };
+		D07B7B9959E9DC105920BC3E /* Geist-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 9BF911497C2911AAB1275C54 /* Geist-SemiBold.ttf */; };
+		D0E977F01416C68126BA1ED4 /* tokyo-flash_men_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 24614BD98DD6A2DDF91ED666 /* tokyo-flash_men_before.jpg */; };
+		D103E7594F4C7E4AC346D567 /* hd-remaster_women_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = E221C9B7B27AAF6335BD2696 /* hd-remaster_women_after.jpg */; };
+		D154185C01D90C7631ACD3EC /* coast.png in Resources */ = {isa = PBXBuildFile; fileRef = 8DB3C846FED43963BFCB4007 /* coast.png */; };
+		D3069AF4D2449E656AC5BC98 /* honey.png in Resources */ = {isa = PBXBuildFile; fileRef = 6F3F7CCCB3BDE02C03CCF2AC /* honey.png */; };
+		D40C7BD3AC9B2CF5EA28B78F /* FeaturedCarousel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AEEC8B5C85F99E8F36207963 /* FeaturedCarousel.swift */; };
+		D455CC56C4C409E835D54542 /* EditorPhotoArea.swift in Sources */ = {isa = PBXBuildFile; fileRef = 104E77EB9441FCE2E1CB2C84 /* EditorPhotoArea.swift */; };
+		D4D34F22D6C0BC68DE610BC3 /* FilterEngineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58152CEB4AE105AB04759436 /* FilterEngineTests.swift */; };
+		D4DCF02E17DB7FF8C5C150E4 /* digicam-g7_men_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 8F2FA60495497F2038B54B67 /* digicam-g7_men_after.jpg */; };
+		D51A920B19ECCB846F6C1398 /* old-town_men_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 70F9F8A91FE269BD5CE67093 /* old-town_men_after.jpg */; };
+		D51FBA7352928A2ED8E302C0 /* CategoryBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB66F236A60D694567E583BC /* CategoryBar.swift */; };
+		D52292599F7E121CEA178D94 /* AdjustSheetTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B142473AFF82F71B4EE2E75 /* AdjustSheetTests.swift */; };
+		D6557414B4C1BBE3C912AC5D /* light-and-colour_women_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 68568BDA7E287F0E08BCF75B /* light-and-colour_women_before.jpg */; };
+		D6A76690FB19972E6D5207D1 /* moss.png in Resources */ = {isa = PBXBuildFile; fileRef = BD4DC4E441121966C15C20D3 /* moss.png */; };
+		D6B8F1777C74B231FEF2FA4B /* PurchaseFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAABEA238002F16845DDAABF /* PurchaseFlow.swift */; };
+		DAAB7D474BF1304B78E82035 /* DebugLaunch.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16AC7999B3AF167DA22582E5 /* DebugLaunch.swift */; };
+		DB0D280DEBE85E1C159EAF41 /* y2k-vibes_women_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = BEEED2A0A25DD9CD49F90528 /* y2k-vibes_women_before.jpg */; };
+		DBDFDAEBEE6F8E64491A9227 /* reef.png in Resources */ = {isa = PBXBuildFile; fileRef = B19F10C434C715D3453A2672 /* reef.png */; };
+		DBF2ED6F515BD6876C2C48CC /* sunlit.png in Resources */ = {isa = PBXBuildFile; fileRef = C6EB29E78EC017B202097A77 /* sunlit.png */; };
+		DC8561D7D268C912E955E5B6 /* glam-shot_men_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 29987AFDC8531CFB96DF940A /* glam-shot_men_after.jpg */; };
+		DD40FB172183D0EF92114BE9 /* night-flash_women_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 3D02DAE01B6C8AE7C44371D4 /* night-flash_women_before.jpg */; };
+		DF3B1320F5F79BD4E3755165 /* crimson-glow_women_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 4D61794BB8E1FAB4EA16D2C7 /* crimson-glow_women_after.jpg */; };
+		E02D2C8FE69DFD751D63FC15 /* y2k-vibes_men_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 2241C073C2F4ED97BE09AF03 /* y2k-vibes_men_after.jpg */; };
+		E0D5CDD6F1E059F82787CA20 /* light-and-colour_men_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 80289A05D3A7F3B1E399D1EC /* light-and-colour_men_before.jpg */; };
+		E0E4141CFF465259F40531A9 /* day-flash_women_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 04D373F4DB8CCA1B9917BF89 /* day-flash_women_before.jpg */; };
+		E11528116331041A30CF5F70 /* EditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7E5E9DA7B339DA15232C880 /* EditorView.swift */; };
+		E18E61F4B8E3E203440A6B14 /* Shimmer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D1CA1297CA80E3D77AF6237 /* Shimmer.swift */; };
+		E1F5668A4627295DB01930E3 /* cyber-shot-2000_women_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = CA4B6009902AFA3CA7296336 /* cyber-shot-2000_women_after.jpg */; };
+		E2B1244272DBB59EEC9E1FFE /* bg-cleaner_men_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = BC8802B72B73B2393EDC319C /* bg-cleaner_men_before.jpg */; };
+		E3E73E9E4E3A56B070502EFB /* ProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDC7A29396A2B019FE4AAF88 /* ProfileView.swift */; };
+		E455909F9D89BF2793591812 /* k-pop-idol_men_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 2A388B96FA8CB6CF8685F948 /* k-pop-idol_men_after.jpg */; };
+		E56860B9532E0D679CBED770 /* compact-cam_men_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = B259EB5EB72E87D5B7E7AC41 /* compact-cam_men_before.jpg */; };
+		E6A7E14898902550A32468DB /* tokyo-flash_women_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = C412939062C45EFE0CF32059 /* tokyo-flash_women_after.jpg */; };
+		E75E016CA9874037984220B5 /* soft-sunlight_men_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = BF1DDBA11EE42164975C2FFD /* soft-sunlight_men_after.jpg */; };
+		E7CE394B33C9E0AE691B4059 /* reverie.png in Resources */ = {isa = PBXBuildFile; fileRef = B3644FF1E2CF3ABF3B8A4905 /* reverie.png */; };
+		E81601818077C85C3155CF7A /* day-flash_women_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = B4B450325CF009F97CF910D6 /* day-flash_women_after.jpg */; };
+		E83A66A12C5F5556FF782954 /* synth.png in Resources */ = {isa = PBXBuildFile; fileRef = 9B9E0D14D7A3548CE7BD1D74 /* synth.png */; };
+		EA1409224F8388E098DBFF9D /* midnight-bar_men_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 144987B7D889163A584CA3D9 /* midnight-bar_men_after.jpg */; };
+		EA7776C860D6FE18C3AD95BD /* fog.png in Resources */ = {isa = PBXBuildFile; fileRef = 62EF4E0BE08FDF2DE8C14014 /* fog.png */; };
+		EB4CE9E9FDDAC08B629DBBE2 /* bg-cleaner_women_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = C9AF2A159C10FBC9F90AEAC3 /* bg-cleaner_women_after.jpg */; };
+		EBAC531B9327CA94EC4F9A5C /* point-and-shoot_men_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = A6CC486F8966F18B9774E7F0 /* point-and-shoot_men_before.jpg */; };
+		EBC86AE78942E2D8F44291C6 /* coffee-run_women_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = C97A38EB8C9705554DD898A6 /* coffee-run_women_after.jpg */; };
+		EC2066BC777A47B6C76F6D3E /* Typography.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73527BE6D7D849F2D4003146 /* Typography.swift */; };
+		EC2A282FF391BEEA7A423285 /* digicam-g7_women_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 84DD983F53ADE3E79B19D5EA /* digicam-g7_women_before.jpg */; };
+		EDC3AE46AEDF80B18A25C513 /* CreationsScreenshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74012E9B722C688387E36E26 /* CreationsScreenshotTests.swift */; };
+		EDD885DAF2BCABF3C9553294 /* AdjustPipelineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2DD1B6C861FFF6E1636DFA7 /* AdjustPipelineTests.swift */; };
+		EE4EBCA031D9DECF941003F2 /* stardust_men_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = A8FC33D9189BF37B164851D4 /* stardust_men_after.jpg */; };
+		EEEA9B71764AF599DA30525C /* soft-sunlight_men_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = F5EBD951BB9FCC177106329E /* soft-sunlight_men_before.jpg */; };
+		EF919D1CBBA42B313D47A494 /* PurchaseStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA393F7F8F68E2D2BF956B01 /* PurchaseStore.swift */; };
+		EFBB3932992DBAF2F9120097 /* LUTCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C9076554C2D6A89F913658C /* LUTCache.swift */; };
+		EFC88539F221B1C882206572 /* crimson-night_men_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 0679BA050A1D5562064A2FAA /* crimson-night_men_after.jpg */; };
+		F027653ADB4F446119CE1C2C /* prism.png in Resources */ = {isa = PBXBuildFile; fileRef = 9F2A2CDEC38929838416F953 /* prism.png */; };
+		F1344FBF8C7D141E48C97A4F /* granite.png in Resources */ = {isa = PBXBuildFile; fileRef = CF03E15FAA680968CBA4C3A8 /* granite.png */; };
+		F2476D06B7BB2B6CD281D837 /* wash.png in Resources */ = {isa = PBXBuildFile; fileRef = B13CDA4ECCC02C6B5E63AA0F /* wash.png */; };
+		F4D56671629274D641D3BF92 /* FavouriteFilters.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57BCC2674270A66F0FFE0378 /* FavouriteFilters.swift */; };
+		F4E3C9390F328714251F051D /* LumoApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72ABBDD7F2233D4B7D15473E /* LumoApp.swift */; };
+		F5AE383A6C083E499E81ECB2 /* EditorUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FDEC1431446EDBEFAEFECD2 /* EditorUITests.swift */; };
+		F632C60E3462CD88A9C1623C /* BeforeAfterRevealCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 148EEDB9C86D917DF3B60170 /* BeforeAfterRevealCard.swift */; };
+		F85284B7BA31C4D944993AC8 /* y2k-vibes_women_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 1F0B0CAB67088B0135746170 /* y2k-vibes_women_after.jpg */; };
+		F8B0774A8B26D10A7619717C /* SafariView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C292F723DE31F17CF947245D /* SafariView.swift */; };
+		F8D51F23EB065854CFA6B096 /* Geist-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 3EE9CA0A9473D97ECF3F4963 /* Geist-Regular.ttf */; };
+		FA7415A70938D920E61189C2 /* point-and-shoot_women_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = F26E772AC790D1A7C5E6C9B2 /* point-and-shoot_women_before.jpg */; };
+		FABE4E3299B648E861623438 /* turret.png in Resources */ = {isa = PBXBuildFile; fileRef = 83BF3D026EF79B7D9F9BD971 /* turret.png */; };
+		FAC860F8CEF4EB2256606723 /* webcam-aesthetic_women_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = F7DEB7C46F348F7924922EDA /* webcam-aesthetic_women_after.jpg */; };
+		FAD794547C3D0F73A2DD4FFD /* old-town_women_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 158FADCE6C6201328678B390 /* old-town_women_before.jpg */; };
+		FD7BEB8AB935F595B502696E /* AdjustSessionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A47EFCEE42A4CDF50A33F106 /* AdjustSessionTests.swift */; };
+		FEDA49FE2E9E02FD4FAE7E02 /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB6186C792E51FB0AD897459 /* Components.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		B5599BA62D7A3F1A53026EB6 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 43340FAEC70BA594C4F5430C /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 70B7BC303C0A5026D47BDA47;
+			remoteInfo = Lumo;
+		};
+		F2B14F6144E08F7082CAB27F /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 43340FAEC70BA594C4F5430C /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 70B7BC303C0A5026D47BDA47;
+			remoteInfo = Lumo;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		00F24D6430037E68E2D1575E /* PurchaseProduct.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PurchaseProduct.swift; sourceTree = "<group>"; };
+		018B75F4C099AD7D0B7536DB /* CatalogStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatalogStore.swift; sourceTree = "<group>"; };
+		02A2382FEB6D8E2ACE87AE3C /* rime.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = rime.png; sourceTree = "<group>"; };
+		02AE48F779A8231A25CEAF18 /* TabBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabBar.swift; sourceTree = "<group>"; };
+		047C8751A8FEFDB432FFE60C /* SwipeBack.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwipeBack.swift; sourceTree = "<group>"; };
+		0494A7420B989F13463367A4 /* night-flash_men_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "night-flash_men_before.jpg"; sourceTree = "<group>"; };
+		04D373F4DB8CCA1B9917BF89 /* day-flash_women_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "day-flash_women_before.jpg"; sourceTree = "<group>"; };
+		05DE3CD757CB054BE5177247 /* bedroom-duo_men_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "bedroom-duo_men_after.jpg"; sourceTree = "<group>"; };
+		05EA6D2D7A05725CBDF2D81A /* gold-film_men_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "gold-film_men_before.jpg"; sourceTree = "<group>"; };
+		0679BA050A1D5562064A2FAA /* crimson-night_men_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "crimson-night_men_after.jpg"; sourceTree = "<group>"; };
+		080573CB41349E111C24C0DD /* punch.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = punch.png; sourceTree = "<group>"; };
+		08EA22C2A1704604287E0404 /* Feedback.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Feedback.swift; sourceTree = "<group>"; };
+		097EF872CE05BD6E0B079DC0 /* GenerationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GenerationTests.swift; sourceTree = "<group>"; };
+		098403BB0B275D3A7DACFF13 /* sunset-glow_men_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "sunset-glow_men_before.jpg"; sourceTree = "<group>"; };
+		0989D11B2242FCCA167A55D6 /* dark-sunset_men_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "dark-sunset_men_after.jpg"; sourceTree = "<group>"; };
+		09FA3222725113F4F0AAB394 /* cedar.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = cedar.png; sourceTree = "<group>"; };
+		0B142473AFF82F71B4EE2E75 /* AdjustSheetTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdjustSheetTests.swift; sourceTree = "<group>"; };
+		0B24C58B7FE9288453F573DC /* FilterLabControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilterLabControls.swift; sourceTree = "<group>"; };
+		0BFDF22AC2B0F968F8FC332B /* RenderEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RenderEngine.swift; sourceTree = "<group>"; };
+		0C9076554C2D6A89F913658C /* LUTCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LUTCache.swift; sourceTree = "<group>"; };
+		0CDA8F9937CCBA7AA9886373 /* clover.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = clover.png; sourceTree = "<group>"; };
+		0D4909CB5D8CD359D3BD7AF7 /* lagoon.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = lagoon.png; sourceTree = "<group>"; };
+		0FFDD9FBA1A5B23A0FE6A04D /* PreviewCompositorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewCompositorTests.swift; sourceTree = "<group>"; };
+		104E77EB9441FCE2E1CB2C84 /* EditorPhotoArea.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorPhotoArea.swift; sourceTree = "<group>"; };
+		10A14E8E6D956DFDEC436A95 /* compact-cam_women_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "compact-cam_women_before.jpg"; sourceTree = "<group>"; };
+		11608C9D719B31E8E92242FC /* bedroom-duo_women_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "bedroom-duo_women_after.jpg"; sourceTree = "<group>"; };
+		11CD0A9F04BDA6CBA8BB4ED4 /* AdjustPipeline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdjustPipeline.swift; sourceTree = "<group>"; };
+		11E517015102FE6120956888 /* point-and-shoot_men_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "point-and-shoot_men_after.jpg"; sourceTree = "<group>"; };
+		11F1A7DE1D358CEE433617EE /* CreationsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreationsView.swift; sourceTree = "<group>"; };
+		12841E5B39B24D47DFC30194 /* debut.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = debut.png; sourceTree = "<group>"; };
+		144987B7D889163A584CA3D9 /* midnight-bar_men_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "midnight-bar_men_after.jpg"; sourceTree = "<group>"; };
+		148EEDB9C86D917DF3B60170 /* BeforeAfterRevealCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BeforeAfterRevealCard.swift; sourceTree = "<group>"; };
+		1492F4071434BA7AB0149047 /* LumoTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = LumoTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		150229D776BA1AC71C9D10F8 /* vesper.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = vesper.png; sourceTree = "<group>"; };
+		15343B0C3E4A01435CF2A18C /* seaside-spritz_men_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "seaside-spritz_men_before.jpg"; sourceTree = "<group>"; };
+		158FADCE6C6201328678B390 /* old-town_women_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "old-town_women_before.jpg"; sourceTree = "<group>"; };
+		15929F52A0DF6F85436EAFF2 /* pastel.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = pastel.png; sourceTree = "<group>"; };
+		16AC7999B3AF167DA22582E5 /* DebugLaunch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DebugLaunch.swift; sourceTree = "<group>"; };
+		176C080B11E404CCA4DF2BB1 /* golden-blacklight_men_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "golden-blacklight_men_before.jpg"; sourceTree = "<group>"; };
+		19B05809F7F66BB25F454937 /* island-girl_men_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "island-girl_men_after.jpg"; sourceTree = "<group>"; };
+		1BFFFC4D680043725CDA5400 /* FilterPipeline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilterPipeline.swift; sourceTree = "<group>"; };
+		1C7A13C203D3A48CA08D2D56 /* sunset-glow_women_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "sunset-glow_women_before.jpg"; sourceTree = "<group>"; };
+		1C8B761876E9FFA42AE8CF12 /* FilterLabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilterLabView.swift; sourceTree = "<group>"; };
+		1C9CB4110F750CAA90E00053 /* seaside-spritz_women_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "seaside-spritz_women_before.jpg"; sourceTree = "<group>"; };
+		1D25DF8D86288FE2D34F63D5 /* Lumo.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Lumo.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		1DA84EB3823A5AF9CB095B67 /* ClearCreationsSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClearCreationsSheet.swift; sourceTree = "<group>"; };
+		1E08DA597F6B5F9593BF2F91 /* slate.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = slate.png; sourceTree = "<group>"; };
+		1E25DB3D59FE091E1C159EAD /* gold-film_women_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "gold-film_women_before.jpg"; sourceTree = "<group>"; };
+		1F0B0CAB67088B0135746170 /* y2k-vibes_women_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "y2k-vibes_women_after.jpg"; sourceTree = "<group>"; };
+		1FC974890EA69F6AE8D74D80 /* AppConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppConfig.swift; sourceTree = "<group>"; };
+		201905B9E9ED17FD0E2D0AA6 /* AICreateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AICreateView.swift; sourceTree = "<group>"; };
+		209F1ACF6F4787F6D04C4DF8 /* vintage-photobooth_women_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "vintage-photobooth_women_before.jpg"; sourceTree = "<group>"; };
+		20C40E5B89C4680F09EDEB2A /* city-girl_women_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "city-girl_women_before.jpg"; sourceTree = "<group>"; };
+		2241C073C2F4ED97BE09AF03 /* y2k-vibes_men_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "y2k-vibes_men_after.jpg"; sourceTree = "<group>"; };
+		224780110E315B61FC0032CB /* country-girl_women_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "country-girl_women_before.jpg"; sourceTree = "<group>"; };
+		229C76ED3ED28715490ED8CB /* FilterBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilterBar.swift; sourceTree = "<group>"; };
+		2337796F5BEDFB12E64A0AEF /* EditorLayoutUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorLayoutUITests.swift; sourceTree = "<group>"; };
+		24614BD98DD6A2DDF91ED666 /* tokyo-flash_men_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "tokyo-flash_men_before.jpg"; sourceTree = "<group>"; };
+		24A52455F4DC9BA0E4073BAF /* stardust_men_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = stardust_men_before.jpg; sourceTree = "<group>"; };
+		2571F9F4360CDA4A67EF568B /* crimson-night_men_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "crimson-night_men_before.jpg"; sourceTree = "<group>"; };
+		25E1A567A1BBB19DCA7198D6 /* JobStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JobStore.swift; sourceTree = "<group>"; };
+		28DF37ADE62115D5A892C9ED /* island-girl_men_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "island-girl_men_before.jpg"; sourceTree = "<group>"; };
+		29987AFDC8531CFB96DF940A /* glam-shot_men_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "glam-shot_men_after.jpg"; sourceTree = "<group>"; };
+		29AAEF97867B966DD4CE6D68 /* breeze.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = breeze.png; sourceTree = "<group>"; };
+		29D2002896B9AB12684E86FB /* PhotoSaver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoSaver.swift; sourceTree = "<group>"; };
+		2A388B96FA8CB6CF8685F948 /* k-pop-idol_men_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "k-pop-idol_men_after.jpg"; sourceTree = "<group>"; };
+		2B346ABF6E8D15CC37726134 /* stardust_women_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = stardust_women_before.jpg; sourceTree = "<group>"; };
+		2B3D8AE0232B070EA34BBEBB /* crimson-glow_men_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "crimson-glow_men_before.jpg"; sourceTree = "<group>"; };
+		2C536AF3792B1C38B41433D8 /* DeleteDataSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeleteDataSheet.swift; sourceTree = "<group>"; };
+		2E9AE864190E324E90B4CF5E /* hush.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = hush.png; sourceTree = "<group>"; };
+		2EFCFA809A5FF1E327BDC5D7 /* bg-cleaner_women_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "bg-cleaner_women_before.jpg"; sourceTree = "<group>"; };
+		2FDEC1431446EDBEFAEFECD2 /* EditorUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorUITests.swift; sourceTree = "<group>"; };
+		301ACAA0194DFF041FBFB96D /* ProfileSections.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileSections.swift; sourceTree = "<group>"; };
+		30D71F3E9681B3740CFA6A5C /* golden-hour_women_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "golden-hour_women_after.jpg"; sourceTree = "<group>"; };
+		340E0FF22E1757B12B7961F0 /* lush.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = lush.png; sourceTree = "<group>"; };
+		3549177740805D2858CBE3B2 /* gold-film_women_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "gold-film_women_after.jpg"; sourceTree = "<group>"; };
+		3577A8FFBE7A51C32590CEEB /* GenerationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GenerationService.swift; sourceTree = "<group>"; };
+		35A4F457187EE5264C96A1E8 /* digicam-g7_women_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "digicam-g7_women_after.jpg"; sourceTree = "<group>"; };
+		36E6A2CE0283C43C9DE78059 /* red-flash_men_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "red-flash_men_after.jpg"; sourceTree = "<group>"; };
+		36E7884BB316B86B1C987CBF /* meadow.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = meadow.png; sourceTree = "<group>"; };
+		371A185266FFC755A13EEDB9 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
+		3779A2BE29A843A32A9D22BC /* PreviewCompositor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewCompositor.swift; sourceTree = "<group>"; };
+		37C5A843F2B3CA5B08814272 /* night-flash_women_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "night-flash_women_after.jpg"; sourceTree = "<group>"; };
+		38C35DBB3EC75061DB76A46B /* retake_men_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = retake_men_after.jpg; sourceTree = "<group>"; };
+		39A9BE52B61E03E3D80A4C5A /* filters.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = filters.json; sourceTree = "<group>"; };
+		3A3645FCB112812A2969F57A /* matcha-time_women_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "matcha-time_women_after.jpg"; sourceTree = "<group>"; };
+		3A68810ABADE435464C350FE /* TestPixels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestPixels.swift; sourceTree = "<group>"; };
+		3AA811A4E6DE8666C68BE2AD /* surf.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = surf.png; sourceTree = "<group>"; };
+		3AA981BD6243BB90200A40EC /* loft.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = loft.png; sourceTree = "<group>"; };
+		3B2A02F3E5C54D3DDEEDA849 /* harvest.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = harvest.png; sourceTree = "<group>"; };
+		3BB46D7213006491E7D23535 /* bedroom-duo_women_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "bedroom-duo_women_before.jpg"; sourceTree = "<group>"; };
+		3C1FBBBE346C5B490CBD7FF7 /* light-and-colour_men_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "light-and-colour_men_after.jpg"; sourceTree = "<group>"; };
+		3CA4F74257B6EAD2A04041BD /* FiltersView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FiltersView.swift; sourceTree = "<group>"; };
+		3CE09B08F8D94DB0FF1A02BE /* day-flash_men_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "day-flash_men_after.jpg"; sourceTree = "<group>"; };
+		3D02DAE01B6C8AE7C44371D4 /* night-flash_women_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "night-flash_women_before.jpg"; sourceTree = "<group>"; };
+		3E49E0EC0499757B97269465 /* dive-bar_men_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "dive-bar_men_after.jpg"; sourceTree = "<group>"; };
+		3EE9CA0A9473D97ECF3F4963 /* Geist-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Geist-Regular.ttf"; sourceTree = "<group>"; };
+		3FDFE4648A568B6FC3C2C4ED /* hd-remaster_men_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "hd-remaster_men_before.jpg"; sourceTree = "<group>"; };
+		3FE9542265E02E1E87ADC963 /* PreviewRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewRenderer.swift; sourceTree = "<group>"; };
+		405D6C7ABD77AD8D0B724588 /* LookDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LookDetailView.swift; sourceTree = "<group>"; };
+		41E179E9A592CD796AAD3B96 /* webcam-aesthetic_women_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "webcam-aesthetic_women_before.jpg"; sourceTree = "<group>"; };
+		433250C2355A424D62DE7E1F /* soft-sunlight_women_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "soft-sunlight_women_after.jpg"; sourceTree = "<group>"; };
+		44A38F3AD7FA5D61474402BD /* MetalPhotoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetalPhotoView.swift; sourceTree = "<group>"; };
+		44F5721E33B88B064BD107B2 /* golden-hour_women_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "golden-hour_women_before.jpg"; sourceTree = "<group>"; };
+		450D91E44EF2B3FD303BC9D8 /* retake_women_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = retake_women_after.jpg; sourceTree = "<group>"; };
+		453407A9FC1ECDDE5A61E590 /* island-girl_women_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "island-girl_women_after.jpg"; sourceTree = "<group>"; };
+		45B4E4A0F11BF312E6B728E5 /* reel.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = reel.png; sourceTree = "<group>"; };
+		479CBCD402905902DD768DAA /* cyber-shot-2000_men_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "cyber-shot-2000_men_before.jpg"; sourceTree = "<group>"; };
+		47B699DE833F111C07BFF3A7 /* DebugSeed.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DebugSeed.swift; sourceTree = "<group>"; };
+		47FDDB6312845D6032038311 /* PreviewCompositor+SharpZoom.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PreviewCompositor+SharpZoom.swift"; sourceTree = "<group>"; };
+		484CAEF6B2F0109E5F4ED289 /* GeneratingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeneratingView.swift; sourceTree = "<group>"; };
+		49C56F160FEABEA09596F244 /* island-girl_women_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "island-girl_women_before.jpg"; sourceTree = "<group>"; };
+		4A044C7ADC387C2F9864B50F /* golden-blacklight_women_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "golden-blacklight_women_after.jpg"; sourceTree = "<group>"; };
+		4C190380E723370C419FA4F1 /* PurchasesUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PurchasesUITests.swift; sourceTree = "<group>"; };
+		4C9D49CC353CBC34C135C1C5 /* rosy.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = rosy.png; sourceTree = "<group>"; };
+		4D61794BB8E1FAB4EA16D2C7 /* crimson-glow_women_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "crimson-glow_women_after.jpg"; sourceTree = "<group>"; };
+		4F66F469B9AD6DFB8A074C5C /* LookImageLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LookImageLoader.swift; sourceTree = "<group>"; };
+		51A16C16340C52AF1EB4800E /* matcha-time_men_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "matcha-time_men_after.jpg"; sourceTree = "<group>"; };
+		530EC15367215F52E1001E43 /* linen.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = linen.png; sourceTree = "<group>"; };
+		53F1476F18CD21F66D8B4B0B /* relic.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = relic.png; sourceTree = "<group>"; };
+		552C37CD0CB7898F6537ECD1 /* k-pop-idol_women_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "k-pop-idol_women_after.jpg"; sourceTree = "<group>"; };
+		558623D0322BDCAB5516393A /* night-terrace_women_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "night-terrace_women_before.jpg"; sourceTree = "<group>"; };
+		55E73C398319DE9F4F04E9F1 /* OFL.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = OFL.txt; sourceTree = "<group>"; };
+		56AB9074761E40A82F341E65 /* old-town_men_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "old-town_men_before.jpg"; sourceTree = "<group>"; };
+		56ACEFDCEF276D6B052D4300 /* country-girl_men_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "country-girl_men_before.jpg"; sourceTree = "<group>"; };
+		57BCC2674270A66F0FFE0378 /* FavouriteFilters.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavouriteFilters.swift; sourceTree = "<group>"; };
+		57E344B7306AFE1F9FD5D938 /* AdjustUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdjustUITests.swift; sourceTree = "<group>"; };
+		58152CEB4AE105AB04759436 /* FilterEngineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilterEngineTests.swift; sourceTree = "<group>"; };
+		590405E05B78570819BE2984 /* tokyo-flash_men_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "tokyo-flash_men_after.jpg"; sourceTree = "<group>"; };
+		59E074F607B316CAA81415D8 /* EditState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditState.swift; sourceTree = "<group>"; };
+		59F68B215C8E91A255870371 /* AppDestination.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDestination.swift; sourceTree = "<group>"; };
+		5A46CBB8C3E3089E804CBF79 /* PlaceholderArtwork.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaceholderArtwork.swift; sourceTree = "<group>"; };
+		5A69376A99235B241F748A66 /* pro-lighting_men_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "pro-lighting_men_after.jpg"; sourceTree = "<group>"; };
+		5B1E046E0CADF120B6B5EBA1 /* regal.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = regal.png; sourceTree = "<group>"; };
+		5C40AC7F36837AF4847C9045 /* spectra.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = spectra.png; sourceTree = "<group>"; };
+		5D6A5924B097D4826519B535 /* PaywallParts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaywallParts.swift; sourceTree = "<group>"; };
+		5DBFFB213CDA4D405C94DD18 /* crimson-night_women_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "crimson-night_women_before.jpg"; sourceTree = "<group>"; };
+		5EBE5334D39DDE5204468E49 /* russet.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = russet.png; sourceTree = "<group>"; };
+		5ED0CA760E910181DF627D8B /* amber.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = amber.png; sourceTree = "<group>"; };
+		5FBC9833D45E0E2E79DA761E /* Geist-Bold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Geist-Bold.ttf"; sourceTree = "<group>"; };
+		6033BF33C8F6B1FA3522170C /* mono.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = mono.png; sourceTree = "<group>"; };
+		60EA711CF72B6ED01729C190 /* crimson-glow_women_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "crimson-glow_women_before.jpg"; sourceTree = "<group>"; };
+		610C4EED11DA212C0D5EBBB1 /* CreditPacksSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreditPacksSheet.swift; sourceTree = "<group>"; };
+		61EA23261B23851DAD398981 /* tokyo-flash_women_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "tokyo-flash_women_before.jpg"; sourceTree = "<group>"; };
+		62E89373506C4D52B8403D57 /* print.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = print.png; sourceTree = "<group>"; };
+		62EF4E0BE08FDF2DE8C14014 /* fog.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = fog.png; sourceTree = "<group>"; };
+		62F5BC1DC45142510F6B1911 /* retake_women_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = retake_women_before.jpg; sourceTree = "<group>"; };
+		636738971EFC8145246F7FC8 /* EditorFilterPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorFilterPanel.swift; sourceTree = "<group>"; };
+		661670FC94B5363864A2D521 /* midnight-bar_women_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "midnight-bar_women_before.jpg"; sourceTree = "<group>"; };
+		66D46E33384FBE1BEDDF2B58 /* seaside-spritz_men_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "seaside-spritz_men_after.jpg"; sourceTree = "<group>"; };
+		68568BDA7E287F0E08BCF75B /* light-and-colour_women_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "light-and-colour_women_before.jpg"; sourceTree = "<group>"; };
+		693DE68815EB8F7F2916A4F1 /* SelectionRing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SelectionRing.swift; sourceTree = "<group>"; };
+		6B2167058BBC60F3C402FE4F /* jersey-flash_women_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "jersey-flash_women_before.jpg"; sourceTree = "<group>"; };
+		6B66B2546A48BFB0A95095C1 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		6B8E84C71C385077837E939D /* vintage-photobooth_men_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "vintage-photobooth_men_before.jpg"; sourceTree = "<group>"; };
+		6BCCFA482BA873994863B8B9 /* ink.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = ink.png; sourceTree = "<group>"; };
+		6CC0D586706C6C48ECF96CE2 /* chalk.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = chalk.png; sourceTree = "<group>"; };
+		6CDCAAD061B7FEB32EE43283 /* SweepReveal.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SweepReveal.swift; sourceTree = "<group>"; };
+		6D1CA1297CA80E3D77AF6237 /* Shimmer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Shimmer.swift; sourceTree = "<group>"; };
+		6DA66CCEF3F852F1A07C1930 /* mint.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = mint.png; sourceTree = "<group>"; };
+		6EC836614F053C97A4517939 /* aura.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = aura.png; sourceTree = "<group>"; };
+		6F3F7CCCB3BDE02C03CCF2AC /* honey.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = honey.png; sourceTree = "<group>"; };
+		70489F4998CA1C7F84351C83 /* sunset-glow_women_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "sunset-glow_women_after.jpg"; sourceTree = "<group>"; };
+		70645CD7D2B285DBB1B1350F /* DesignSystemPreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignSystemPreview.swift; sourceTree = "<group>"; };
+		70F9F8A91FE269BD5CE67093 /* old-town_men_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "old-town_men_after.jpg"; sourceTree = "<group>"; };
+		71F8C6BE8E6F1216ED8A437A /* pro-lighting_women_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "pro-lighting_women_after.jpg"; sourceTree = "<group>"; };
+		72A7D41B8475B58DAEF33BF4 /* bg-cleaner_men_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "bg-cleaner_men_after.jpg"; sourceTree = "<group>"; };
+		72ABBDD7F2233D4B7D15473E /* LumoApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LumoApp.swift; sourceTree = "<group>"; };
+		73527BE6D7D849F2D4003146 /* Typography.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Typography.swift; sourceTree = "<group>"; };
+		73A6D1E050ACEACD35FAF1A8 /* AccountData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountData.swift; sourceTree = "<group>"; };
+		73D99D41078DCD13058E8F90 /* EditHistory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditHistory.swift; sourceTree = "<group>"; };
+		73FB3FEFE74375735AF69635 /* JobView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JobView.swift; sourceTree = "<group>"; };
+		74012E9B722C688387E36E26 /* CreationsScreenshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreationsScreenshotTests.swift; sourceTree = "<group>"; };
+		7425744CC8BC0CE20F9AC75A /* AdjustPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdjustPanel.swift; sourceTree = "<group>"; };
+		74D0A75E67C05EC9B99CF1C8 /* golden-hour_men_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "golden-hour_men_after.jpg"; sourceTree = "<group>"; };
+		74F817597F79BD947E156F51 /* soft-sunlight_women_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "soft-sunlight_women_before.jpg"; sourceTree = "<group>"; };
+		7503DDC0456ECBFDF7F10149 /* old-town_women_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "old-town_women_after.jpg"; sourceTree = "<group>"; };
+		76AA78C5B53DAB364F835909 /* plum.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = plum.png; sourceTree = "<group>"; };
+		77849D37043935B50F88E8B4 /* AdjustSlider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdjustSlider.swift; sourceTree = "<group>"; };
+		7922B3924047352A1DFC088F /* Look.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Look.swift; sourceTree = "<group>"; };
+		7D8B0D40CA817BA38BFE512B /* webcam-aesthetic_men_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "webcam-aesthetic_men_after.jpg"; sourceTree = "<group>"; };
+		7DC745420169D011251D46F7 /* compact-cam_women_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "compact-cam_women_after.jpg"; sourceTree = "<group>"; };
+		7F1BE631A097221E3DC1D425 /* scope.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = scope.png; sourceTree = "<group>"; };
+		7FA1A6F1D7C3BD894BD6FAEC /* glam-shot_women_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "glam-shot_women_after.jpg"; sourceTree = "<group>"; };
+		8010CE20AF12C7C66DE2B61B /* retake_men_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = retake_men_before.jpg; sourceTree = "<group>"; };
+		80289A05D3A7F3B1E399D1EC /* light-and-colour_men_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "light-and-colour_men_before.jpg"; sourceTree = "<group>"; };
+		8039B6F50D4735350F8422B6 /* StarterPackSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StarterPackSheet.swift; sourceTree = "<group>"; };
+		80822BB1D19D0EEA5AF6873F /* dive-bar_women_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "dive-bar_women_after.jpg"; sourceTree = "<group>"; };
+		80F3C38FD93D8F6185C7E93E /* jersey-flash_women_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "jersey-flash_women_after.jpg"; sourceTree = "<group>"; };
+		81455CFB98D9C8F46500634D /* dune.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = dune.png; sourceTree = "<group>"; };
+		82ED3C4C5E232B3F5623A49F /* PhotoPreparation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoPreparation.swift; sourceTree = "<group>"; };
+		837569FFA0B4804F42B4F056 /* GenerateFlowUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GenerateFlowUITests.swift; sourceTree = "<group>"; };
+		83BF3D026EF79B7D9F9BD971 /* turret.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = turret.png; sourceTree = "<group>"; };
+		84563791113622F901994D9A /* webcam-aesthetic_men_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "webcam-aesthetic_men_before.jpg"; sourceTree = "<group>"; };
+		84DD983F53ADE3E79B19D5EA /* digicam-g7_women_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "digicam-g7_women_before.jpg"; sourceTree = "<group>"; };
+		850D56D32DC7C634AB8CEB42 /* screen.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = screen.png; sourceTree = "<group>"; };
+		85332250F1CEAA564A01A97E /* midnight-bar_women_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "midnight-bar_women_after.jpg"; sourceTree = "<group>"; };
+		86023AF5BA10D121EADB5D7D /* EditorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorTests.swift; sourceTree = "<group>"; };
+		8629B167BB2152007A534720 /* matcha-time_men_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "matcha-time_men_before.jpg"; sourceTree = "<group>"; };
+		862F456A5E97C8B0888AB79B /* EditorControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorControls.swift; sourceTree = "<group>"; };
+		86CEA62EECC677DDB8C020F8 /* point-and-shoot_women_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "point-and-shoot_women_after.jpg"; sourceTree = "<group>"; };
+		88107EC62052D389A3E14B14 /* JobStore+Library.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "JobStore+Library.swift"; sourceTree = "<group>"; };
+		8D4E35F90D5CBEFC2D068157 /* IntensitySlider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IntensitySlider.swift; sourceTree = "<group>"; };
+		8DB3C846FED43963BFCB4007 /* coast.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = coast.png; sourceTree = "<group>"; };
+		8DDD87F822CC1259DB3C4484 /* MockGenerationServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockGenerationServiceTests.swift; sourceTree = "<group>"; };
+		8DE888E402DBB63119638836 /* dark-sunset_men_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "dark-sunset_men_before.jpg"; sourceTree = "<group>"; };
+		8F0924A09DA1CFEDCC5A9E61 /* AdjustTool.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdjustTool.swift; sourceTree = "<group>"; };
+		8F2FA60495497F2038B54B67 /* digicam-g7_men_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "digicam-g7_men_after.jpg"; sourceTree = "<group>"; };
+		916F67B073E55FBA00035F1C /* light-and-colour_women_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "light-and-colour_women_after.jpg"; sourceTree = "<group>"; };
+		92744DADD8A13AFB916AB845 /* glam-shot_women_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "glam-shot_women_before.jpg"; sourceTree = "<group>"; };
+		949F54D2BBC676397B590630 /* LookGrid.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LookGrid.swift; sourceTree = "<group>"; };
+		94EBD77903D675EC2D430B43 /* samba.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = samba.png; sourceTree = "<group>"; };
+		959D0C891A4E32D2C261E8A7 /* arctic.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = arctic.png; sourceTree = "<group>"; };
+		96D22AC45BCE9F106F1F6B56 /* midnight-bar_men_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "midnight-bar_men_before.jpg"; sourceTree = "<group>"; };
+		96D2CF3476F9C5044FEF003D /* night-drive_men_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "night-drive_men_after.jpg"; sourceTree = "<group>"; };
+		98BF0568853D28C265A9FE37 /* disco.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = disco.png; sourceTree = "<group>"; };
+		99B1CD4A2AC0E543D41A3B2C /* LumoUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = LumoUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		9B815C694B76E77633B19655 /* MockGenerationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockGenerationService.swift; sourceTree = "<group>"; };
+		9B9E0D14D7A3548CE7BD1D74 /* synth.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = synth.png; sourceTree = "<group>"; };
+		9BF911497C2911AAB1275C54 /* Geist-SemiBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Geist-SemiBold.ttf"; sourceTree = "<group>"; };
+		9BFC611624F53E3B498C50CB /* ResultView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResultView.swift; sourceTree = "<group>"; };
+		9C48F3FC2F29884A5C0A53AF /* night-terrace_men_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "night-terrace_men_after.jpg"; sourceTree = "<group>"; };
+		9F15A0B86A9187BE31BDF312 /* CreditStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreditStore.swift; sourceTree = "<group>"; };
+		9F2A2CDEC38929838416F953 /* prism.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = prism.png; sourceTree = "<group>"; };
+		A2090036F185F82001794170 /* pro-lighting_men_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "pro-lighting_men_before.jpg"; sourceTree = "<group>"; };
+		A39B3BF0E4B57D291D265439 /* compact-cam_men_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "compact-cam_men_after.jpg"; sourceTree = "<group>"; };
+		A3C615597F9F6F01712CECD5 /* CreationFiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreationFiles.swift; sourceTree = "<group>"; };
+		A47EFCEE42A4CDF50A33F106 /* AdjustSessionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdjustSessionTests.swift; sourceTree = "<group>"; };
+		A49864576584A108B4F1A3AF /* dive-bar_men_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "dive-bar_men_before.jpg"; sourceTree = "<group>"; };
+		A50F160142F746CDC93BB89E /* cloud.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = cloud.png; sourceTree = "<group>"; };
+		A61FE60FEC63A2097DFC9331 /* red-flash_women_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "red-flash_women_before.jpg"; sourceTree = "<group>"; };
+		A6A57314E0D3030A438C1E41 /* CreationsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreationsTests.swift; sourceTree = "<group>"; };
+		A6CC486F8966F18B9774E7F0 /* point-and-shoot_men_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "point-and-shoot_men_before.jpg"; sourceTree = "<group>"; };
+		A72AFB2CB850BCBA77E373F3 /* country-girl_women_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "country-girl_women_after.jpg"; sourceTree = "<group>"; };
+		A741BC6989104E25D0815664 /* k-pop-idol_men_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "k-pop-idol_men_before.jpg"; sourceTree = "<group>"; };
+		A828AC53ABD75A9406EB7359 /* gloam.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = gloam.png; sourceTree = "<group>"; };
+		A8FC33D9189BF37B164851D4 /* stardust_men_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = stardust_men_after.jpg; sourceTree = "<group>"; };
+		A9E71A5270EEA205AE2698B6 /* Glass.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Glass.swift; sourceTree = "<group>"; };
+		AB4C8D1212267DDA52A0B7C1 /* day-flash_men_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "day-flash_men_before.jpg"; sourceTree = "<group>"; };
+		AB66F236A60D694567E583BC /* CategoryBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoryBar.swift; sourceTree = "<group>"; };
+		AC06BE32C4AFE56CA6A62886 /* Geist-Medium.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Geist-Medium.ttf"; sourceTree = "<group>"; };
+		ADF63307B40AB63A5F9791D1 /* lilac.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = lilac.png; sourceTree = "<group>"; };
+		AEEC8B5C85F99E8F36207963 /* FeaturedCarousel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeaturedCarousel.swift; sourceTree = "<group>"; };
+		AF8E5599E48BA8E814ED3708 /* bold.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = bold.png; sourceTree = "<group>"; };
+		B06E233802A82DCF1687AD59 /* grove.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = grove.png; sourceTree = "<group>"; };
+		B110D6F32C7A5C1252ED6B10 /* hd-remaster_women_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "hd-remaster_women_before.jpg"; sourceTree = "<group>"; };
+		B13CDA4ECCC02C6B5E63AA0F /* wash.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = wash.png; sourceTree = "<group>"; };
+		B19F10C434C715D3453A2672 /* reef.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = reef.png; sourceTree = "<group>"; };
+		B2484CB265E26C42783A98DE /* HomeUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeUITests.swift; sourceTree = "<group>"; };
+		B259EB5EB72E87D5B7E7AC41 /* compact-cam_men_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "compact-cam_men_before.jpg"; sourceTree = "<group>"; };
+		B2B6119CE48555CDA83366AF /* crisp.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = crisp.png; sourceTree = "<group>"; };
+		B2DD1B6C861FFF6E1636DFA7 /* AdjustPipelineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdjustPipelineTests.swift; sourceTree = "<group>"; };
+		B3644FF1E2CF3ABF3B8A4905 /* reverie.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = reverie.png; sourceTree = "<group>"; };
+		B3C00C9580CA4C48A927F965 /* dive-bar_women_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "dive-bar_women_before.jpg"; sourceTree = "<group>"; };
+		B4121377788FC8316BE26120 /* glam-shot_men_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "glam-shot_men_before.jpg"; sourceTree = "<group>"; };
+		B4B450325CF009F97CF910D6 /* day-flash_women_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "day-flash_women_after.jpg"; sourceTree = "<group>"; };
+		B78E05DEBCFF26FB6F5A431E /* SharpZoomMemoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharpZoomMemoryTests.swift; sourceTree = "<group>"; };
+		B7E256D36938CAC2D431B162 /* FilterStripLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilterStripLayout.swift; sourceTree = "<group>"; };
+		B8E8CEDE145F73D1464652AA /* cyber-shot-2000_men_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "cyber-shot-2000_men_after.jpg"; sourceTree = "<group>"; };
+		B8F57E29EA50D7F0281F5340 /* silver.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = silver.png; sourceTree = "<group>"; };
+		B92F064B8EDF3B255201C113 /* coffee-run_men_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "coffee-run_men_after.jpg"; sourceTree = "<group>"; };
+		B9A5246973F1C103F188641F /* sunset-glow_men_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "sunset-glow_men_after.jpg"; sourceTree = "<group>"; };
+		BADFC9EBB698F0BC674459BF /* dark-sunset_women_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "dark-sunset_women_before.jpg"; sourceTree = "<group>"; };
+		BB2F3E40670BABBCF850C7CC /* crimson-night_women_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "crimson-night_women_after.jpg"; sourceTree = "<group>"; };
+		BB3C505BB18F982CB20402F3 /* city-girl_women_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "city-girl_women_after.jpg"; sourceTree = "<group>"; };
+		BB6186C792E51FB0AD897459 /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
+		BBB504292C1F8C0421E6DD8E /* city-girl_men_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "city-girl_men_before.jpg"; sourceTree = "<group>"; };
+		BBF1B59E642B4814E6C7177A /* EditSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditSession.swift; sourceTree = "<group>"; };
+		BC3673976D02047EA719D300 /* bask.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = bask.png; sourceTree = "<group>"; };
+		BC8802B72B73B2393EDC319C /* bg-cleaner_men_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "bg-cleaner_men_before.jpg"; sourceTree = "<group>"; };
+		BD4DC4E441121966C15C20D3 /* moss.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = moss.png; sourceTree = "<group>"; };
+		BDA5508796E0F271B8E15AF9 /* AppRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppRouter.swift; sourceTree = "<group>"; };
+		BECC5ADD8088EC58AD115CEB /* jersey-flash_men_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "jersey-flash_men_after.jpg"; sourceTree = "<group>"; };
+		BEDDFDFEB9746E05D03AC9E8 /* glacier.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = glacier.png; sourceTree = "<group>"; };
+		BEEED2A0A25DD9CD49F90528 /* y2k-vibes_women_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "y2k-vibes_women_before.jpg"; sourceTree = "<group>"; };
+		BF1DDBA11EE42164975C2FFD /* soft-sunlight_men_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "soft-sunlight_men_after.jpg"; sourceTree = "<group>"; };
+		BFBE116B41B5CF749F382202 /* AICreateModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AICreateModelTests.swift; sourceTree = "<group>"; };
+		C05F1BAEBF4E0B81926DDD35 /* Colors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Colors.swift; sourceTree = "<group>"; };
+		C292F723DE31F17CF947245D /* SafariView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafariView.swift; sourceTree = "<group>"; };
+		C366A18AD2977B496B4BEA14 /* coffee-run_men_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "coffee-run_men_before.jpg"; sourceTree = "<group>"; };
+		C412939062C45EFE0CF32059 /* tokyo-flash_women_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "tokyo-flash_women_after.jpg"; sourceTree = "<group>"; };
+		C58FE2353DC6464AB09BD1D5 /* ConfirmPhotoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConfirmPhotoView.swift; sourceTree = "<group>"; };
+		C593F38B32B2D8FB03916CA8 /* FilterCatalogTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilterCatalogTests.swift; sourceTree = "<group>"; };
+		C5AE4A26236051CDF50F354C /* pro-lighting_women_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "pro-lighting_women_before.jpg"; sourceTree = "<group>"; };
+		C68066D3E70DE27A976B8704 /* night-drive_women_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "night-drive_women_before.jpg"; sourceTree = "<group>"; };
+		C6EB29E78EC017B202097A77 /* sunlit.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = sunlit.png; sourceTree = "<group>"; };
+		C705EE3C193108202F691B8F /* red-flash_men_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "red-flash_men_before.jpg"; sourceTree = "<group>"; };
+		C7E5E9DA7B339DA15232C880 /* EditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorView.swift; sourceTree = "<group>"; };
+		C91408EFA4472AA3027FCCC0 /* PurchasesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PurchasesTests.swift; sourceTree = "<group>"; };
+		C92BC4A147AB11CD20F9F707 /* night-flash_men_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "night-flash_men_after.jpg"; sourceTree = "<group>"; };
+		C97A38EB8C9705554DD898A6 /* coffee-run_women_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "coffee-run_women_after.jpg"; sourceTree = "<group>"; };
+		C98631537288E31A22D74202 /* toast.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = toast.png; sourceTree = "<group>"; };
+		C9AF2A159C10FBC9F90AEAC3 /* bg-cleaner_women_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "bg-cleaner_women_after.jpg"; sourceTree = "<group>"; };
+		CA4B6009902AFA3CA7296336 /* cyber-shot-2000_women_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "cyber-shot-2000_women_after.jpg"; sourceTree = "<group>"; };
+		CAABEA238002F16845DDAABF /* PurchaseFlow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PurchaseFlow.swift; sourceTree = "<group>"; };
+		CBB7A6C9D8838292AC2A6DD0 /* umber.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = umber.png; sourceTree = "<group>"; };
+		CBEE7D722882A830E4530CED /* urban.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = urban.png; sourceTree = "<group>"; };
+		CC598A31402C8F100376A594 /* gilt.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = gilt.png; sourceTree = "<group>"; };
+		CD4FA315F65A3D20C213A9B5 /* city-girl_men_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "city-girl_men_after.jpg"; sourceTree = "<group>"; };
+		CDA5B355B5F50352C4DC17FA /* dark-sunset_women_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "dark-sunset_women_after.jpg"; sourceTree = "<group>"; };
+		CDD10CBC33680DAAE9CE2E00 /* k-pop-idol_women_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "k-pop-idol_women_before.jpg"; sourceTree = "<group>"; };
+		CF03E15FAA680968CBA4C3A8 /* granite.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = granite.png; sourceTree = "<group>"; };
+		CFD7D952729DFC8DECC51976 /* shadow.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = shadow.png; sourceTree = "<group>"; };
+		D2C453A0601BFF6757EA988D /* AICreateModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AICreateModel.swift; sourceTree = "<group>"; };
+		D563B3EBFEF71C2BEBDCE22A /* golden-blacklight_men_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "golden-blacklight_men_after.jpg"; sourceTree = "<group>"; };
+		D7FED58C62543681A8723881 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		D8AA87853E32C77162E01E22 /* y2k-vibes_men_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "y2k-vibes_men_before.jpg"; sourceTree = "<group>"; };
+		D94D77922F64D88767B4686D /* canopy.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = canopy.png; sourceTree = "<group>"; };
+		D9CA6CEE6CE4473C90E26ADA /* SweepClock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SweepClock.swift; sourceTree = "<group>"; };
+		DC4F30BFCA57E6553D45247F /* night-terrace_men_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "night-terrace_men_before.jpg"; sourceTree = "<group>"; };
+		DD38BA82E5E2B9EF93011206 /* Chips.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Chips.swift; sourceTree = "<group>"; };
+		DD72C8B546A788D50568548A /* FaceCheck.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FaceCheck.swift; sourceTree = "<group>"; };
+		DDC7A29396A2B019FE4AAF88 /* ProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileView.swift; sourceTree = "<group>"; };
+		DDDB12FE00BF53DE6642C2D5 /* crimson-glow_men_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "crimson-glow_men_after.jpg"; sourceTree = "<group>"; };
+		DE80E28E07DAE36CAFF7F121 /* FilterCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilterCatalog.swift; sourceTree = "<group>"; };
+		DEB5B2AB2A8AEF72025404B7 /* click.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = click.png; sourceTree = "<group>"; };
+		DF1ECF920555FE3FB5B321D9 /* vintage-photobooth_women_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "vintage-photobooth_women_after.jpg"; sourceTree = "<group>"; };
+		DF34583C41CB187A94BB1B40 /* night-drive_men_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "night-drive_men_before.jpg"; sourceTree = "<group>"; };
+		DFDA16E36D4E89954AC48D1F /* stardust_women_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = stardust_women_after.jpg; sourceTree = "<group>"; };
+		E1220D46EF7D0F5F812E6C43 /* night-drive_women_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "night-drive_women_after.jpg"; sourceTree = "<group>"; };
+		E162481400EDE25049DB44AA /* golden-hour_men_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "golden-hour_men_before.jpg"; sourceTree = "<group>"; };
+		E1C9CBC1ED5C23239469987C /* PaywallView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaywallView.swift; sourceTree = "<group>"; };
+		E221C9B7B27AAF6335BD2696 /* hd-remaster_women_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "hd-remaster_women_after.jpg"; sourceTree = "<group>"; };
+		E2BA952A85607E99671E6991 /* gold-film_men_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "gold-film_men_after.jpg"; sourceTree = "<group>"; };
+		E2D627CA4678E5258CD3076B /* cobalt.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = cobalt.png; sourceTree = "<group>"; };
+		E38BACD19355E11712882B6F /* saffron.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = saffron.png; sourceTree = "<group>"; };
+		E421C2BBA0E5CB7EC2CDEACA /* FilterStrip.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilterStrip.swift; sourceTree = "<group>"; };
+		E5C1E0F960ABA3795984E55A /* country-girl_men_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "country-girl_men_after.jpg"; sourceTree = "<group>"; };
+		E654B93536907AB99BE15A84 /* cocoa.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = cocoa.png; sourceTree = "<group>"; };
+		E6BCFDABD0210A6C4A062F5B /* jersey-flash_men_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "jersey-flash_men_before.jpg"; sourceTree = "<group>"; };
+		E769AF189C70FECBE88DF329 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		E86119DA07609C8F89581492 /* FilterPhoto.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilterPhoto.swift; sourceTree = "<group>"; };
+		E972FE8C3C95CFE73C65E651 /* vintage-photobooth_men_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "vintage-photobooth_men_after.jpg"; sourceTree = "<group>"; };
+		EA393F7F8F68E2D2BF956B01 /* PurchaseStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PurchaseStore.swift; sourceTree = "<group>"; };
+		EB3F30065427AD9A6C7BF0F1 /* coffee-run_women_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "coffee-run_women_before.jpg"; sourceTree = "<group>"; };
+		EB406965B578C049EE79A9CC /* runway.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = runway.png; sourceTree = "<group>"; };
+		EBA3FC2405C293677EA68825 /* golden-blacklight_women_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "golden-blacklight_women_before.jpg"; sourceTree = "<group>"; };
+		EBD4266D2D996C581CDED094 /* chroma.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = chroma.png; sourceTree = "<group>"; };
+		EBE2B92C05B9C7E0376CBACB /* CreationsUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreationsUITests.swift; sourceTree = "<group>"; };
+		EC24701AAF9548E9648A2857 /* peach.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = peach.png; sourceTree = "<group>"; };
+		EDAD4EAE6A4BA7E8A2E18C7A /* FilterLabModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilterLabModel.swift; sourceTree = "<group>"; };
+		F1F461650DF60D92E7094B9D /* Creation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Creation.swift; sourceTree = "<group>"; };
+		F26E772AC790D1A7C5E6C9B2 /* point-and-shoot_women_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "point-and-shoot_women_before.jpg"; sourceTree = "<group>"; };
+		F2A0934C925D10306A9B550E /* PhotoSources.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoSources.swift; sourceTree = "<group>"; };
+		F2DC6799334B1F0C95D81633 /* hd-remaster_men_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "hd-remaster_men_after.jpg"; sourceTree = "<group>"; };
+		F3F5A551F8AC4A60AA6C31E4 /* Buttons.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Buttons.swift; sourceTree = "<group>"; };
+		F410A5EC06927A0CE7829F00 /* catalog.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = catalog.json; sourceTree = "<group>"; };
+		F53FAD85CE2BAF74DD5A7E29 /* matcha-time_women_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "matcha-time_women_before.jpg"; sourceTree = "<group>"; };
+		F58BD7FFEB47413BB01B86AA /* cyber-shot-2000_women_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "cyber-shot-2000_women_before.jpg"; sourceTree = "<group>"; };
+		F5EBD951BB9FCC177106329E /* soft-sunlight_men_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "soft-sunlight_men_before.jpg"; sourceTree = "<group>"; };
+		F7DEB7C46F348F7924922EDA /* webcam-aesthetic_women_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "webcam-aesthetic_women_after.jpg"; sourceTree = "<group>"; };
+		F866AE90C2E757A105480A50 /* digicam-g7_men_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "digicam-g7_men_before.jpg"; sourceTree = "<group>"; };
+		F8B9D65175DCD0BF1ED380F4 /* seaside-spritz_women_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "seaside-spritz_women_after.jpg"; sourceTree = "<group>"; };
+		F9FA68598C706D0EC4E57326 /* red-flash_women_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "red-flash_women_after.jpg"; sourceTree = "<group>"; };
+		FB518830E749C3545E589978 /* frame.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = frame.png; sourceTree = "<group>"; };
+		FBF22B845CCB7981B2C6638B /* bedroom-duo_men_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "bedroom-duo_men_before.jpg"; sourceTree = "<group>"; };
+		FC7F2B8D2FA5F0F72DFB4931 /* night-terrace_women_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "night-terrace_women_after.jpg"; sourceTree = "<group>"; };
+		FFD759601C12577CE60EFD3D /* CreationCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreationCard.swift; sourceTree = "<group>"; };
+		FFF04D258FD2CBB268722911 /* PurchaseService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PurchaseService.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		02E96A0AFC2C1068ACC9C1EB /* Generation */ = {
+			isa = PBXGroup;
+			children = (
+				DD72C8B546A788D50568548A /* FaceCheck.swift */,
+				3577A8FFBE7A51C32590CEEB /* GenerationService.swift */,
+				25E1A567A1BBB19DCA7198D6 /* JobStore.swift */,
+				88107EC62052D389A3E14B14 /* JobStore+Library.swift */,
+				9B815C694B76E77633B19655 /* MockGenerationService.swift */,
+				82ED3C4C5E232B3F5623A49F /* PhotoPreparation.swift */,
+			);
+			path = Generation;
+			sourceTree = "<group>";
+		};
+		0913360C35E15B3047E20610 /* Features */ = {
+			isa = PBXGroup;
+			children = (
+				2A18E05863E56E043B474C2A /* AICreate */,
+				53E97274A1C757AF67396824 /* Creations */,
+				5EA6FF1731703547F6AE59E4 /* Filters */,
+				569B4238A47BFB4C9124753E /* Generate */,
+				FEF6559E26832B01DB9577EF /* Onboarding */,
+				53A9F1D425AC534B77813E9E /* Profile */,
+				94CCDD0C0E552F424D6C5A62 /* Purchases */,
+			);
+			path = Features;
+			sourceTree = "<group>";
+		};
+		0C7F1B837CC701D78B3A80B6 /* DesignSystem */ = {
+			isa = PBXGroup;
+			children = (
+				148EEDB9C86D917DF3B60170 /* BeforeAfterRevealCard.swift */,
+				F3F5A551F8AC4A60AA6C31E4 /* Buttons.swift */,
+				DD38BA82E5E2B9EF93011206 /* Chips.swift */,
+				C05F1BAEBF4E0B81926DDD35 /* Colors.swift */,
+				BB6186C792E51FB0AD897459 /* Components.swift */,
+				08EA22C2A1704604287E0404 /* Feedback.swift */,
+				A9E71A5270EEA205AE2698B6 /* Glass.swift */,
+				5A46CBB8C3E3089E804CBF79 /* PlaceholderArtwork.swift */,
+				693DE68815EB8F7F2916A4F1 /* SelectionRing.swift */,
+				6D1CA1297CA80E3D77AF6237 /* Shimmer.swift */,
+				D9CA6CEE6CE4473C90E26ADA /* SweepClock.swift */,
+				6CDCAAD061B7FEB32EE43283 /* SweepReveal.swift */,
+				02AE48F779A8231A25CEAF18 /* TabBar.swift */,
+				73527BE6D7D849F2D4003146 /* Typography.swift */,
+			);
+			path = DesignSystem;
+			sourceTree = "<group>";
+		};
+		1A79A605AF8AEBD2B9B4A8C9 /* LUTs */ = {
+			isa = PBXGroup;
+			children = (
+				5ED0CA760E910181DF627D8B /* amber.png */,
+				959D0C891A4E32D2C261E8A7 /* arctic.png */,
+				6EC836614F053C97A4517939 /* aura.png */,
+				BC3673976D02047EA719D300 /* bask.png */,
+				AF8E5599E48BA8E814ED3708 /* bold.png */,
+				29AAEF97867B966DD4CE6D68 /* breeze.png */,
+				D94D77922F64D88767B4686D /* canopy.png */,
+				09FA3222725113F4F0AAB394 /* cedar.png */,
+				6CC0D586706C6C48ECF96CE2 /* chalk.png */,
+				EBD4266D2D996C581CDED094 /* chroma.png */,
+				DEB5B2AB2A8AEF72025404B7 /* click.png */,
+				A50F160142F746CDC93BB89E /* cloud.png */,
+				0CDA8F9937CCBA7AA9886373 /* clover.png */,
+				8DB3C846FED43963BFCB4007 /* coast.png */,
+				E2D627CA4678E5258CD3076B /* cobalt.png */,
+				E654B93536907AB99BE15A84 /* cocoa.png */,
+				B2B6119CE48555CDA83366AF /* crisp.png */,
+				12841E5B39B24D47DFC30194 /* debut.png */,
+				98BF0568853D28C265A9FE37 /* disco.png */,
+				81455CFB98D9C8F46500634D /* dune.png */,
+				62EF4E0BE08FDF2DE8C14014 /* fog.png */,
+				FB518830E749C3545E589978 /* frame.png */,
+				CC598A31402C8F100376A594 /* gilt.png */,
+				BEDDFDFEB9746E05D03AC9E8 /* glacier.png */,
+				A828AC53ABD75A9406EB7359 /* gloam.png */,
+				CF03E15FAA680968CBA4C3A8 /* granite.png */,
+				B06E233802A82DCF1687AD59 /* grove.png */,
+				3B2A02F3E5C54D3DDEEDA849 /* harvest.png */,
+				6F3F7CCCB3BDE02C03CCF2AC /* honey.png */,
+				2E9AE864190E324E90B4CF5E /* hush.png */,
+				6BCCFA482BA873994863B8B9 /* ink.png */,
+				0D4909CB5D8CD359D3BD7AF7 /* lagoon.png */,
+				ADF63307B40AB63A5F9791D1 /* lilac.png */,
+				530EC15367215F52E1001E43 /* linen.png */,
+				3AA981BD6243BB90200A40EC /* loft.png */,
+				340E0FF22E1757B12B7961F0 /* lush.png */,
+				36E7884BB316B86B1C987CBF /* meadow.png */,
+				6DA66CCEF3F852F1A07C1930 /* mint.png */,
+				6033BF33C8F6B1FA3522170C /* mono.png */,
+				BD4DC4E441121966C15C20D3 /* moss.png */,
+				15929F52A0DF6F85436EAFF2 /* pastel.png */,
+				EC24701AAF9548E9648A2857 /* peach.png */,
+				76AA78C5B53DAB364F835909 /* plum.png */,
+				62E89373506C4D52B8403D57 /* print.png */,
+				9F2A2CDEC38929838416F953 /* prism.png */,
+				080573CB41349E111C24C0DD /* punch.png */,
+				B19F10C434C715D3453A2672 /* reef.png */,
+				45B4E4A0F11BF312E6B728E5 /* reel.png */,
+				5B1E046E0CADF120B6B5EBA1 /* regal.png */,
+				53F1476F18CD21F66D8B4B0B /* relic.png */,
+				B3644FF1E2CF3ABF3B8A4905 /* reverie.png */,
+				02A2382FEB6D8E2ACE87AE3C /* rime.png */,
+				4C9D49CC353CBC34C135C1C5 /* rosy.png */,
+				EB406965B578C049EE79A9CC /* runway.png */,
+				5EBE5334D39DDE5204468E49 /* russet.png */,
+				E38BACD19355E11712882B6F /* saffron.png */,
+				94EBD77903D675EC2D430B43 /* samba.png */,
+				7F1BE631A097221E3DC1D425 /* scope.png */,
+				850D56D32DC7C634AB8CEB42 /* screen.png */,
+				CFD7D952729DFC8DECC51976 /* shadow.png */,
+				B8F57E29EA50D7F0281F5340 /* silver.png */,
+				1E08DA597F6B5F9593BF2F91 /* slate.png */,
+				5C40AC7F36837AF4847C9045 /* spectra.png */,
+				C6EB29E78EC017B202097A77 /* sunlit.png */,
+				3AA811A4E6DE8666C68BE2AD /* surf.png */,
+				9B9E0D14D7A3548CE7BD1D74 /* synth.png */,
+				C98631537288E31A22D74202 /* toast.png */,
+				83BF3D026EF79B7D9F9BD971 /* turret.png */,
+				CBB7A6C9D8838292AC2A6DD0 /* umber.png */,
+				CBEE7D722882A830E4530CED /* urban.png */,
+				150229D776BA1AC71C9D10F8 /* vesper.png */,
+				B13CDA4ECCC02C6B5E63AA0F /* wash.png */,
+			);
+			path = LUTs;
+			sourceTree = "<group>";
+		};
+		20F6E252500CF396426A32E4 /* Lumo */ = {
+			isa = PBXGroup;
+			children = (
+				CE5756116F3A7A7312E0A54D /* App */,
+				A1A317C7499FBFE6CECF29F9 /* Data */,
+				D919C263F24AC9BB8B8D4FBB /* Debug */,
+				0C7F1B837CC701D78B3A80B6 /* DesignSystem */,
+				0913360C35E15B3047E20610 /* Features */,
+				5B676AD4B10A66CFCBAB1291 /* Resources */,
+			);
+			path = Lumo;
+			sourceTree = "<group>";
+		};
+		22F8309DDFAE010AD4544753 /* Catalog */ = {
+			isa = PBXGroup;
+			children = (
+				F410A5EC06927A0CE7829F00 /* catalog.json */,
+			);
+			path = Catalog;
+			sourceTree = "<group>";
+		};
+		2A18E05863E56E043B474C2A /* AICreate */ = {
+			isa = PBXGroup;
+			children = (
+				D2C453A0601BFF6757EA988D /* AICreateModel.swift */,
+				201905B9E9ED17FD0E2D0AA6 /* AICreateView.swift */,
+				AEEC8B5C85F99E8F36207963 /* FeaturedCarousel.swift */,
+				229C76ED3ED28715490ED8CB /* FilterBar.swift */,
+				405D6C7ABD77AD8D0B724588 /* LookDetailView.swift */,
+				949F54D2BBC676397B590630 /* LookGrid.swift */,
+			);
+			path = AICreate;
+			sourceTree = "<group>";
+		};
+		38C5367362D8E8B9ADCDCEC9 /* SampleLooks */ = {
+			isa = PBXGroup;
+			children = (
+				05DE3CD757CB054BE5177247 /* bedroom-duo_men_after.jpg */,
+				FBF22B845CCB7981B2C6638B /* bedroom-duo_men_before.jpg */,
+				11608C9D719B31E8E92242FC /* bedroom-duo_women_after.jpg */,
+				3BB46D7213006491E7D23535 /* bedroom-duo_women_before.jpg */,
+				72A7D41B8475B58DAEF33BF4 /* bg-cleaner_men_after.jpg */,
+				BC8802B72B73B2393EDC319C /* bg-cleaner_men_before.jpg */,
+				C9AF2A159C10FBC9F90AEAC3 /* bg-cleaner_women_after.jpg */,
+				2EFCFA809A5FF1E327BDC5D7 /* bg-cleaner_women_before.jpg */,
+				CD4FA315F65A3D20C213A9B5 /* city-girl_men_after.jpg */,
+				BBB504292C1F8C0421E6DD8E /* city-girl_men_before.jpg */,
+				BB3C505BB18F982CB20402F3 /* city-girl_women_after.jpg */,
+				20C40E5B89C4680F09EDEB2A /* city-girl_women_before.jpg */,
+				B92F064B8EDF3B255201C113 /* coffee-run_men_after.jpg */,
+				C366A18AD2977B496B4BEA14 /* coffee-run_men_before.jpg */,
+				C97A38EB8C9705554DD898A6 /* coffee-run_women_after.jpg */,
+				EB3F30065427AD9A6C7BF0F1 /* coffee-run_women_before.jpg */,
+				A39B3BF0E4B57D291D265439 /* compact-cam_men_after.jpg */,
+				B259EB5EB72E87D5B7E7AC41 /* compact-cam_men_before.jpg */,
+				7DC745420169D011251D46F7 /* compact-cam_women_after.jpg */,
+				10A14E8E6D956DFDEC436A95 /* compact-cam_women_before.jpg */,
+				E5C1E0F960ABA3795984E55A /* country-girl_men_after.jpg */,
+				56ACEFDCEF276D6B052D4300 /* country-girl_men_before.jpg */,
+				A72AFB2CB850BCBA77E373F3 /* country-girl_women_after.jpg */,
+				224780110E315B61FC0032CB /* country-girl_women_before.jpg */,
+				DDDB12FE00BF53DE6642C2D5 /* crimson-glow_men_after.jpg */,
+				2B3D8AE0232B070EA34BBEBB /* crimson-glow_men_before.jpg */,
+				4D61794BB8E1FAB4EA16D2C7 /* crimson-glow_women_after.jpg */,
+				60EA711CF72B6ED01729C190 /* crimson-glow_women_before.jpg */,
+				0679BA050A1D5562064A2FAA /* crimson-night_men_after.jpg */,
+				2571F9F4360CDA4A67EF568B /* crimson-night_men_before.jpg */,
+				BB2F3E40670BABBCF850C7CC /* crimson-night_women_after.jpg */,
+				5DBFFB213CDA4D405C94DD18 /* crimson-night_women_before.jpg */,
+				B8E8CEDE145F73D1464652AA /* cyber-shot-2000_men_after.jpg */,
+				479CBCD402905902DD768DAA /* cyber-shot-2000_men_before.jpg */,
+				CA4B6009902AFA3CA7296336 /* cyber-shot-2000_women_after.jpg */,
+				F58BD7FFEB47413BB01B86AA /* cyber-shot-2000_women_before.jpg */,
+				0989D11B2242FCCA167A55D6 /* dark-sunset_men_after.jpg */,
+				8DE888E402DBB63119638836 /* dark-sunset_men_before.jpg */,
+				CDA5B355B5F50352C4DC17FA /* dark-sunset_women_after.jpg */,
+				BADFC9EBB698F0BC674459BF /* dark-sunset_women_before.jpg */,
+				3CE09B08F8D94DB0FF1A02BE /* day-flash_men_after.jpg */,
+				AB4C8D1212267DDA52A0B7C1 /* day-flash_men_before.jpg */,
+				B4B450325CF009F97CF910D6 /* day-flash_women_after.jpg */,
+				04D373F4DB8CCA1B9917BF89 /* day-flash_women_before.jpg */,
+				8F2FA60495497F2038B54B67 /* digicam-g7_men_after.jpg */,
+				F866AE90C2E757A105480A50 /* digicam-g7_men_before.jpg */,
+				35A4F457187EE5264C96A1E8 /* digicam-g7_women_after.jpg */,
+				84DD983F53ADE3E79B19D5EA /* digicam-g7_women_before.jpg */,
+				3E49E0EC0499757B97269465 /* dive-bar_men_after.jpg */,
+				A49864576584A108B4F1A3AF /* dive-bar_men_before.jpg */,
+				80822BB1D19D0EEA5AF6873F /* dive-bar_women_after.jpg */,
+				B3C00C9580CA4C48A927F965 /* dive-bar_women_before.jpg */,
+				29987AFDC8531CFB96DF940A /* glam-shot_men_after.jpg */,
+				B4121377788FC8316BE26120 /* glam-shot_men_before.jpg */,
+				7FA1A6F1D7C3BD894BD6FAEC /* glam-shot_women_after.jpg */,
+				92744DADD8A13AFB916AB845 /* glam-shot_women_before.jpg */,
+				E2BA952A85607E99671E6991 /* gold-film_men_after.jpg */,
+				05EA6D2D7A05725CBDF2D81A /* gold-film_men_before.jpg */,
+				3549177740805D2858CBE3B2 /* gold-film_women_after.jpg */,
+				1E25DB3D59FE091E1C159EAD /* gold-film_women_before.jpg */,
+				D563B3EBFEF71C2BEBDCE22A /* golden-blacklight_men_after.jpg */,
+				176C080B11E404CCA4DF2BB1 /* golden-blacklight_men_before.jpg */,
+				4A044C7ADC387C2F9864B50F /* golden-blacklight_women_after.jpg */,
+				EBA3FC2405C293677EA68825 /* golden-blacklight_women_before.jpg */,
+				74D0A75E67C05EC9B99CF1C8 /* golden-hour_men_after.jpg */,
+				E162481400EDE25049DB44AA /* golden-hour_men_before.jpg */,
+				30D71F3E9681B3740CFA6A5C /* golden-hour_women_after.jpg */,
+				44F5721E33B88B064BD107B2 /* golden-hour_women_before.jpg */,
+				F2DC6799334B1F0C95D81633 /* hd-remaster_men_after.jpg */,
+				3FDFE4648A568B6FC3C2C4ED /* hd-remaster_men_before.jpg */,
+				E221C9B7B27AAF6335BD2696 /* hd-remaster_women_after.jpg */,
+				B110D6F32C7A5C1252ED6B10 /* hd-remaster_women_before.jpg */,
+				19B05809F7F66BB25F454937 /* island-girl_men_after.jpg */,
+				28DF37ADE62115D5A892C9ED /* island-girl_men_before.jpg */,
+				453407A9FC1ECDDE5A61E590 /* island-girl_women_after.jpg */,
+				49C56F160FEABEA09596F244 /* island-girl_women_before.jpg */,
+				BECC5ADD8088EC58AD115CEB /* jersey-flash_men_after.jpg */,
+				E6BCFDABD0210A6C4A062F5B /* jersey-flash_men_before.jpg */,
+				80F3C38FD93D8F6185C7E93E /* jersey-flash_women_after.jpg */,
+				6B2167058BBC60F3C402FE4F /* jersey-flash_women_before.jpg */,
+				2A388B96FA8CB6CF8685F948 /* k-pop-idol_men_after.jpg */,
+				A741BC6989104E25D0815664 /* k-pop-idol_men_before.jpg */,
+				552C37CD0CB7898F6537ECD1 /* k-pop-idol_women_after.jpg */,
+				CDD10CBC33680DAAE9CE2E00 /* k-pop-idol_women_before.jpg */,
+				3C1FBBBE346C5B490CBD7FF7 /* light-and-colour_men_after.jpg */,
+				80289A05D3A7F3B1E399D1EC /* light-and-colour_men_before.jpg */,
+				916F67B073E55FBA00035F1C /* light-and-colour_women_after.jpg */,
+				68568BDA7E287F0E08BCF75B /* light-and-colour_women_before.jpg */,
+				51A16C16340C52AF1EB4800E /* matcha-time_men_after.jpg */,
+				8629B167BB2152007A534720 /* matcha-time_men_before.jpg */,
+				3A3645FCB112812A2969F57A /* matcha-time_women_after.jpg */,
+				F53FAD85CE2BAF74DD5A7E29 /* matcha-time_women_before.jpg */,
+				144987B7D889163A584CA3D9 /* midnight-bar_men_after.jpg */,
+				96D22AC45BCE9F106F1F6B56 /* midnight-bar_men_before.jpg */,
+				85332250F1CEAA564A01A97E /* midnight-bar_women_after.jpg */,
+				661670FC94B5363864A2D521 /* midnight-bar_women_before.jpg */,
+				96D2CF3476F9C5044FEF003D /* night-drive_men_after.jpg */,
+				DF34583C41CB187A94BB1B40 /* night-drive_men_before.jpg */,
+				E1220D46EF7D0F5F812E6C43 /* night-drive_women_after.jpg */,
+				C68066D3E70DE27A976B8704 /* night-drive_women_before.jpg */,
+				C92BC4A147AB11CD20F9F707 /* night-flash_men_after.jpg */,
+				0494A7420B989F13463367A4 /* night-flash_men_before.jpg */,
+				37C5A843F2B3CA5B08814272 /* night-flash_women_after.jpg */,
+				3D02DAE01B6C8AE7C44371D4 /* night-flash_women_before.jpg */,
+				9C48F3FC2F29884A5C0A53AF /* night-terrace_men_after.jpg */,
+				DC4F30BFCA57E6553D45247F /* night-terrace_men_before.jpg */,
+				FC7F2B8D2FA5F0F72DFB4931 /* night-terrace_women_after.jpg */,
+				558623D0322BDCAB5516393A /* night-terrace_women_before.jpg */,
+				70F9F8A91FE269BD5CE67093 /* old-town_men_after.jpg */,
+				56AB9074761E40A82F341E65 /* old-town_men_before.jpg */,
+				7503DDC0456ECBFDF7F10149 /* old-town_women_after.jpg */,
+				158FADCE6C6201328678B390 /* old-town_women_before.jpg */,
+				11E517015102FE6120956888 /* point-and-shoot_men_after.jpg */,
+				A6CC486F8966F18B9774E7F0 /* point-and-shoot_men_before.jpg */,
+				86CEA62EECC677DDB8C020F8 /* point-and-shoot_women_after.jpg */,
+				F26E772AC790D1A7C5E6C9B2 /* point-and-shoot_women_before.jpg */,
+				5A69376A99235B241F748A66 /* pro-lighting_men_after.jpg */,
+				A2090036F185F82001794170 /* pro-lighting_men_before.jpg */,
+				71F8C6BE8E6F1216ED8A437A /* pro-lighting_women_after.jpg */,
+				C5AE4A26236051CDF50F354C /* pro-lighting_women_before.jpg */,
+				36E6A2CE0283C43C9DE78059 /* red-flash_men_after.jpg */,
+				C705EE3C193108202F691B8F /* red-flash_men_before.jpg */,
+				F9FA68598C706D0EC4E57326 /* red-flash_women_after.jpg */,
+				A61FE60FEC63A2097DFC9331 /* red-flash_women_before.jpg */,
+				38C35DBB3EC75061DB76A46B /* retake_men_after.jpg */,
+				8010CE20AF12C7C66DE2B61B /* retake_men_before.jpg */,
+				450D91E44EF2B3FD303BC9D8 /* retake_women_after.jpg */,
+				62F5BC1DC45142510F6B1911 /* retake_women_before.jpg */,
+				66D46E33384FBE1BEDDF2B58 /* seaside-spritz_men_after.jpg */,
+				15343B0C3E4A01435CF2A18C /* seaside-spritz_men_before.jpg */,
+				F8B9D65175DCD0BF1ED380F4 /* seaside-spritz_women_after.jpg */,
+				1C9CB4110F750CAA90E00053 /* seaside-spritz_women_before.jpg */,
+				BF1DDBA11EE42164975C2FFD /* soft-sunlight_men_after.jpg */,
+				F5EBD951BB9FCC177106329E /* soft-sunlight_men_before.jpg */,
+				433250C2355A424D62DE7E1F /* soft-sunlight_women_after.jpg */,
+				74F817597F79BD947E156F51 /* soft-sunlight_women_before.jpg */,
+				A8FC33D9189BF37B164851D4 /* stardust_men_after.jpg */,
+				24A52455F4DC9BA0E4073BAF /* stardust_men_before.jpg */,
+				DFDA16E36D4E89954AC48D1F /* stardust_women_after.jpg */,
+				2B346ABF6E8D15CC37726134 /* stardust_women_before.jpg */,
+				B9A5246973F1C103F188641F /* sunset-glow_men_after.jpg */,
+				098403BB0B275D3A7DACFF13 /* sunset-glow_men_before.jpg */,
+				70489F4998CA1C7F84351C83 /* sunset-glow_women_after.jpg */,
+				1C7A13C203D3A48CA08D2D56 /* sunset-glow_women_before.jpg */,
+				590405E05B78570819BE2984 /* tokyo-flash_men_after.jpg */,
+				24614BD98DD6A2DDF91ED666 /* tokyo-flash_men_before.jpg */,
+				C412939062C45EFE0CF32059 /* tokyo-flash_women_after.jpg */,
+				61EA23261B23851DAD398981 /* tokyo-flash_women_before.jpg */,
+				E972FE8C3C95CFE73C65E651 /* vintage-photobooth_men_after.jpg */,
+				6B8E84C71C385077837E939D /* vintage-photobooth_men_before.jpg */,
+				DF1ECF920555FE3FB5B321D9 /* vintage-photobooth_women_after.jpg */,
+				209F1ACF6F4787F6D04C4DF8 /* vintage-photobooth_women_before.jpg */,
+				7D8B0D40CA817BA38BFE512B /* webcam-aesthetic_men_after.jpg */,
+				84563791113622F901994D9A /* webcam-aesthetic_men_before.jpg */,
+				F7DEB7C46F348F7924922EDA /* webcam-aesthetic_women_after.jpg */,
+				41E179E9A592CD796AAD3B96 /* webcam-aesthetic_women_before.jpg */,
+				2241C073C2F4ED97BE09AF03 /* y2k-vibes_men_after.jpg */,
+				D8AA87853E32C77162E01E22 /* y2k-vibes_men_before.jpg */,
+				1F0B0CAB67088B0135746170 /* y2k-vibes_women_after.jpg */,
+				BEEED2A0A25DD9CD49F90528 /* y2k-vibes_women_before.jpg */,
+			);
+			path = SampleLooks;
+			sourceTree = "<group>";
+		};
+		40D383A14D1F3AABCDB3926E /* Creations */ = {
+			isa = PBXGroup;
+			children = (
+				F1F461650DF60D92E7094B9D /* Creation.swift */,
+				A3C615597F9F6F01712CECD5 /* CreationFiles.swift */,
+			);
+			path = Creations;
+			sourceTree = "<group>";
+		};
+		40D3CADC235D77431EE63AC0 /* FilterLab */ = {
+			isa = PBXGroup;
+			children = (
+				0B24C58B7FE9288453F573DC /* FilterLabControls.swift */,
+				EDAD4EAE6A4BA7E8A2E18C7A /* FilterLabModel.swift */,
+				1C8B761876E9FFA42AE8CF12 /* FilterLabView.swift */,
+			);
+			path = FilterLab;
+			sourceTree = "<group>";
+		};
+		44C474A4BF6287204CF4C6A9 /* Filters */ = {
+			isa = PBXGroup;
+			children = (
+				39A9BE52B61E03E3D80A4C5A /* filters.json */,
+				1A79A605AF8AEBD2B9B4A8C9 /* LUTs */,
+			);
+			path = Filters;
+			sourceTree = "<group>";
+		};
+		51CDD7B4B23490ADDB5E4022 /* Account */ = {
+			isa = PBXGroup;
+			children = (
+				73A6D1E050ACEACD35FAF1A8 /* AccountData.swift */,
+			);
+			path = Account;
+			sourceTree = "<group>";
+		};
+		53A9F1D425AC534B77813E9E /* Profile */ = {
+			isa = PBXGroup;
+			children = (
+				2C536AF3792B1C38B41433D8 /* DeleteDataSheet.swift */,
+				301ACAA0194DFF041FBFB96D /* ProfileSections.swift */,
+				DDC7A29396A2B019FE4AAF88 /* ProfileView.swift */,
+			);
+			path = Profile;
+			sourceTree = "<group>";
+		};
+		53E97274A1C757AF67396824 /* Creations */ = {
+			isa = PBXGroup;
+			children = (
+				1DA84EB3823A5AF9CB095B67 /* ClearCreationsSheet.swift */,
+				FFD759601C12577CE60EFD3D /* CreationCard.swift */,
+				11F1A7DE1D358CEE433617EE /* CreationsView.swift */,
+			);
+			path = Creations;
+			sourceTree = "<group>";
+		};
+		569B4238A47BFB4C9124753E /* Generate */ = {
+			isa = PBXGroup;
+			children = (
+				C58FE2353DC6464AB09BD1D5 /* ConfirmPhotoView.swift */,
+				484CAEF6B2F0109E5F4ED289 /* GeneratingView.swift */,
+				73FB3FEFE74375735AF69635 /* JobView.swift */,
+				29D2002896B9AB12684E86FB /* PhotoSaver.swift */,
+				F2A0934C925D10306A9B550E /* PhotoSources.swift */,
+				9BFC611624F53E3B498C50CB /* ResultView.swift */,
+			);
+			path = Generate;
+			sourceTree = "<group>";
+		};
+		5B676AD4B10A66CFCBAB1291 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				E769AF189C70FECBE88DF329 /* Assets.xcassets */,
+				D7FED58C62543681A8723881 /* Info.plist */,
+				22F8309DDFAE010AD4544753 /* Catalog */,
+				44C474A4BF6287204CF4C6A9 /* Filters */,
+				38C5367362D8E8B9ADCDCEC9 /* SampleLooks */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		5EA6FF1731703547F6AE59E4 /* Filters */ = {
+			isa = PBXGroup;
+			children = (
+				7425744CC8BC0CE20F9AC75A /* AdjustPanel.swift */,
+				77849D37043935B50F88E8B4 /* AdjustSlider.swift */,
+				AB66F236A60D694567E583BC /* CategoryBar.swift */,
+				862F456A5E97C8B0888AB79B /* EditorControls.swift */,
+				636738971EFC8145246F7FC8 /* EditorFilterPanel.swift */,
+				104E77EB9441FCE2E1CB2C84 /* EditorPhotoArea.swift */,
+				C7E5E9DA7B339DA15232C880 /* EditorView.swift */,
+				E421C2BBA0E5CB7EC2CDEACA /* FilterStrip.swift */,
+				3CA4F74257B6EAD2A04041BD /* FiltersView.swift */,
+				8D4E35F90D5CBEFC2D068157 /* IntensitySlider.swift */,
+				44A38F3AD7FA5D61474402BD /* MetalPhotoView.swift */,
+			);
+			path = Filters;
+			sourceTree = "<group>";
+		};
+		69F51501C8E828717AAD028B /* LumoTests */ = {
+			isa = PBXGroup;
+			children = (
+				B2DD1B6C861FFF6E1636DFA7 /* AdjustPipelineTests.swift */,
+				A47EFCEE42A4CDF50A33F106 /* AdjustSessionTests.swift */,
+				0B142473AFF82F71B4EE2E75 /* AdjustSheetTests.swift */,
+				BFBE116B41B5CF749F382202 /* AICreateModelTests.swift */,
+				A6A57314E0D3030A438C1E41 /* CreationsTests.swift */,
+				86023AF5BA10D121EADB5D7D /* EditorTests.swift */,
+				C593F38B32B2D8FB03916CA8 /* FilterCatalogTests.swift */,
+				58152CEB4AE105AB04759436 /* FilterEngineTests.swift */,
+				097EF872CE05BD6E0B079DC0 /* GenerationTests.swift */,
+				8DDD87F822CC1259DB3C4484 /* MockGenerationServiceTests.swift */,
+				0FFDD9FBA1A5B23A0FE6A04D /* PreviewCompositorTests.swift */,
+				C91408EFA4472AA3027FCCC0 /* PurchasesTests.swift */,
+				B78E05DEBCFF26FB6F5A431E /* SharpZoomMemoryTests.swift */,
+				3A68810ABADE435464C350FE /* TestPixels.swift */,
+			);
+			path = LumoTests;
+			sourceTree = "<group>";
+		};
+		6B7FFD603C8FF092C591D038 = {
+			isa = PBXGroup;
+			children = (
+				D6504CD712213528D8438673 /* Fonts */,
+				20F6E252500CF396426A32E4 /* Lumo */,
+				69F51501C8E828717AAD028B /* LumoTests */,
+				E550AFFBF815A25D805D6F4A /* LumoUITests */,
+				7763B0B9E1C44A0205F007B2 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		7763B0B9E1C44A0205F007B2 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				1D25DF8D86288FE2D34F63D5 /* Lumo.app */,
+				1492F4071434BA7AB0149047 /* LumoTests.xctest */,
+				99B1CD4A2AC0E543D41A3B2C /* LumoUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		94CCDD0C0E552F424D6C5A62 /* Purchases */ = {
+			isa = PBXGroup;
+			children = (
+				610C4EED11DA212C0D5EBBB1 /* CreditPacksSheet.swift */,
+				5D6A5924B097D4826519B535 /* PaywallParts.swift */,
+				E1C9CBC1ED5C23239469987C /* PaywallView.swift */,
+				CAABEA238002F16845DDAABF /* PurchaseFlow.swift */,
+				8039B6F50D4735350F8422B6 /* StarterPackSheet.swift */,
+			);
+			path = Purchases;
+			sourceTree = "<group>";
+		};
+		A1A317C7499FBFE6CECF29F9 /* Data */ = {
+			isa = PBXGroup;
+			children = (
+				018B75F4C099AD7D0B7536DB /* CatalogStore.swift */,
+				7922B3924047352A1DFC088F /* Look.swift */,
+				4F66F469B9AD6DFB8A074C5C /* LookImageLoader.swift */,
+				51CDD7B4B23490ADDB5E4022 /* Account */,
+				40D383A14D1F3AABCDB3926E /* Creations */,
+				E3B156BCA4B93E22A5620F31 /* Filters */,
+				02E96A0AFC2C1068ACC9C1EB /* Generation */,
+				F249FFF3AD5AD13632C6E202 /* Purchases */,
+			);
+			path = Data;
+			sourceTree = "<group>";
+		};
+		CE5756116F3A7A7312E0A54D /* App */ = {
+			isa = PBXGroup;
+			children = (
+				1FC974890EA69F6AE8D74D80 /* AppConfig.swift */,
+				59F68B215C8E91A255870371 /* AppDestination.swift */,
+				BDA5508796E0F271B8E15AF9 /* AppRouter.swift */,
+				72ABBDD7F2233D4B7D15473E /* LumoApp.swift */,
+				6B66B2546A48BFB0A95095C1 /* RootView.swift */,
+				C292F723DE31F17CF947245D /* SafariView.swift */,
+				047C8751A8FEFDB432FFE60C /* SwipeBack.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		D6504CD712213528D8438673 /* Fonts */ = {
+			isa = PBXGroup;
+			children = (
+				5FBC9833D45E0E2E79DA761E /* Geist-Bold.ttf */,
+				AC06BE32C4AFE56CA6A62886 /* Geist-Medium.ttf */,
+				3EE9CA0A9473D97ECF3F4963 /* Geist-Regular.ttf */,
+				9BF911497C2911AAB1275C54 /* Geist-SemiBold.ttf */,
+				55E73C398319DE9F4F04E9F1 /* OFL.txt */,
+			);
+			path = Fonts;
+			sourceTree = "<group>";
+		};
+		D919C263F24AC9BB8B8D4FBB /* Debug */ = {
+			isa = PBXGroup;
+			children = (
+				16AC7999B3AF167DA22582E5 /* DebugLaunch.swift */,
+				47B699DE833F111C07BFF3A7 /* DebugSeed.swift */,
+				70645CD7D2B285DBB1B1350F /* DesignSystemPreview.swift */,
+				40D3CADC235D77431EE63AC0 /* FilterLab */,
+			);
+			path = Debug;
+			sourceTree = "<group>";
+		};
+		E3B156BCA4B93E22A5620F31 /* Filters */ = {
+			isa = PBXGroup;
+			children = (
+				11CD0A9F04BDA6CBA8BB4ED4 /* AdjustPipeline.swift */,
+				8F0924A09DA1CFEDCC5A9E61 /* AdjustTool.swift */,
+				73D99D41078DCD13058E8F90 /* EditHistory.swift */,
+				BBF1B59E642B4814E6C7177A /* EditSession.swift */,
+				59E074F607B316CAA81415D8 /* EditState.swift */,
+				57BCC2674270A66F0FFE0378 /* FavouriteFilters.swift */,
+				DE80E28E07DAE36CAFF7F121 /* FilterCatalog.swift */,
+				E86119DA07609C8F89581492 /* FilterPhoto.swift */,
+				1BFFFC4D680043725CDA5400 /* FilterPipeline.swift */,
+				B7E256D36938CAC2D431B162 /* FilterStripLayout.swift */,
+				0C9076554C2D6A89F913658C /* LUTCache.swift */,
+				3779A2BE29A843A32A9D22BC /* PreviewCompositor.swift */,
+				47FDDB6312845D6032038311 /* PreviewCompositor+SharpZoom.swift */,
+				3FE9542265E02E1E87ADC963 /* PreviewRenderer.swift */,
+				0BFDF22AC2B0F968F8FC332B /* RenderEngine.swift */,
+			);
+			path = Filters;
+			sourceTree = "<group>";
+		};
+		E550AFFBF815A25D805D6F4A /* LumoUITests */ = {
+			isa = PBXGroup;
+			children = (
+				57E344B7306AFE1F9FD5D938 /* AdjustUITests.swift */,
+				74012E9B722C688387E36E26 /* CreationsScreenshotTests.swift */,
+				EBE2B92C05B9C7E0376CBACB /* CreationsUITests.swift */,
+				2337796F5BEDFB12E64A0AEF /* EditorLayoutUITests.swift */,
+				2FDEC1431446EDBEFAEFECD2 /* EditorUITests.swift */,
+				837569FFA0B4804F42B4F056 /* GenerateFlowUITests.swift */,
+				B2484CB265E26C42783A98DE /* HomeUITests.swift */,
+				4C190380E723370C419FA4F1 /* PurchasesUITests.swift */,
+			);
+			path = LumoUITests;
+			sourceTree = "<group>";
+		};
+		F249FFF3AD5AD13632C6E202 /* Purchases */ = {
+			isa = PBXGroup;
+			children = (
+				9F15A0B86A9187BE31BDF312 /* CreditStore.swift */,
+				00F24D6430037E68E2D1575E /* PurchaseProduct.swift */,
+				FFF04D258FD2CBB268722911 /* PurchaseService.swift */,
+				EA393F7F8F68E2D2BF956B01 /* PurchaseStore.swift */,
+			);
+			path = Purchases;
+			sourceTree = "<group>";
+		};
+		FEF6559E26832B01DB9577EF /* Onboarding */ = {
+			isa = PBXGroup;
+			children = (
+				371A185266FFC755A13EEDB9 /* OnboardingView.swift */,
+			);
+			path = Onboarding;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		15DE3B833D4284A38249AC5B /* LumoTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 70620B9AF5E3064BD6DD31B2 /* Build configuration list for PBXNativeTarget "LumoTests" */;
+			buildPhases = (
+				750B0FB04143755AEB854E97 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				DE82F8187C3D638DD2C5C921 /* PBXTargetDependency */,
+			);
+			name = LumoTests;
+			packageProductDependencies = (
+			);
+			productName = LumoTests;
+			productReference = 1492F4071434BA7AB0149047 /* LumoTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		70B7BC303C0A5026D47BDA47 /* Lumo */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 162643E852F384C1E4915077 /* Build configuration list for PBXNativeTarget "Lumo" */;
+			buildPhases = (
+				433FD3A23533A4BB57279868 /* Sources */,
+				4F3A6FDFA76D4E5398D597FB /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Lumo;
+			packageProductDependencies = (
+			);
+			productName = Lumo;
+			productReference = 1D25DF8D86288FE2D34F63D5 /* Lumo.app */;
+			productType = "com.apple.product-type.application";
+		};
+		B9533697AF23328166C5378B /* LumoUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1F6E00EA549E26B03C8219BF /* Build configuration list for PBXNativeTarget "LumoUITests" */;
+			buildPhases = (
+				042750C9F264F7E0B96EA5F4 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				22F5856C602E79C05C384BC5 /* PBXTargetDependency */,
+			);
+			name = LumoUITests;
+			packageProductDependencies = (
+			);
+			productName = LumoUITests;
+			productReference = 99B1CD4A2AC0E543D41A3B2C /* LumoUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		43340FAEC70BA594C4F5430C /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					B9533697AF23328166C5378B = {
+						TestTargetID = 70B7BC303C0A5026D47BDA47;
+					};
+				};
+			};
+			buildConfigurationList = 9AA0F708E68D1C38BB963616 /* Build configuration list for PBXProject "Lumo" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 6B7FFD603C8FF092C591D038;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 7763B0B9E1C44A0205F007B2 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				70B7BC303C0A5026D47BDA47 /* Lumo */,
+				15DE3B833D4284A38249AC5B /* LumoTests */,
+				B9533697AF23328166C5378B /* LumoUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		4F3A6FDFA76D4E5398D597FB /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B853FDA0D3BDAB3BB96C3BEB /* Assets.xcassets in Resources */,
+				70FBC04946A2E554C2BCA5AF /* Geist-Bold.ttf in Resources */,
+				B90B88B884EFD970E0886E92 /* Geist-Medium.ttf in Resources */,
+				F8D51F23EB065854CFA6B096 /* Geist-Regular.ttf in Resources */,
+				D07B7B9959E9DC105920BC3E /* Geist-SemiBold.ttf in Resources */,
+				CD5818660D2CB2EC74300A83 /* OFL.txt in Resources */,
+				B575F7832380FA7C14E5FE0A /* amber.png in Resources */,
+				348CEA165C41A7D4F7AE5561 /* arctic.png in Resources */,
+				34EB128A14DDBD8BD1E1AFE1 /* aura.png in Resources */,
+				29E05402594849412DB01414 /* bask.png in Resources */,
+				AE6E25D474C612DF6DCAE528 /* bedroom-duo_men_after.jpg in Resources */,
+				80FD2CF6A9C5646D607B41F9 /* bedroom-duo_men_before.jpg in Resources */,
+				9783B8FB249C8E6EE42D1E87 /* bedroom-duo_women_after.jpg in Resources */,
+				0D300D05F97A6C88FD0BE064 /* bedroom-duo_women_before.jpg in Resources */,
+				11C85A5DABEBCA5933C1ED5D /* bg-cleaner_men_after.jpg in Resources */,
+				E2B1244272DBB59EEC9E1FFE /* bg-cleaner_men_before.jpg in Resources */,
+				EB4CE9E9FDDAC08B629DBBE2 /* bg-cleaner_women_after.jpg in Resources */,
+				ADDC295319954305131816A0 /* bg-cleaner_women_before.jpg in Resources */,
+				4324DA423F7F06D04647AD01 /* bold.png in Resources */,
+				66390E599F60DBB836A38374 /* breeze.png in Resources */,
+				79DED5BE52FE3F10A1E21C83 /* canopy.png in Resources */,
+				6E35E7781089C78F20DDFEA6 /* catalog.json in Resources */,
+				CE481FE9697E2145B1935542 /* cedar.png in Resources */,
+				1C8B26CBAF9EE7743092993E /* chalk.png in Resources */,
+				C8FA93F1791BAEF519AC54BB /* chroma.png in Resources */,
+				C4728C3907E39301D744EAC5 /* city-girl_men_after.jpg in Resources */,
+				3D883AD7D92A5749BA3ACB1F /* city-girl_men_before.jpg in Resources */,
+				3495F5C8716C1BEA0629D856 /* city-girl_women_after.jpg in Resources */,
+				4CED15FBEC4D2B00653072AE /* city-girl_women_before.jpg in Resources */,
+				4F909D6DB2341A1832BBB1AB /* click.png in Resources */,
+				A6B60850B4F618C2D69183E5 /* cloud.png in Resources */,
+				866B3ECFEEE4772A73C575B3 /* clover.png in Resources */,
+				D154185C01D90C7631ACD3EC /* coast.png in Resources */,
+				83844DD0AAB9F511DD665701 /* cobalt.png in Resources */,
+				A8A1E7C4B293638A4CB93783 /* cocoa.png in Resources */,
+				10CE3D8D41FAE53B4463A623 /* coffee-run_men_after.jpg in Resources */,
+				6FF8D9EEDC939DB9FA101978 /* coffee-run_men_before.jpg in Resources */,
+				EBC86AE78942E2D8F44291C6 /* coffee-run_women_after.jpg in Resources */,
+				81B4DF88BA60B3F358C08DEF /* coffee-run_women_before.jpg in Resources */,
+				BA6517354F5302EDF22682CA /* compact-cam_men_after.jpg in Resources */,
+				E56860B9532E0D679CBED770 /* compact-cam_men_before.jpg in Resources */,
+				5FDE8B153940B2E9C71F6F40 /* compact-cam_women_after.jpg in Resources */,
+				559E1B4D623BE3CEFBF1D146 /* compact-cam_women_before.jpg in Resources */,
+				4B04939281C22FA92D4DE646 /* country-girl_men_after.jpg in Resources */,
+				5F7E3FEF08AE76E89E5AFE8F /* country-girl_men_before.jpg in Resources */,
+				2360AA24E0AF480B2AF52FB1 /* country-girl_women_after.jpg in Resources */,
+				2E810BAE216565790C2A3875 /* country-girl_women_before.jpg in Resources */,
+				032ACED1A5E5AF778CD45AA9 /* crimson-glow_men_after.jpg in Resources */,
+				3F28E42DC7F7EC76124EE5C3 /* crimson-glow_men_before.jpg in Resources */,
+				DF3B1320F5F79BD4E3755165 /* crimson-glow_women_after.jpg in Resources */,
+				14752F378C7BBD5BE43784F1 /* crimson-glow_women_before.jpg in Resources */,
+				EFC88539F221B1C882206572 /* crimson-night_men_after.jpg in Resources */,
+				500D8F7565B61C372F33C3E5 /* crimson-night_men_before.jpg in Resources */,
+				6E365CEB258FFE6CD6CE7655 /* crimson-night_women_after.jpg in Resources */,
+				456E00A7965DCA37FB31EB1C /* crimson-night_women_before.jpg in Resources */,
+				3F3A0271E25B2742E613F3F5 /* crisp.png in Resources */,
+				76D3D62FE2CC9DA761152CB4 /* cyber-shot-2000_men_after.jpg in Resources */,
+				43792C8335E9978C87F3310C /* cyber-shot-2000_men_before.jpg in Resources */,
+				E1F5668A4627295DB01930E3 /* cyber-shot-2000_women_after.jpg in Resources */,
+				3E69401925EF8E485F849339 /* cyber-shot-2000_women_before.jpg in Resources */,
+				5FB447CFB21C05A603877B38 /* dark-sunset_men_after.jpg in Resources */,
+				A8813C7984780A4895F0B100 /* dark-sunset_men_before.jpg in Resources */,
+				11744070252086F992DBC795 /* dark-sunset_women_after.jpg in Resources */,
+				A0BAEA18E57446A49CA223D2 /* dark-sunset_women_before.jpg in Resources */,
+				168CDD41ACB3EB4E593AB6A4 /* day-flash_men_after.jpg in Resources */,
+				243139447AC726D5217B732B /* day-flash_men_before.jpg in Resources */,
+				E81601818077C85C3155CF7A /* day-flash_women_after.jpg in Resources */,
+				E0E4141CFF465259F40531A9 /* day-flash_women_before.jpg in Resources */,
+				3CDE4D718049ACACD63A3F47 /* debut.png in Resources */,
+				D4DCF02E17DB7FF8C5C150E4 /* digicam-g7_men_after.jpg in Resources */,
+				4B189FCD37D8B47FEED05364 /* digicam-g7_men_before.jpg in Resources */,
+				BC06CAF3A20A153ABB57F0F1 /* digicam-g7_women_after.jpg in Resources */,
+				EC2A282FF391BEEA7A423285 /* digicam-g7_women_before.jpg in Resources */,
+				396F16CA623AEAC29D4FFF65 /* disco.png in Resources */,
+				C2AA010FACB61A907EEFB376 /* dive-bar_men_after.jpg in Resources */,
+				7013DED3B438A313FE0C7710 /* dive-bar_men_before.jpg in Resources */,
+				9D0A25C8964CE4F0D845DF54 /* dive-bar_women_after.jpg in Resources */,
+				65C5D4D06A6C380347913FC6 /* dive-bar_women_before.jpg in Resources */,
+				9C5927535912CE49B60769BB /* dune.png in Resources */,
+				64E0F55A6BE8C097EE71560D /* filters.json in Resources */,
+				EA7776C860D6FE18C3AD95BD /* fog.png in Resources */,
+				0254434CD7D7A257BC63DB53 /* frame.png in Resources */,
+				8DFF4FEB340CD9472B04F8D5 /* gilt.png in Resources */,
+				59533FE00B50868B0092C518 /* glacier.png in Resources */,
+				DC8561D7D268C912E955E5B6 /* glam-shot_men_after.jpg in Resources */,
+				A4F29719CCFE973BD01B923E /* glam-shot_men_before.jpg in Resources */,
+				31DD64AABA68CFFE0D6001E2 /* glam-shot_women_after.jpg in Resources */,
+				7861668964F6932E11DAE8C5 /* glam-shot_women_before.jpg in Resources */,
+				AF6C5608CD323C8701888FBC /* gloam.png in Resources */,
+				7756036B771EAF3D4AF8188A /* gold-film_men_after.jpg in Resources */,
+				BCD2BE4996DEB71FDD4ED5E8 /* gold-film_men_before.jpg in Resources */,
+				5027A65ED2708B82055B246B /* gold-film_women_after.jpg in Resources */,
+				113E403B3F25CC9985BE3B68 /* gold-film_women_before.jpg in Resources */,
+				940F9C4AE41D5528DE4385FA /* golden-blacklight_men_after.jpg in Resources */,
+				38D39BE42D4D965D62F3BD58 /* golden-blacklight_men_before.jpg in Resources */,
+				23CAF12E9830F74306809F25 /* golden-blacklight_women_after.jpg in Resources */,
+				98EEBC6186C3E5B001A73A51 /* golden-blacklight_women_before.jpg in Resources */,
+				8B2D87A59385B3F0DE754910 /* golden-hour_men_after.jpg in Resources */,
+				3DA6B9AB557274782BD883EC /* golden-hour_men_before.jpg in Resources */,
+				06FD5789B9BD38D8E345A982 /* golden-hour_women_after.jpg in Resources */,
+				3BDF4214859364D574FE2F39 /* golden-hour_women_before.jpg in Resources */,
+				F1344FBF8C7D141E48C97A4F /* granite.png in Resources */,
+				82D9D3193B1A3151472215E5 /* grove.png in Resources */,
+				25A6E939840FEAAD689B18E6 /* harvest.png in Resources */,
+				0C0E5AFAE07E012C8F7A7CAE /* hd-remaster_men_after.jpg in Resources */,
+				9CE752B67CA0390958E7F6D3 /* hd-remaster_men_before.jpg in Resources */,
+				D103E7594F4C7E4AC346D567 /* hd-remaster_women_after.jpg in Resources */,
+				4F6F8A6BC0D6198A43700BEE /* hd-remaster_women_before.jpg in Resources */,
+				D3069AF4D2449E656AC5BC98 /* honey.png in Resources */,
+				6351C8D63F9FC54B86D4FEB2 /* hush.png in Resources */,
+				76A5ADFEDBBF876B131B29FE /* ink.png in Resources */,
+				ADB5B1411A9B39BA968B737E /* island-girl_men_after.jpg in Resources */,
+				775928FDB4BC885BE42E4A7C /* island-girl_men_before.jpg in Resources */,
+				A38F4C7423770F4865B0D07A /* island-girl_women_after.jpg in Resources */,
+				84DA35FF4DC75C597EBD2B3F /* island-girl_women_before.jpg in Resources */,
+				465B749CCFCF463A192979DA /* jersey-flash_men_after.jpg in Resources */,
+				7E548798F264EE31C2BE0B9E /* jersey-flash_men_before.jpg in Resources */,
+				265440B222DBB94546304541 /* jersey-flash_women_after.jpg in Resources */,
+				3668D27A835D4D1893F3DBFA /* jersey-flash_women_before.jpg in Resources */,
+				E455909F9D89BF2793591812 /* k-pop-idol_men_after.jpg in Resources */,
+				6FB181ACB527780B37FCE6CE /* k-pop-idol_men_before.jpg in Resources */,
+				C0DFECFDCCC3A616D7A1864A /* k-pop-idol_women_after.jpg in Resources */,
+				8A5862E654E76B8EA6805745 /* k-pop-idol_women_before.jpg in Resources */,
+				B3D52E1E6838EF6D99995BA4 /* lagoon.png in Resources */,
+				51DE764E5BD89F0092F1D916 /* light-and-colour_men_after.jpg in Resources */,
+				E0D5CDD6F1E059F82787CA20 /* light-and-colour_men_before.jpg in Resources */,
+				C49D34AC0EFAEE8631B46834 /* light-and-colour_women_after.jpg in Resources */,
+				D6557414B4C1BBE3C912AC5D /* light-and-colour_women_before.jpg in Resources */,
+				BE6008111D25FEDFC4B1B339 /* lilac.png in Resources */,
+				AA916663D323B0A29918D819 /* linen.png in Resources */,
+				3EE23001CD8572DAD8AB32C5 /* loft.png in Resources */,
+				A01C735F06EDDF01722ECBDC /* lush.png in Resources */,
+				2173B7FD46172F301620ABEB /* matcha-time_men_after.jpg in Resources */,
+				8C8745A3A6EF9BC4B50D4087 /* matcha-time_men_before.jpg in Resources */,
+				5E0D91A8C75B3AEBD6DD6D33 /* matcha-time_women_after.jpg in Resources */,
+				34D806B5846E7AA7F27B97E9 /* matcha-time_women_before.jpg in Resources */,
+				36F1952E3FCA2A8A2DEC8896 /* meadow.png in Resources */,
+				EA1409224F8388E098DBFF9D /* midnight-bar_men_after.jpg in Resources */,
+				B5A01F010B256B1055D50C97 /* midnight-bar_men_before.jpg in Resources */,
+				77124BDCFA0EAC38390C8C20 /* midnight-bar_women_after.jpg in Resources */,
+				91C57BAFB40CED38D6686338 /* midnight-bar_women_before.jpg in Resources */,
+				1B2B9A2F2FBABE8D11C4690A /* mint.png in Resources */,
+				2EC13EE1A1D9BA5F385615E4 /* mono.png in Resources */,
+				D6A76690FB19972E6D5207D1 /* moss.png in Resources */,
+				49FF723B29C91D8579BB42E4 /* night-drive_men_after.jpg in Resources */,
+				198E57FE740EB22B3CB65437 /* night-drive_men_before.jpg in Resources */,
+				95CA27D4E968B8FD2B00C09E /* night-drive_women_after.jpg in Resources */,
+				26EA37A549335D22E5CA10AF /* night-drive_women_before.jpg in Resources */,
+				58101CF6B34867641B05FBD2 /* night-flash_men_after.jpg in Resources */,
+				50BE2498A28ACEBEBE6E81B9 /* night-flash_men_before.jpg in Resources */,
+				0AA95B16ED49383C53149930 /* night-flash_women_after.jpg in Resources */,
+				DD40FB172183D0EF92114BE9 /* night-flash_women_before.jpg in Resources */,
+				AC4841E8AFCB735F4339419D /* night-terrace_men_after.jpg in Resources */,
+				5B09C12CA77AE4EE9E9C49C5 /* night-terrace_men_before.jpg in Resources */,
+				84B75883B6C80A4A82618598 /* night-terrace_women_after.jpg in Resources */,
+				BC3EDCADB5E00B00F3D472AA /* night-terrace_women_before.jpg in Resources */,
+				D51A920B19ECCB846F6C1398 /* old-town_men_after.jpg in Resources */,
+				A512EDF60E6C312C7B0DBEAB /* old-town_men_before.jpg in Resources */,
+				22EDFD07791B28F24D91E38E /* old-town_women_after.jpg in Resources */,
+				FAD794547C3D0F73A2DD4FFD /* old-town_women_before.jpg in Resources */,
+				9A071F8DF61AD2935AFFA72D /* pastel.png in Resources */,
+				5F8D80E70BE78FE72E112A36 /* peach.png in Resources */,
+				2FB68773F3AA9E9CF768E43E /* plum.png in Resources */,
+				3F59976E38F063630F393837 /* point-and-shoot_men_after.jpg in Resources */,
+				EBAC531B9327CA94EC4F9A5C /* point-and-shoot_men_before.jpg in Resources */,
+				0D9A7309D8B38F752501D1CC /* point-and-shoot_women_after.jpg in Resources */,
+				FA7415A70938D920E61189C2 /* point-and-shoot_women_before.jpg in Resources */,
+				B00645DDA7840156D412EE26 /* print.png in Resources */,
+				F027653ADB4F446119CE1C2C /* prism.png in Resources */,
+				ACFBFD0A939CAD48EA38072F /* pro-lighting_men_after.jpg in Resources */,
+				9FC63629FCB4612299D8E0C7 /* pro-lighting_men_before.jpg in Resources */,
+				9502ACA9DABE4308417EE169 /* pro-lighting_women_after.jpg in Resources */,
+				8FFA0C82DCFF4923865EB128 /* pro-lighting_women_before.jpg in Resources */,
+				A55E5C80F2C7D26C0DF81C00 /* punch.png in Resources */,
+				10E111A51F2F9DA6B0EF01A7 /* red-flash_men_after.jpg in Resources */,
+				200483618817B4F4FC1CCF54 /* red-flash_men_before.jpg in Resources */,
+				50CA742B7496B3449706F4EF /* red-flash_women_after.jpg in Resources */,
+				9816B2A1347F6C463B320FA3 /* red-flash_women_before.jpg in Resources */,
+				DBDFDAEBEE6F8E64491A9227 /* reef.png in Resources */,
+				167512FA9FDCF0CF8A6A81B2 /* reel.png in Resources */,
+				A0AB1351A303F983FF174C23 /* regal.png in Resources */,
+				26DEA7D9E81CCD344EBA5BD7 /* relic.png in Resources */,
+				C6CD5B43CE99ABB5880FCCE8 /* retake_men_after.jpg in Resources */,
+				0BD426EC2DCB430B0B71C1BC /* retake_men_before.jpg in Resources */,
+				719448F47F2C045CF59143B5 /* retake_women_after.jpg in Resources */,
+				B30252B3E349F1C9032539BE /* retake_women_before.jpg in Resources */,
+				E7CE394B33C9E0AE691B4059 /* reverie.png in Resources */,
+				100141ED4A4AFDA2593AE667 /* rime.png in Resources */,
+				1C6A553F009212A2B41BA1EC /* rosy.png in Resources */,
+				BB0D74286657630C4CF06CA8 /* runway.png in Resources */,
+				08C19B5A24DC58C38D330485 /* russet.png in Resources */,
+				3E46E49FB07D61C9CD8BF2A8 /* saffron.png in Resources */,
+				2D22E3A8355FF77AD20C1926 /* samba.png in Resources */,
+				CDD027DBE245B8151A50C0A0 /* scope.png in Resources */,
+				6B3EDDA647EDDA29A142B962 /* screen.png in Resources */,
+				4B5E003EDC26844C9FF60368 /* seaside-spritz_men_after.jpg in Resources */,
+				8A2C3F5055EDD85D4786CCC2 /* seaside-spritz_men_before.jpg in Resources */,
+				243D5DE8375F209198CE85AA /* seaside-spritz_women_after.jpg in Resources */,
+				6853D02E45E6B47F871EE91D /* seaside-spritz_women_before.jpg in Resources */,
+				4049B18BA0FFDC7723494BE4 /* shadow.png in Resources */,
+				0E3DF6434165BD2C056A4C84 /* silver.png in Resources */,
+				C9C392F5389CBCA3C3FD18FF /* slate.png in Resources */,
+				E75E016CA9874037984220B5 /* soft-sunlight_men_after.jpg in Resources */,
+				EEEA9B71764AF599DA30525C /* soft-sunlight_men_before.jpg in Resources */,
+				63FBB47F192AF01C95345223 /* soft-sunlight_women_after.jpg in Resources */,
+				37212C6ACC422F101FB8378D /* soft-sunlight_women_before.jpg in Resources */,
+				89BB5D9255C03B7972FFD425 /* spectra.png in Resources */,
+				EE4EBCA031D9DECF941003F2 /* stardust_men_after.jpg in Resources */,
+				9229AFDE22120479DF155FCC /* stardust_men_before.jpg in Resources */,
+				887E5E059DDA717FE579FD4E /* stardust_women_after.jpg in Resources */,
+				1C9B175D521FD3A7D1338249 /* stardust_women_before.jpg in Resources */,
+				DBF2ED6F515BD6876C2C48CC /* sunlit.png in Resources */,
+				5643BDD7E80610EA143835F5 /* sunset-glow_men_after.jpg in Resources */,
+				24A0CE42C611C0952AC010E1 /* sunset-glow_men_before.jpg in Resources */,
+				45942E53577AC11F43910BBC /* sunset-glow_women_after.jpg in Resources */,
+				503BA1E5E3CC11998364A7B5 /* sunset-glow_women_before.jpg in Resources */,
+				2A999BAE14E4A659AFA5C422 /* surf.png in Resources */,
+				E83A66A12C5F5556FF782954 /* synth.png in Resources */,
+				8974DBCE9284C4B3101E9A2A /* toast.png in Resources */,
+				BC18EA1DA02CDA9641DF9D15 /* tokyo-flash_men_after.jpg in Resources */,
+				D0E977F01416C68126BA1ED4 /* tokyo-flash_men_before.jpg in Resources */,
+				E6A7E14898902550A32468DB /* tokyo-flash_women_after.jpg in Resources */,
+				7CB29512CBE0DB4C5903C3C5 /* tokyo-flash_women_before.jpg in Resources */,
+				FABE4E3299B648E861623438 /* turret.png in Resources */,
+				1BBFC6F012CD1F0DCB2EF696 /* umber.png in Resources */,
+				BC9D9698F8E261D62DE5D7EB /* urban.png in Resources */,
+				380B30CFDB55204F665B5C46 /* vesper.png in Resources */,
+				7B1BD89D14DB60DC9D172BA9 /* vintage-photobooth_men_after.jpg in Resources */,
+				519EE156E848DE6BB38B1CCF /* vintage-photobooth_men_before.jpg in Resources */,
+				50DBC1B664BBFFFF75E181DA /* vintage-photobooth_women_after.jpg in Resources */,
+				89C58BF204A27C2F83665744 /* vintage-photobooth_women_before.jpg in Resources */,
+				F2476D06B7BB2B6CD281D837 /* wash.png in Resources */,
+				0B82F7EDCD9C7E329347A688 /* webcam-aesthetic_men_after.jpg in Resources */,
+				7A3B4DA7D67F734890DB4C17 /* webcam-aesthetic_men_before.jpg in Resources */,
+				FAC860F8CEF4EB2256606723 /* webcam-aesthetic_women_after.jpg in Resources */,
+				323FCC4A169B81BA7DBD5B28 /* webcam-aesthetic_women_before.jpg in Resources */,
+				E02D2C8FE69DFD751D63FC15 /* y2k-vibes_men_after.jpg in Resources */,
+				2211A8219DB4DA226AB8738D /* y2k-vibes_men_before.jpg in Resources */,
+				F85284B7BA31C4D944993AC8 /* y2k-vibes_women_after.jpg in Resources */,
+				DB0D280DEBE85E1C159EAF41 /* y2k-vibes_women_before.jpg in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		042750C9F264F7E0B96EA5F4 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6BF56BDFB017385785C69C4B /* AdjustUITests.swift in Sources */,
+				EDC3AE46AEDF80B18A25C513 /* CreationsScreenshotTests.swift in Sources */,
+				1945C3E84D914143BFAD8E3A /* CreationsUITests.swift in Sources */,
+				3BA67B51E94A80E5B5FC7255 /* EditorLayoutUITests.swift in Sources */,
+				F5AE383A6C083E499E81ECB2 /* EditorUITests.swift in Sources */,
+				132DB785C3BA42091C519E5F /* GenerateFlowUITests.swift in Sources */,
+				15E6171B990AD14EFD00861B /* HomeUITests.swift in Sources */,
+				61261459EFD1D9890E224E18 /* PurchasesUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		433FD3A23533A4BB57279868 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6D105B99A5FF4EF9D5FC2661 /* AICreateModel.swift in Sources */,
+				83952E9480B17DFDC2F9FCED /* AICreateView.swift in Sources */,
+				2A4118912F72931D86D49300 /* AccountData.swift in Sources */,
+				2093BCA4B74D7F82AC42216A /* AdjustPanel.swift in Sources */,
+				0B5F449C1A65010DAECA8F07 /* AdjustPipeline.swift in Sources */,
+				2755BC8B9D9A4B470D3DCDC4 /* AdjustSlider.swift in Sources */,
+				53EA7405E8917B3EA4AE942D /* AdjustTool.swift in Sources */,
+				BD143F36F0619C86095498BB /* AppConfig.swift in Sources */,
+				AEF3E1E6EEBECC97A45F4FA8 /* AppDestination.swift in Sources */,
+				634E03BBD7938DF8FE5BF10D /* AppRouter.swift in Sources */,
+				F632C60E3462CD88A9C1623C /* BeforeAfterRevealCard.swift in Sources */,
+				38E1B378678E0A16E8A211A1 /* Buttons.swift in Sources */,
+				AFEDE9883250BA884A51A6CC /* CatalogStore.swift in Sources */,
+				D51FBA7352928A2ED8E302C0 /* CategoryBar.swift in Sources */,
+				861990F9A483FB4F176A8B68 /* Chips.swift in Sources */,
+				5BD85C6C82367B5AA2562F6D /* ClearCreationsSheet.swift in Sources */,
+				23FB10CF264FB2E42FBCDE14 /* Colors.swift in Sources */,
+				FEDA49FE2E9E02FD4FAE7E02 /* Components.swift in Sources */,
+				0E80A4DA47CB54E8207CC208 /* ConfirmPhotoView.swift in Sources */,
+				4F72DEAEC5E50C5BD35E17DF /* Creation.swift in Sources */,
+				33225E75E5D665D7A6EFA730 /* CreationCard.swift in Sources */,
+				C61420095715B3C43898BB64 /* CreationFiles.swift in Sources */,
+				7ACF6534B92AD869B64CFDCB /* CreationsView.swift in Sources */,
+				B484E1341995D8AD2B03E3A2 /* CreditPacksSheet.swift in Sources */,
+				86EB5D60CC1E1878CE0D9649 /* CreditStore.swift in Sources */,
+				DAAB7D474BF1304B78E82035 /* DebugLaunch.swift in Sources */,
+				661FE3A4A161C65F817FEC0B /* DebugSeed.swift in Sources */,
+				3D6B1B176BD63967E4287F54 /* DeleteDataSheet.swift in Sources */,
+				ACF03CF4EB5FA322E45BC2EE /* DesignSystemPreview.swift in Sources */,
+				5E77248843A940066B299F11 /* EditHistory.swift in Sources */,
+				6FE8A5BE4D97720FD4FE4812 /* EditSession.swift in Sources */,
+				AFE94414076443A942E57AF1 /* EditState.swift in Sources */,
+				24C7B26D553DC2F0F7E00ABE /* EditorControls.swift in Sources */,
+				433575146AB78E343DD33610 /* EditorFilterPanel.swift in Sources */,
+				D455CC56C4C409E835D54542 /* EditorPhotoArea.swift in Sources */,
+				E11528116331041A30CF5F70 /* EditorView.swift in Sources */,
+				2CB37A84D8811095472FF60B /* FaceCheck.swift in Sources */,
+				F4D56671629274D641D3BF92 /* FavouriteFilters.swift in Sources */,
+				D40C7BD3AC9B2CF5EA28B78F /* FeaturedCarousel.swift in Sources */,
+				0C8572BD3B9594CE8DE0C218 /* Feedback.swift in Sources */,
+				994CC50D37FAEE4640C5E6D1 /* FilterBar.swift in Sources */,
+				C2B7D1C027456FCD90F5D595 /* FilterCatalog.swift in Sources */,
+				098031BAB8A9CE9D482F8454 /* FilterLabControls.swift in Sources */,
+				7D38C8DB58AE0FA150126DED /* FilterLabModel.swift in Sources */,
+				2404E09777995E8D2215BFD3 /* FilterLabView.swift in Sources */,
+				4B44AB47EFD4C09827F76846 /* FilterPhoto.swift in Sources */,
+				12EC1B02E248F08A3B5FBF15 /* FilterPipeline.swift in Sources */,
+				59318530E45B000BF8082597 /* FilterStrip.swift in Sources */,
+				0585BB9A40EAF0A6AA0A9EB1 /* FilterStripLayout.swift in Sources */,
+				56EA9D9D7EFC6040CC21799C /* FiltersView.swift in Sources */,
+				A355347FE8B564C0742C06A4 /* GeneratingView.swift in Sources */,
+				772714DDDBD8F820447763A8 /* GenerationService.swift in Sources */,
+				CF667624AA2FCF1F73659157 /* Glass.swift in Sources */,
+				1E636615DE0B2497E53B7838 /* IntensitySlider.swift in Sources */,
+				99CCB1073DD7613E265F00AB /* JobStore+Library.swift in Sources */,
+				34D935B4574899B7A26BE2E7 /* JobStore.swift in Sources */,
+				C1F17DD02674A592B271ECA2 /* JobView.swift in Sources */,
+				EFBB3932992DBAF2F9120097 /* LUTCache.swift in Sources */,
+				1263EFC92262BCEA44F4AEA6 /* Look.swift in Sources */,
+				98F0F5A0E8DC5A8D8B37D9B0 /* LookDetailView.swift in Sources */,
+				55B3E2F01FD2CFD0DD3EBD73 /* LookGrid.swift in Sources */,
+				081B5011370ED42BF0639E42 /* LookImageLoader.swift in Sources */,
+				F4E3C9390F328714251F051D /* LumoApp.swift in Sources */,
+				C5DE5E72B061740C3D9ACEFC /* MetalPhotoView.swift in Sources */,
+				9A4DDD49E0450A71910175F4 /* MockGenerationService.swift in Sources */,
+				9538FFE2D281E8404EF58C23 /* OnboardingView.swift in Sources */,
+				0D954F17B4AE9AE77A897108 /* PaywallParts.swift in Sources */,
+				84FF5E53F0F1389586FDF910 /* PaywallView.swift in Sources */,
+				C28857901C77597189B15F8F /* PhotoPreparation.swift in Sources */,
+				5E7B6DA1359BDC37A11ED800 /* PhotoSaver.swift in Sources */,
+				21C7AF0ED5AC284189647D94 /* PhotoSources.swift in Sources */,
+				94571ED79B933CA7B20488FA /* PlaceholderArtwork.swift in Sources */,
+				40CAA41D1530B8650931BEEE /* PreviewCompositor+SharpZoom.swift in Sources */,
+				7CDF06F746282DA0DF34A5ED /* PreviewCompositor.swift in Sources */,
+				8987DA89A160DEA3B20CD500 /* PreviewRenderer.swift in Sources */,
+				2FE03DB6545D2B51DE12D42C /* ProfileSections.swift in Sources */,
+				E3E73E9E4E3A56B070502EFB /* ProfileView.swift in Sources */,
+				D6B8F1777C74B231FEF2FA4B /* PurchaseFlow.swift in Sources */,
+				57FAF692C16A3BA0F34E920E /* PurchaseProduct.swift in Sources */,
+				8398FF42639C6CAB1D85FAC0 /* PurchaseService.swift in Sources */,
+				EF919D1CBBA42B313D47A494 /* PurchaseStore.swift in Sources */,
+				2B100BC3EAA18893C84339EE /* RenderEngine.swift in Sources */,
+				0F0DBFBF0E330E81F6B2223D /* ResultView.swift in Sources */,
+				12675D223600031A65A07246 /* RootView.swift in Sources */,
+				F8B0774A8B26D10A7619717C /* SafariView.swift in Sources */,
+				55A2A06486916CE967212D92 /* SelectionRing.swift in Sources */,
+				E18E61F4B8E3E203440A6B14 /* Shimmer.swift in Sources */,
+				6573C1289162CEA60C2A113D /* StarterPackSheet.swift in Sources */,
+				83D834203FAF960C56754A9A /* SweepClock.swift in Sources */,
+				3EB6E40FE144E88DBBAA8E0D /* SweepReveal.swift in Sources */,
+				B4EB3735C03BD866D5D44B06 /* SwipeBack.swift in Sources */,
+				902E71883369ED385EAB9D51 /* TabBar.swift in Sources */,
+				EC2066BC777A47B6C76F6D3E /* Typography.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		750B0FB04143755AEB854E97 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				3C8507D6A77AA63BFD22C9F5 /* AICreateModelTests.swift in Sources */,
+				EDD885DAF2BCABF3C9553294 /* AdjustPipelineTests.swift in Sources */,
+				FD7BEB8AB935F595B502696E /* AdjustSessionTests.swift in Sources */,
+				D52292599F7E121CEA178D94 /* AdjustSheetTests.swift in Sources */,
+				8B4EF4C42FEF8F154DF71246 /* CreationsTests.swift in Sources */,
+				B72DD96ABB2FE75A7842B677 /* EditorTests.swift in Sources */,
+				197D8A27B88BFA55248FC1F4 /* FilterCatalogTests.swift in Sources */,
+				D4D34F22D6C0BC68DE610BC3 /* FilterEngineTests.swift in Sources */,
+				367FD4664D7B7B42A20C7403 /* GenerationTests.swift in Sources */,
+				B4B18CBC89D03B360F10845E /* MockGenerationServiceTests.swift in Sources */,
+				0D09111C618D47DBACDBFB13 /* PreviewCompositorTests.swift in Sources */,
+				54B1DEF95F0C1CF4550F4D88 /* PurchasesTests.swift in Sources */,
+				C8768A558B1EF59E97FDCB7B /* SharpZoomMemoryTests.swift in Sources */,
+				62E8AFD8E32BACC6A938604E /* TestPixels.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		22F5856C602E79C05C384BC5 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 70B7BC303C0A5026D47BDA47 /* Lumo */;
+			targetProxy = B5599BA62D7A3F1A53026EB6 /* PBXContainerItemProxy */;
+		};
+		DE82F8187C3D638DD2C5C921 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 70B7BC303C0A5026D47BDA47 /* Lumo */;
+			targetProxy = F2B14F6144E08F7082CAB27F /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		40F8F4F51E82A3616A6091CB /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		73DC110718738C672394883C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				COMPRESS_PNG_FILES = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Lumo/Resources/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.syarix.lumo;
+				PRODUCT_NAME = Lumo;
+				SDKROOT = iphoneos;
+				STRIP_PNG_TEXT = NO;
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		89BBE67B8FDA82E7D5EE7B61 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.syarix.lumo.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Lumo.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Lumo";
+			};
+			name = Release;
+		};
+		9551A176DBD0A6B2DA37E78B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		A833F001022F9036A8DABCAE /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				COMPRESS_PNG_FILES = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Lumo/Resources/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.syarix.lumo;
+				PRODUCT_NAME = Lumo;
+				SDKROOT = iphoneos;
+				STRIP_PNG_TEXT = NO;
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		B52E8E40AB0BD687A6A3ECC7 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.syarix.lumo.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = Lumo;
+			};
+			name = Release;
+		};
+		CC71E05DBAB90A1232958C29 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.syarix.lumo.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Lumo.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Lumo";
+			};
+			name = Debug;
+		};
+		FAC95C6BE4254F0AF6A3E682 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.syarix.lumo.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = Lumo;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		162643E852F384C1E4915077 /* Build configuration list for PBXNativeTarget "Lumo" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A833F001022F9036A8DABCAE /* Debug */,
+				73DC110718738C672394883C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		1F6E00EA549E26B03C8219BF /* Build configuration list for PBXNativeTarget "LumoUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FAC95C6BE4254F0AF6A3E682 /* Debug */,
+				B52E8E40AB0BD687A6A3ECC7 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		70620B9AF5E3064BD6DD31B2 /* Build configuration list for PBXNativeTarget "LumoTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CC71E05DBAB90A1232958C29 /* Debug */,
+				89BBE67B8FDA82E7D5EE7B61 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		9AA0F708E68D1C38BB963616 /* Build configuration list for PBXProject "Lumo" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				40F8F4F51E82A3616A6091CB /* Debug */,
+				9551A176DBD0A6B2DA37E78B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 43340FAEC70BA594C4F5430C /* Project object */;
+}
