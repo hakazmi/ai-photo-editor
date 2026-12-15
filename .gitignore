@@ -16,5 +16,19 @@ local-filters/
 *.pem
 .env
 .env.*
+!.env.example
 GoogleService-Info.plist
 **/.aws-sam/
+
+# Local app config (generated from .env.<env>)
+local.xcconfig
+Config/Supabase.generated.xcconfig
+
+# Backend build output and local tooling
+backend/.aws-sam/
+backend/.build/
+backend/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+supabase/.temp/

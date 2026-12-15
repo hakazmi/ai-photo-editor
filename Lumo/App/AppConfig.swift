@@ -11,6 +11,26 @@ enum AppConfig {
     static let supportEmail = "support@example.com"
     static let manageSubscriptionsURL = URL(string: "https://apps.apple.com/account/subscriptions")!
 
+    // MARK: Supabase (public values from Info.plist, written by scripts/gen-config.sh; see docs/environments.md)
+
+    /// Debug: SUPABASE_ENV (default staging); Release: prod. Empty without the .env files.
+    static let supabaseURL = infoString("SupabaseURL")
+    /// The public anon key (safe to ship). Empty without the .env files.
+    static let supabaseAnonKey = infoString("SupabaseAnonKey")
+    /// The Lumo backend (Function URL of the lumo-<stage> stack). Debug: SUPABASE_ENV; Release: prod.
+    static let apiBaseURL = infoString("LumoAPIURL")
+    /// Both values present. The app keeps its mock services until the Supabase phase (and whenever this is false).
+    static var hasSupabaseConfig: Bool { !supabaseURL.isEmpty && !supabaseAnonKey.isEmpty }
+    /// Supabase + API URL present: the live backend can be used (otherwise the app runs on its mocks).
+    static var hasBackendConfig: Bool { hasSupabaseConfig && URL(string: apiBaseURL)?.scheme == "https" }
+
+    /// An Info.plist string; an unexpanded "$(…)" counts as empty.
+    private static func infoString(_ key: String) -> String {
+        let value = (Bundle.main.object(forInfoDictionaryKey: key) as? String ?? "")
+            .trimmingCharacters(in: .whitespaces)
+        return value.hasPrefix("$(") ? "" : value
+    }
+
     /// "1 day", "2 days"; with `qualifier` "1 more day", "2 more days".
     static func days(_ count: Int, qualifier: String? = nil) -> String {
         let number = qualifier.map { "\(count) \($0)" } ?? "\(count)"

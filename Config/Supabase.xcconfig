@@ -1,0 +1,16 @@
+// Supabase app config (committed). Values come from Config/Supabase.generated.xcconfig, written by
+// scripts/gen-config.sh from .env.<env> (only SUPABASE_URL and SUPABASE_ANON_KEY, both public).
+// Debug uses SUPABASE_ENV (local.xcconfig, default staging); Release always uses prod.
+// Missing files → empty values → the app keeps its mock services.
+
+SUPABASE_ENV = staging
+#include? "../local.xcconfig"
+#include? "Supabase.generated.xcconfig"
+
+LUMO_SUPABASE_ENV_Debug = $(SUPABASE_ENV)
+LUMO_SUPABASE_ENV_Release = prod
+LUMO_SUPABASE_ENV = $(LUMO_SUPABASE_ENV_$(CONFIGURATION))
+
+SUPABASE_URL = $(SUPABASE_URL_$(LUMO_SUPABASE_ENV))
+SUPABASE_ANON_KEY = $(SUPABASE_ANON_KEY_$(LUMO_SUPABASE_ENV))
+LUMO_API_URL = $(LUMO_API_URL_$(LUMO_SUPABASE_ENV))

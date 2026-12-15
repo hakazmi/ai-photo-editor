@@ -1,0 +1,81 @@
+"""HTTP layer: error shape, auth, guest 403, dev endpoints, owner-only jobs, no look listing."""
+import pytest
+from fastapi.testclient import TestClient
+
+from lumo import api, auth
+from helpers import make_user, upload
+
+
+@pytest.fixture()
+def client(env, monkeypatch):
+    users = {}
+    monkeypatch.setattr(auth, "verify", lambda token, **_: users[token])
+    c = TestClient(api.app)
+    c.users = users
+    return c
+
+
+def bearer(client, user):
+    client.users[user.id] = user
+    return {"Authorization": f"Bearer {user.id}"}
+
+
+def test_health_and_error_shape(client):
+    assert client.get("/v1/health").json() == {"ok": True}
+    r = client.get("/v1/me")
+    assert r.status_code == 401 and r.json()["error"]["code"] == "unauthorized"
+    r = client.get("/v1/looks", headers=bearer(client, make_user()))
+    assert r.status_code == 404 and set(r.json()["error"]) == {"code", "message"}
+
+
+def test_me_for_fresh_guest(client):
+    r = client.get("/v1/me", headers=bearer(client, make_user())).json()
+    assert r["is_guest"] and r["purchased_credits"] == 100 and r["total_credits"] == 100 and r["tier"] == "none"
+
+
+def test_dev_tier_gold_gives_10_daily_now(client):
+    h = bearer(client, make_user())
+    r = client.post("/v1/dev/tier", json={"tier": "gold", "days": 7}, headers=h).json()
+    assert r["tier"] == "gold" and r["daily_credits"] == 10
+    r = client.post("/v1/dev/credits", json={"purchased": 0}, headers=h).json()
+    assert r["purchased_credits"] == 0 and r["daily_credits"] == 10
+
+
+def test_jobs_owner_only_and_402(client, env):
+    s, _ = env
+    a, b = make_user(), make_user()
+    ha, hb = bearer(client, a), bearer(client, b)
+    r = client.post("/v1/jobs", json={"look_id": "test-look", "input_key": upload(s, a), "idempotency_key": "x"},
+                    headers=ha)
+    assert r.status_code == 201
+    job_id = r.json()["job_id"]
+    assert client.get(f"/v1/jobs/{job_id}", headers=ha).status_code == 200
+    assert client.get(f"/v1/jobs/{job_id}", headers=hb).status_code == 404
+    client.post("/v1/dev/credits", json={"purchased": 0}, headers=ha)
+    r = client.post("/v1/jobs", json={"look_id": "test-look", "input_key": upload(s, a), "idempotency_key": "y"},
+                    headers=ha)
+    assert r.status_code == 402 and r.json()["error"]["code"] == "insufficient_credits"
+
+
+def test_guest_creations_403(client):
+    r = client.get("/v1/creations", headers=bearer(client, make_user()))
+    assert r.status_code == 403 and r.json()["error"]["code"] == "guest_no_cloud"
+
+
+def test_unknown_look_and_bad_body(client, env):
+    s, _ = env
+    u = make_user()
+    h = bearer(client, u)
+    r = client.post("/v1/jobs", json={"look_id": "nope", "input_key": upload(s, u), "idempotency_key": "z"}, headers=h)
+    assert r.status_code == 404
+    assert client.post("/v1/jobs", json={"look_id": "x"}, headers=h).json()["error"]["code"] == "bad_request"
+
+
+def test_no_prompt_text_in_any_response(client, env):
+    s, _ = env
+    u = make_user()
+    h = bearer(client, u)
+    bodies = [client.get("/v1/me", headers=h).text,
+              client.post("/v1/jobs", json={"look_id": "test-look", "input_key": upload(s, u),
+                                            "idempotency_key": "p"}, headers=h).text]
+    assert not any("test prompt" in b for b in bodies)

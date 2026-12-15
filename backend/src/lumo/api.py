@@ -1,0 +1,197 @@
+"""HTTP API (/v1, JSON; errors as {"error": {"code", "message"}}). No endpoint lists looks or returns prompts."""
+from __future__ import annotations
+
+import logging
+import uuid
+from datetime import timedelta
+from typing import Literal
+
+from fastapi import Depends, FastAPI, Header, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel, Field
+from starlette.exceptions import HTTPException as StarletteHTTPException
+
+from . import account, auth, config, credits, db, jobs, library
+from .errors import APIError
+from .storage import storage
+
+log = logging.getLogger("lumo.api")
+app = FastAPI(title="Lumo", docs_url=None, redoc_url=None, openapi_url=None)
+
+
+def error(status: int, code: str, message: str) -> JSONResponse:
+    return JSONResponse(status_code=status, content={"error": {"code": code, "message": message}})
+
+
+@app.exception_handler(APIError)
+async def _api_error(_: Request, e: APIError):
+    return error(e.status, e.code, e.message)
+
+
+@app.exception_handler(RequestValidationError)
+async def _validation(_: Request, e: RequestValidationError):
+    fields = ", ".join(".".join(str(p) for p in err["loc"][1:]) for err in e.errors()) or "body"
+    return error(400, "bad_request", f"Invalid request: {fields}")
+
+
+@app.exception_handler(StarletteHTTPException)
+async def _http(_: Request, e: StarletteHTTPException):
+    return error(e.status_code, "not_found" if e.status_code == 404 else "http_error", str(e.detail))
+
+
+@app.exception_handler(Exception)
+async def _unexpected(_: Request, e: Exception):
+    log.error("unhandled %s", type(e).__name__)   # type only: messages can carry data
+    return error(500, "internal", "Something went wrong")
+
+
+def current_user(authorization: str | None = Header(default=None)) -> auth.User:
+    return auth.user_from_header(authorization)
+
+
+# ── Core ──────────────────────────────────────────────────────────────────────────────────────────────────────
+
+@app.get("/v1/health")
+def health():
+    return {"ok": True}
+
+
+@app.get("/v1/me")
+def me(user: auth.User = Depends(current_user)):
+    with db.conn().transaction(), db.conn().cursor() as cur:
+        p = credits.lock_profile(cur, user.id)
+    return {"user_id": user.id, "is_guest": user.is_guest, "tier": p["tier"],
+            "tier_expires_at": p["tier_expires_at"].isoformat() if p["tier_expires_at"] else None,
+            "daily_credits": p["daily_credits"], "purchased_credits": p["purchased_credits"],
+            "total_credits": p["daily_credits"] + p["purchased_credits"],
+            "starter_pack_eligible": not p["starter_pack_used"]}
+
+
+class UploadIn(BaseModel):
+    content_length: int | None = Field(default=None, gt=0, le=config.MAX_UPLOAD_BYTES)
+
+
+@app.post("/v1/uploads")
+def uploads(body: UploadIn | None = None, user: auth.User = Depends(current_user)):
+    key = f"{jobs.input_prefix(user.id)}{uuid.uuid4()}.jpg"
+    length = body.content_length if body else None
+    url = storage().presign_put(key, "image/jpeg", config.UPLOAD_URL_SECONDS, length)
+    headers = {"Content-Type": "image/jpeg"}
+    if length:
+        headers["Content-Length"] = str(length)
+    return {"upload_url": url, "method": "PUT", "headers": headers, "key": key,
+            "expires_in": config.UPLOAD_URL_SECONDS, "max_bytes": config.MAX_UPLOAD_BYTES}
+
+
+class JobIn(BaseModel):
+    look_id: str = Field(min_length=1, max_length=64)
+    input_key: str = Field(min_length=1, max_length=256)
+    idempotency_key: str = Field(min_length=1, max_length=128)
+    gender: Literal["women", "men"] = "women"
+    test_outcome: Literal["fail", "blocked", "retry"] | None = None   # TEST_MODE only (staging hook)
+
+
+@app.post("/v1/jobs")
+def create_job(body: JobIn, user: auth.User = Depends(current_user)):
+    job, created = jobs.create(user, body.look_id, body.input_key, body.idempotency_key, body.gender,
+                               body.test_outcome)
+    return JSONResponse(status_code=201 if created else 200,
+                        content={"job_id": str(job["id"]), "status": job["status"], "created": created})
+
+
+@app.get("/v1/jobs/{job_id}")
+def get_job(job_id: str, user: auth.User = Depends(current_user)):
+    return jobs.view(user, jobs.get(user, job_id))
+
+
+# ── Cloud history (signed-in only) ────────────────────────────────────────────────────────────────────────────
+
+@app.get("/v1/creations")
+def list_creations(cursor: str | None = None, limit: int = 20, user: auth.User = Depends(current_user)):
+    return library.list_creations(user, cursor, limit)
+
+
+@app.delete("/v1/creations/{creation_id}")
+def delete_creation(creation_id: str, user: auth.User = Depends(current_user)):
+    library.delete_creation(user, creation_id)
+    return {"deleted": True}
+
+
+class ImportIn(BaseModel):
+    upload_key: str = Field(min_length=1, max_length=256)
+    look_id: str = Field(min_length=1, max_length=64)
+    created_at: str | None = None
+    client_id: str = Field(min_length=1, max_length=128)
+
+
+@app.post("/v1/creations/import")
+def import_creation(body: ImportIn, user: auth.User = Depends(current_user)):
+    creation, created = library.import_creation(user, body.upload_key, body.look_id, body.created_at, body.client_id)
+    return JSONResponse(status_code=201 if created else 200, content={"creation": creation, "created": created})
+
+
+@app.post("/v1/account/linked")
+def account_linked(user: auth.User = Depends(current_user)):
+    return {"promoted": library.promote_recent(user)}
+
+
+# ── Account ───────────────────────────────────────────────────────────────────────────────────────────────────
+
+class MergeIn(BaseModel):
+    guest_token: str = Field(min_length=10)
+
+
+@app.post("/v1/account/merge")
+def account_merge(body: MergeIn, user: auth.User = Depends(current_user)):
+    return account.merge(user, body.guest_token)
+
+
+@app.delete("/v1/account")
+def account_delete(user: auth.User = Depends(current_user)):
+    return account.delete(user)
+
+
+# ── Dev endpoints (TEST_MODE only; the caller's own profile) ──────────────────────────────────────────────────
+
+def require_test_mode():
+    if not config.TEST_MODE:
+        raise APIError(404, "not_found", "Not Found")
+
+
+class DevCreditsIn(BaseModel):
+    purchased: int | None = Field(default=None, ge=0, le=100000)
+    daily: int | None = Field(default=None, ge=0, le=1000)
+
+
+@app.post("/v1/dev/credits", dependencies=[Depends(require_test_mode)])
+def dev_credits(body: DevCreditsIn, user: auth.User = Depends(current_user)):
+    with db.conn().transaction(), db.conn().cursor() as cur:
+        p = credits.lock_profile(cur, user.id)
+        purchased = p["purchased_credits"] if body.purchased is None else body.purchased
+        daily = p["daily_credits"] if body.daily is None else body.daily
+        cur.execute("update app.profiles set purchased_credits = %s, daily_credits = %s, updated_at = now() "
+                    "where user_id = %s", (purchased, daily, user.id))
+        credits.ledger(cur, user.id, daily - p["daily_credits"], purchased - p["purchased_credits"], "dev_set",
+                       f"dev:{uuid.uuid4()}")
+    return me(user)
+
+
+class DevTierIn(BaseModel):
+    tier: Literal["none", "plus", "gold"]
+    days: int | None = Field(default=None, ge=1, le=3650)
+
+
+@app.post("/v1/dev/tier", dependencies=[Depends(require_test_mode)])
+def dev_tier(body: DevTierIn, user: auth.User = Depends(current_user)):
+    now = credits.utc_now()
+    with db.conn().transaction(), db.conn().cursor() as cur:
+        p = credits.lock_profile(cur, user.id, now)
+        expires = now + timedelta(days=body.days or 30) if body.tier != "none" else None
+        before = credits.Balance(p["tier"], p["tier_expires_at"], p["daily_credits"], p["daily_reset_on"],
+                                 p["purchased_credits"])
+        after = credits.with_tier(before, body.tier, expires, now)
+        credits.save_balance(cur, user.id, after)
+        credits.ledger(cur, user.id, after.daily_credits - before.daily_credits, 0, f"dev_tier:{body.tier}",
+                       f"dev:{uuid.uuid4()}")
+    return me(user)

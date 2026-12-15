@@ -22,10 +22,16 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>LumoAPIURL</key>
+	<string>$(LUMO_API_URL)</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Take a selfie to create your look.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Save your creations to Photos.</string>
+	<key>SupabaseAnonKey</key>
+	<string>$(SUPABASE_ANON_KEY)</string>
+	<key>SupabaseURL</key>
+	<string>$(SUPABASE_URL)</string>
 	<key>UIAppFonts</key>
 	<array>
 		<string>Geist-Regular.ttf</string>

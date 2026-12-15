@@ -285,6 +285,7 @@
 		C2B7D1C027456FCD90F5D595 /* FilterCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE80E28E07DAE36CAFF7F121 /* FilterCatalog.swift */; };
 		C4728C3907E39301D744EAC5 /* city-girl_men_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = CD4FA315F65A3D20C213A9B5 /* city-girl_men_after.jpg */; };
 		C49D34AC0EFAEE8631B46834 /* light-and-colour_women_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 916F67B073E55FBA00035F1C /* light-and-colour_women_after.jpg */; };
+		C4C54DE623630D54C9057EA3 /* Auth in Frameworks */ = {isa = PBXBuildFile; productRef = 8B331DC74EAFCFE0EAD6AB16 /* Auth */; };
 		C5DE5E72B061740C3D9ACEFC /* MetalPhotoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44A38F3AD7FA5D61474402BD /* MetalPhotoView.swift */; };
 		C61420095715B3C43898BB64 /* CreationFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3C615597F9F6F01712CECD5 /* CreationFiles.swift */; };
 		C6CD5B43CE99ABB5880FCCE8 /* retake_men_after.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 38C35DBB3EC75061DB76A46B /* retake_men_after.jpg */; };
@@ -308,6 +309,7 @@
 		D51FBA7352928A2ED8E302C0 /* CategoryBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB66F236A60D694567E583BC /* CategoryBar.swift */; };
 		D52292599F7E121CEA178D94 /* AdjustSheetTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B142473AFF82F71B4EE2E75 /* AdjustSheetTests.swift */; };
 		D6557414B4C1BBE3C912AC5D /* light-and-colour_women_before.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 68568BDA7E287F0E08BCF75B /* light-and-colour_women_before.jpg */; };
+		D68660191031E931DD60F537 /* AppConfigTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3FF471DB8E8B38EDFA73A67 /* AppConfigTests.swift */; };
 		D6A76690FB19972E6D5207D1 /* moss.png in Resources */ = {isa = PBXBuildFile; fileRef = BD4DC4E441121966C15C20D3 /* moss.png */; };
 		D6B8F1777C74B231FEF2FA4B /* PurchaseFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAABEA238002F16845DDAABF /* PurchaseFlow.swift */; };
 		DAAB7D474BF1304B78E82035 /* DebugLaunch.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16AC7999B3AF167DA22582E5 /* DebugLaunch.swift */; };
@@ -589,6 +591,7 @@
 		8DDD87F822CC1259DB3C4484 /* MockGenerationServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockGenerationServiceTests.swift; sourceTree = "<group>"; };
 		8DE888E402DBB63119638836 /* dark-sunset_men_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "dark-sunset_men_before.jpg"; sourceTree = "<group>"; };
 		8F0924A09DA1CFEDCC5A9E61 /* AdjustTool.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdjustTool.swift; sourceTree = "<group>"; };
+		8F115F255576331BE5F18E10 /* Supabase.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Supabase.xcconfig; sourceTree = "<group>"; };
 		8F2FA60495497F2038B54B67 /* digicam-g7_men_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "digicam-g7_men_after.jpg"; sourceTree = "<group>"; };
 		916F67B073E55FBA00035F1C /* light-and-colour_women_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "light-and-colour_women_after.jpg"; sourceTree = "<group>"; };
 		92744DADD8A13AFB916AB845 /* glam-shot_women_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "glam-shot_women_before.jpg"; sourceTree = "<group>"; };
@@ -728,6 +731,7 @@
 		F2A0934C925D10306A9B550E /* PhotoSources.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoSources.swift; sourceTree = "<group>"; };
 		F2DC6799334B1F0C95D81633 /* hd-remaster_men_after.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "hd-remaster_men_after.jpg"; sourceTree = "<group>"; };
 		F3F5A551F8AC4A60AA6C31E4 /* Buttons.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Buttons.swift; sourceTree = "<group>"; };
+		F3FF471DB8E8B38EDFA73A67 /* AppConfigTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppConfigTests.swift; sourceTree = "<group>"; };
 		F410A5EC06927A0CE7829F00 /* catalog.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = catalog.json; sourceTree = "<group>"; };
 		F53FAD85CE2BAF74DD5A7E29 /* matcha-time_women_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "matcha-time_women_before.jpg"; sourceTree = "<group>"; };
 		F58BD7FFEB47413BB01B86AA /* cyber-shot-2000_women_before.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "cyber-shot-2000_women_before.jpg"; sourceTree = "<group>"; };
@@ -742,6 +746,17 @@
 		FFD759601C12577CE60EFD3D /* CreationCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreationCard.swift; sourceTree = "<group>"; };
 		FFF04D258FD2CBB268722911 /* PurchaseService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PurchaseService.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		EC77A83928D4FAECBCEC286E /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C4C54DE623630D54C9057EA3 /* Auth in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
 		02E96A0AFC2C1068ACC9C1EB /* Generation */ = {
@@ -1072,6 +1087,14 @@
 			path = SampleLooks;
 			sourceTree = "<group>";
 		};
+		3A1509CE0871A2D11BEC8254 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				8F115F255576331BE5F18E10 /* Supabase.xcconfig */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
 		40D383A14D1F3AABCDB3926E /* Creations */ = {
 			isa = PBXGroup;
 			children = (
@@ -1178,6 +1201,7 @@
 				A47EFCEE42A4CDF50A33F106 /* AdjustSessionTests.swift */,
 				0B142473AFF82F71B4EE2E75 /* AdjustSheetTests.swift */,
 				BFBE116B41B5CF749F382202 /* AICreateModelTests.swift */,
+				F3FF471DB8E8B38EDFA73A67 /* AppConfigTests.swift */,
 				A6A57314E0D3030A438C1E41 /* CreationsTests.swift */,
 				86023AF5BA10D121EADB5D7D /* EditorTests.swift */,
 				C593F38B32B2D8FB03916CA8 /* FilterCatalogTests.swift */,
@@ -1195,6 +1219,7 @@
 		6B7FFD603C8FF092C591D038 = {
 			isa = PBXGroup;
 			children = (
+				3A1509CE0871A2D11BEC8254 /* Config */,
 				D6504CD712213528D8438673 /* Fonts */,
 				20F6E252500CF396426A32E4 /* Lumo */,
 				69F51501C8E828717AAD028B /* LumoTests */,
@@ -1358,8 +1383,10 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 162643E852F384C1E4915077 /* Build configuration list for PBXNativeTarget "Lumo" */;
 			buildPhases = (
+				0B4D911CEEFD777280A07718 /* Supabase config */,
 				433FD3A23533A4BB57279868 /* Sources */,
 				4F3A6FDFA76D4E5398D597FB /* Resources */,
+				EC77A83928D4FAECBCEC286E /* Frameworks */,
 			);
 			buildRules = (
 			);
@@ -1367,6 +1394,7 @@
 			);
 			name = Lumo;
 			packageProductDependencies = (
+				8B331DC74EAFCFE0EAD6AB16 /* Auth */,
 			);
 			productName = Lumo;
 			productReference = 1D25DF8D86288FE2D34F63D5 /* Lumo.app */;
@@ -1413,6 +1441,9 @@
 			);
 			mainGroup = 6B7FFD603C8FF092C591D038;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				ED4D59A51A2F5E2E443FDA8A /* XCRemoteSwiftPackageReference "supabase-swift" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 7763B0B9E1C44A0205F007B2 /* Products */;
 			projectDirPath = "";
@@ -1675,6 +1706,28 @@
 		};
 /* End PBXResourcesBuildPhase section */
 
+/* Begin PBXShellScriptBuildPhase section */
+		0B4D911CEEFD777280A07718 /* Supabase config */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Supabase config";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"$SRCROOT/scripts/gen-config.sh\" --check";
+		};
+/* End PBXShellScriptBuildPhase section */
+
 /* Begin PBXSourcesBuildPhase section */
 		042750C9F264F7E0B96EA5F4 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
@@ -1799,6 +1852,7 @@
 				EDD885DAF2BCABF3C9553294 /* AdjustPipelineTests.swift in Sources */,
 				FD7BEB8AB935F595B502696E /* AdjustSessionTests.swift in Sources */,
 				D52292599F7E121CEA178D94 /* AdjustSheetTests.swift in Sources */,
+				D68660191031E931DD60F537 /* AppConfigTests.swift in Sources */,
 				8B4EF4C42FEF8F154DF71246 /* CreationsTests.swift in Sources */,
 				B72DD96ABB2FE75A7842B677 /* EditorTests.swift in Sources */,
 				197D8A27B88BFA55248FC1F4 /* FilterCatalogTests.swift in Sources */,
@@ -1893,6 +1947,7 @@
 		};
 		73DC110718738C672394883C /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 8F115F255576331BE5F18E10 /* Supabase.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -1900,6 +1955,7 @@
 				COMPRESS_PNG_FILES = NO;
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Lumo/Resources/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -1995,6 +2051,7 @@
 		};
 		A833F001022F9036A8DABCAE /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 8F115F255576331BE5F18E10 /* Supabase.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -2002,6 +2059,7 @@
 				COMPRESS_PNG_FILES = NO;
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Lumo/Resources/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -2115,6 +2173,25 @@
 			defaultConfigurationName = Debug;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		ED4D59A51A2F5E2E443FDA8A /* XCRemoteSwiftPackageReference "supabase-swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/supabase/supabase-swift";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.0.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		8B331DC74EAFCFE0EAD6AB16 /* Auth */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = ED4D59A51A2F5E2E443FDA8A /* XCRemoteSwiftPackageReference "supabase-swift" */;
+			productName = Auth;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 43340FAEC70BA594C4F5430C /* Project object */;
 }

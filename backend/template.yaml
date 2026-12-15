@@ -1,0 +1,191 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Lumo backend (staging, testing phase) — API + worker + sweeper, SQS, S3.
+
+Parameters:
+  Stage:
+    Type: String
+    Default: dev
+    AllowedValues: [dev]          # testing phase: staging only (/lumo/dev in SSM)
+  ImageProviderMode:
+    Type: String
+    Default: fake
+    AllowedValues: [fake, gemini] # gemini only after Haider's "green signal for Gemini"
+  StarterTestCredits:
+    Type: Number
+    Default: 100
+  TestMode:
+    Type: String
+    Default: "true"
+    AllowedValues: ["true", "false"]
+  MaxActiveJobsPerUser:
+    Type: Number
+    Default: 0
+  SupabaseUrl:
+    Type: String
+    Description: Public staging project URL (https://<ref>.supabase.co) for JWKS + issuer. Not a secret.
+    AllowedPattern: "^https://[a-z0-9]+\\.supabase\\.co$"
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Architectures: [arm64]
+    Handler: lumo.handlers.api
+    Environment:
+      Variables:
+        STAGE: !Ref Stage
+        IMAGE_PROVIDER_MODE: !Ref ImageProviderMode
+        TEST_MODE: !Ref TestMode
+        STARTER_TEST_CREDITS: !Ref StarterTestCredits
+        MAX_ACTIVE_JOBS_PER_USER: !Ref MaxActiveJobsPerUser
+        SUPABASE_URL: !Ref SupabaseUrl
+        BUCKET: !Ref MediaBucket
+        QUEUE_URL: !Ref JobsQueue
+        MAX_RECEIVE_COUNT: "3"
+
+Resources:
+  MediaBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: { SSEAlgorithm: AES256 }
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules: [{ ObjectOwnership: BucketOwnerEnforced }]
+      LifecycleConfiguration:
+        Rules:
+          - { Id: inputs-1-day, Status: Enabled, Prefix: inputs/, ExpirationInDays: 1 }
+          - { Id: results-1-day, Status: Enabled, Prefix: results/, ExpirationInDays: 1 }
+          # library/ has no rule: signed-in users' cloud history is kept.
+
+  MediaBucketTlsOnly:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref MediaBucket
+      PolicyDocument:
+        Statement:
+          - Effect: Deny
+            Principal: "*"
+            Action: "s3:*"
+            Resource: [!GetAtt MediaBucket.Arn, !Sub "${MediaBucket.Arn}/*"]
+            Condition: { Bool: { "aws:SecureTransport": "false" } }
+
+  JobsDLQ:
+    Type: AWS::SQS::Queue
+    Properties:
+      MessageRetentionPeriod: 1209600
+      SqsManagedSseEnabled: true
+
+  JobsQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      VisibilityTimeout: 720
+      SqsManagedSseEnabled: true
+      RedrivePolicy:
+        deadLetterTargetArn: !GetAtt JobsDLQ.Arn
+        maxReceiveCount: 3
+
+  ApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .build/app   # prepared by scripts/deploy.sh (src + lookdata, never in git)
+      Handler: lumo.handlers.api
+      MemorySize: 512
+      Timeout: 15
+      LoggingConfig: { LogGroup: !Ref ApiLogs }
+      FunctionUrlConfig:
+        AuthType: NONE   # the Supabase JWT is verified in the app
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: [ssm:GetParameter]
+              Resource: !Sub "arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/lumo/${Stage}/*"
+            - Effect: Allow
+              Action: [s3:GetObject, s3:PutObject, s3:DeleteObject]
+              Resource: !Sub "${MediaBucket.Arn}/*"
+            - Effect: Allow
+              Action: [s3:ListBucket]
+              Resource: !GetAtt MediaBucket.Arn
+            - Effect: Allow
+              Action: [sqs:SendMessage]
+              Resource: !GetAtt JobsQueue.Arn
+
+  WorkerFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .build/app   # prepared by scripts/deploy.sh (src + lookdata, never in git)
+      Handler: lumo.handlers.worker
+      MemorySize: 1024
+      Timeout: 120
+      # At most 5 concurrent workers via the SQS trigger's MaximumConcurrency. ReservedConcurrentExecutions: 5 needs an
+      # account concurrency limit above 15 (this account has 10): switch back after the quota increase.
+      LoggingConfig: { LogGroup: !Ref WorkerLogs }
+      Events:
+        Jobs:
+          Type: SQS
+          Properties:
+            Queue: !GetAtt JobsQueue.Arn
+            BatchSize: 1
+            ScalingConfig:
+              MaximumConcurrency: 5
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: [ssm:GetParameter]
+              Resource: !Sub "arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/lumo/${Stage}/*"
+            - Effect: Allow
+              Action: [s3:GetObject, s3:PutObject]
+              Resource: !Sub "${MediaBucket.Arn}/*"
+            - Effect: Allow
+              Action: [s3:ListBucket]
+              Resource: !GetAtt MediaBucket.Arn
+
+  SweeperFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .build/app   # prepared by scripts/deploy.sh (src + lookdata, never in git)
+      Handler: lumo.handlers.sweeper
+      MemorySize: 256
+      Timeout: 60
+      LoggingConfig: { LogGroup: !Ref SweeperLogs }
+      Events:
+        Every10Minutes:
+          Type: Schedule
+          Properties:
+            Schedule: rate(10 minutes)
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: [ssm:GetParameter]
+              Resource: !Sub "arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/lumo/${Stage}/*"
+
+  ApiLogs:
+    Type: AWS::Logs::LogGroup
+    Properties: { LogGroupName: !Sub "/aws/lambda/lumo-${Stage}-api", RetentionInDays: 14 }
+  WorkerLogs:
+    Type: AWS::Logs::LogGroup
+    Properties: { LogGroupName: !Sub "/aws/lambda/lumo-${Stage}-worker", RetentionInDays: 14 }
+  SweeperLogs:
+    Type: AWS::Logs::LogGroup
+    Properties: { LogGroupName: !Sub "/aws/lambda/lumo-${Stage}-sweeper", RetentionInDays: 14 }
+
+Outputs:
+  FunctionUrl:
+    Value: !GetAtt ApiFunctionUrl.FunctionUrl
+  BucketName:
+    Value: !Ref MediaBucket
+  QueueUrl:
+    Value: !Ref JobsQueue
+  DLQUrl:
+    Value: !Ref JobsDLQ
+  ApiFunctionName:
+    Value: !Ref ApiFunction
+  WorkerFunctionName:
+    Value: !Ref WorkerFunction
+  SweeperFunctionName:
+    Value: !Ref SweeperFunction

@@ -5,10 +5,18 @@ options:
     iOS: "17.0"
   createIntermediateGroups: true
   developmentLanguage: en
+  # Writes Config/Supabase.generated.xcconfig (public URL + anon key only) from .env.<env>.
+  preGenCommand: scripts/gen-config.sh
 
 settings:
   base:
     SWIFT_VERSION: "5.0"
+
+# The only third-party package (agreed in B3a): Supabase Auth for anonymous sessions (Keychain, token refresh).
+packages:
+  Supabase:
+    url: https://github.com/supabase/supabase-swift
+    from: "2.0.0"
 
 targets:
   Lumo:
@@ -26,9 +34,22 @@ targets:
           - "*.ttf"
           - "*.otf"
           - "OFL.txt"
+    dependencies:
+      - package: Supabase
+        product: Auth
+    # Supabase URL + anon key (public): Debug = SUPABASE_ENV from local.xcconfig (default staging), Release = prod.
+    configFiles:
+      Debug: Config/Supabase.xcconfig
+      Release: Config/Supabase.xcconfig
+    preBuildScripts:
+      - name: Supabase config
+        script: '"$SRCROOT/scripts/gen-config.sh" --check'
+        basedOnDependencyAnalysis: false
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.syarix.lumo
+        # gen-config.sh reads .env.<env> from the project root.
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
         PRODUCT_NAME: Lumo
         MARKETING_VERSION: "0.1.0"
         CURRENT_PROJECT_VERSION: "1"
@@ -59,6 +80,10 @@ targets:
           - UIInterfaceOrientationPortrait
         NSCameraUsageDescription: Take a selfie to create your look.
         NSPhotoLibraryAddUsageDescription: Save your creations to Photos.
+        # Public Supabase values (empty without .env files → mock services). Never secrets.
+        SupabaseURL: $(SUPABASE_URL)
+        SupabaseAnonKey: $(SUPABASE_ANON_KEY)
+        LumoAPIURL: $(LUMO_API_URL)
         UIAppFonts:
           - Geist-Regular.ttf
           - Geist-Medium.ttf
@@ -99,6 +124,10 @@ targets:
 schemes:
   Lumo:
     build:
+      preActions:
+        - name: Supabase config
+          script: '"$SRCROOT/scripts/gen-config.sh"'
+          settingsTarget: Lumo
       targets:
         Lumo: all
         LumoTests: [test]

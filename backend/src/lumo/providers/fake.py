@@ -1,0 +1,55 @@
+"""Testing-phase provider: waits 2 s and returns a Pillow gradient with "TEST" and the look id, at the input's aspect
+ratio. With TEST_MODE a staging-only hook (`test_outcome`) can make it fail or return a safety block."""
+from __future__ import annotations
+
+import io
+import time
+
+from PIL import Image, ImageChops, ImageDraw, ImageFont
+
+from .. import config
+from .base import Blocked, ImageProvider, ProviderFailed, ProviderResult, Retryable
+
+DELAY_SECONDS = 2.0
+
+
+class FakeProvider(ImageProvider):
+    name = "fake"
+
+    def __init__(self, delay: float | None = None):
+        self.delay = DELAY_SECONDS if delay is None else delay
+
+    def generate(self, image, width, height, look, gender, test_outcome=None) -> ProviderResult:
+        time.sleep(self.delay)
+        if config.TEST_MODE and test_outcome:
+            if test_outcome == "blocked":
+                raise Blocked("test hook: safety block")
+            if test_outcome == "fail":
+                raise ProviderFailed("test hook: provider failure")
+            if test_outcome == "retry":
+                raise Retryable("test hook: retryable failure")
+        return ProviderResult(render(look.id, width, height), "image/jpeg", "jpg")
+
+
+def render(look_id: str, width: int, height: int) -> bytes:
+    """A gradient at the input's aspect ratio (long edge 1024) with "TEST" and the look id."""
+    scale = 1024 / max(width, height, 1)
+    w, h = max(int(width * scale), 1), max(int(height * scale), 1)
+    vertical = Image.linear_gradient("L").resize((w, h))                    # 0 at the top → 255 at the bottom
+    horizontal = Image.linear_gradient("L").rotate(90).resize((w, h))       # left ↔ right
+    img = Image.merge("RGB", (horizontal, vertical.point(lambda v: 120 + v * 100 // 255), ImageChops.invert(vertical)))
+    draw = ImageDraw.Draw(img)
+    font = _font(max(w // 6, 24))
+    small = _font(max(w // 16, 14))
+    draw.text((w / 2, h / 2), "TEST", fill="white", font=font, anchor="mm")
+    draw.text((w / 2, h / 2 + font.size), look_id, fill="white", font=small, anchor="mm")
+    out = io.BytesIO()
+    img.save(out, format="JPEG", quality=85)
+    return out.getvalue()
+
+
+def _font(size: int):
+    try:
+        return ImageFont.load_default(size=size)
+    except TypeError:
+        return ImageFont.load_default()

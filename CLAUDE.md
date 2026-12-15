@@ -104,6 +104,26 @@ Native iOS app, Swift + SwiftUI, iOS 17+, iPhone only, portrait, dark only.
   the editor. `SharpZoomMemoryTests` prints `ZOOM_MEMORY` / `ZOOM_PAN` for a synthetic 8064×6048 photo.
   `COMPRESS_PNG_FILES` is off so LUT PNGs ship unmodified.
 
+## Environments (staging / prod) — see `docs/environments.md`
+- Work ONLY against staging. Never read, print, copy or use `.env.prod` / `.env.production*` (denied in
+  `.claude/settings.json`), and never run commands against the prod database or prod Supabase project.
+- To check an env file, list variable NAMES only (`grep -o '^[A-Z_]*=' .env.staging`); never print values.
+- Prod schema changes are written as migration files; the owner reviews and runs them.
+- Secrets go to AWS SSM: `/lumo/dev/...` = staging, `/lumo/prod/...` = prod. Never put secrets in the app, in
+  committed files or in `Config/`. The app only gets the public `SUPABASE_URL` + `SUPABASE_ANON_KEY`.
+- App config: `scripts/gen-config.sh` (xcodegen preGenCommand, scheme pre-action, build phase `--check`) writes
+  `Config/Supabase.generated.xcconfig` (git-ignored) from `.env.<env>`; `Config/Supabase.xcconfig` picks Debug =
+  `SUPABASE_ENV` from `local.xcconfig` (git-ignored, default staging), Release = prod (fails clearly when missing).
+  Info.plist `SupabaseURL` / `SupabaseAnonKey` → `AppConfig.supabaseURL` / `supabaseAnonKey` (empty → mock services).
+  `LUMO_ENV_DIR=<dir>` reads the .env files from another folder (build tests with fake values).
+- `.env.example` (committed) lists the variables; the real `.env.staging` / `.env.prod` are git-ignored.
+- No real Gemini calls (no ImageProviderMode=gemini deploy, no smoke-real.sh) until Haider says 'green signal for Gemini'.
+- No payment integration (RevenueCat, webhooks, App Check enforcement) until Haider says 'green signal for payments'.
+- Backend: `backend/` (SAM stack `lumo-staging`, AWS profile `lumo`, region `us-east-1` on every command); see
+  `backend/README.md`. `backend/scripts/deploy.sh` always deploys ImageProviderMode=fake. Never print SSM values,
+  the DB URL (or any part of it, incl. in error messages), tokens or keys: names, host and port only.
+  `server/looks.json` is packed into the deployed artifact only (never git, logs or responses).
+
 ## Build
 ```
 xcodegen generate
