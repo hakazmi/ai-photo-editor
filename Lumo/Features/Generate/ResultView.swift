@@ -75,7 +75,8 @@ struct ResultView: View {
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityIdentifier("result.title")
             HStack {
-                GlassIconButton(systemImage: "xmark", accessibilityLabel: "Close") { router.closeFlow() }
+                GlassIconButton(systemImage: "xmark", accessibilityLabel: "Close") { router.closeToStart() }
+                    .accessibilityIdentifier("result.close")
                 Spacer()
                 GlassIconButton(systemImage: "slider.horizontal.3", accessibilityLabel: "Edit with filters") {
                     editWithFilters()
@@ -104,8 +105,12 @@ struct ResultView: View {
                     }
                 }
                 .animation(.easeOut(duration: 0.15), value: isComparing)
+                // scaledToFill draws past the card; clipping hides it but doesn't stop hits, so a photo taller than
+                // the card used to sit invisibly over the top bar and swallow X / Edit. The photo takes no touches.
+                .allowsHitTesting(false)
             }
             .clipShape(RoundedRectangle(cornerRadius: LumoRadius.hero, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: LumoRadius.hero, style: .continuous))
             .floatingShadow()
             .overlay(alignment: .bottomTrailing) { compareButton.padding(12) }
             .accessibilityElement(children: .contain)

@@ -74,6 +74,7 @@ struct CreationCard: View {
                 Image(uiImage: image).resizable().scaledToFill()
                     .frame(width: 52, height: 66)
                     .clipped()
+                    .allowsHitTesting(false)
             } else {
                 Color.clear
                     .glassBackground(cornerRadius: 14)

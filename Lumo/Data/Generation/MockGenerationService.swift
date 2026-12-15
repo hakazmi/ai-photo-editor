@@ -8,6 +8,8 @@ actor MockGenerationService: GenerationService {
         let gender: LookGender
         let startedAt: Date
         var failure: FailureReason?
+        /// `echoInput`: the submitted photo, written to a temp file, is the result.
+        var echoURL: URL? = nil
     }
 
     let queuedDuration: TimeInterval
@@ -16,6 +18,9 @@ actor MockGenerationService: GenerationService {
     let failure: FailureReason?
     /// The next started job fails (`-failNextJob` in DEBUG builds); later ones don't.
     private var failNextJob: Bool
+    /// The result is the uploaded photo itself, like the backend's fake provider (`-mockEchoPhoto`; UI tests with
+    /// tall photos).
+    let echoInput: Bool
     private let resultURL: @Sendable (String, LookGender) -> URL?
     private var keys: [String: String] = [:]
     private var entries: [String: Entry] = [:]
@@ -27,12 +32,14 @@ actor MockGenerationService: GenerationService {
         runningDuration: TimeInterval = 6,
         failure: FailureReason? = nil,
         failNextJob: Bool = false,
+        echoInput: Bool = false,
         resultURL: @escaping @Sendable (String, LookGender) -> URL? = MockGenerationService.bundledAfterURL
     ) {
         self.queuedDuration = queuedDuration
         self.runningDuration = runningDuration
         self.failure = failure
         self.failNextJob = failNextJob
+        self.echoInput = echoInput
         self.resultURL = resultURL
     }
 
@@ -40,8 +47,13 @@ actor MockGenerationService: GenerationService {
         if let existing = keys[job.idempotencyKey] { return existing }   // same key → same job
         let jobId = UUID().uuidString
         keys[job.idempotencyKey] = jobId
+        var echoURL: URL?
+        if echoInput {
+            let url = FileManager.default.temporaryDirectory.appendingPathComponent("mock-result-\(jobId).jpg")
+            if (try? job.image.write(to: url)) != nil { echoURL = url }
+        }
         entries[jobId] = Entry(lookId: job.lookId, gender: job.gender, startedAt: Date(),
-                               failure: failNextJob ? .system : failure)
+                               failure: failNextJob ? .system : failure, echoURL: echoURL)
         failNextJob = false
         return jobId
     }
@@ -61,7 +73,7 @@ actor MockGenerationService: GenerationService {
         if elapsed < queuedDuration { return .queued }
         if elapsed < queuedDuration + runningDuration { return .running }
         if let failure = entry.failure { return .failed(reason: failure) }
-        guard let url = resultURL(entry.lookId, entry.gender) else { return .failed(reason: .system) }
+        guard let url = entry.echoURL ?? resultURL(entry.lookId, entry.gender) else { return .failed(reason: .system) }
         return .done(resultURL: url)
     }
 

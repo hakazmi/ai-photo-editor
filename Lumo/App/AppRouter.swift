@@ -80,6 +80,17 @@ final class AppRouter {
         currentPath = []
     }
 
+    /// Result's X: back to where the generation started — the look's detail screen when it is in the stack
+    /// (Home), otherwise the tab's root (a result opened from Creations). The creation stays in Creations.
+    func closeToStart() {
+        let path = currentPath
+        if let look = path.lastIndex(where: { if case .look = $0 { true } else { false } }) {
+            currentPath = Array(path.prefix(through: look))
+        } else {
+            currentPath = []
+        }
+    }
+
     /// Replaces the top screen of the current stack (Confirm → Generating, Result → new job).
     func replaceTop(with route: AppRoute) {
         currentPath = Array(currentPath.dropLast()) + [route]

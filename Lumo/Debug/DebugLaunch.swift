@@ -1,4 +1,5 @@
 import Foundation
+import UIKit
 
 /// DEBUG-only launch arguments for opening a screen or state directly (simulator screenshots).
 ///
@@ -29,6 +30,12 @@ enum DebugLaunch {
     /// `-liveBackend` is given, and the app hosting unit tests. UI tests and screenshots never reach the server.
     static var usesMockBackend: Bool {
         isHostingTests || flag("useMockBackend") || (screen != nil && !flag("liveBackend"))
+    }
+
+    /// `-photoPath <absolute path>` decoded (simulator: a file on this Mac), for `-mockPhoto` in the generate flow.
+    static var photoPathImage: UIImage? {
+        guard let path = value(for: "photoPath"), !path.isEmpty else { return nil }
+        return UIImage(contentsOfFile: path)
     }
 
     /// The app was launched to host XCTest bundles (the live end-to-end test signs in by itself).

@@ -48,7 +48,8 @@ struct RootView: View {
             let running: TimeInterval = DebugLaunch.value(for: "mockDuration").flatMap(Double.init)
                 ?? (DebugLaunch.flag("seedCreations") ? 3600 : 6)
             service = MockGenerationService(runningDuration: running, failure: DebugLaunch.mockFail,
-                                            failNextJob: DebugLaunch.flag("failNextJob"))
+                                            failNextJob: DebugLaunch.flag("failNextJob"),
+                                            echoInput: DebugLaunch.flag("mockEchoPhoto"))
             session = BackendSession(mockWith: credits)
         }
         let jobs = JobStore(container: container, credits: credits, service: service)

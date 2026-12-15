@@ -14,6 +14,9 @@ Native iOS app, Swift + SwiftUI, iOS 17+, iPhone only, portrait, dark only.
   `xcodegen generate`
 - Do not change signing settings (team, code sign style, provisioning) in `project.yml` or the generated project.
 - Keep files under ~300 lines; split into smaller views/files when they grow.
+- Photos drawn `scaledToFill` in a card: `.clipShape` / `.clipped()` hide the overflow but don't stop touches, so a
+  photo taller than its card covers buttons above it. Give display-only photos `.allowsHitTesting(false)` and the
+  card a `.contentShape` (Result X / Edit were dead for tall results).
 - Every DesignSystem component has a `#Preview` (wrapped in `#if DEBUG`).
 
 ## Visual reference (`design/`)
@@ -142,7 +145,7 @@ xcodebuild test -project Lumo.xcodeproj -scheme Lumo -destination 'platform=iOS 
 ```
 Only UI tests: add `-only-testing:LumoUITests`. UI tests find views by accessibility identifier
 (`home.carousel`, `home.pinnedBar`, `lookCard.<id>`, `lookDetail.title`, `filters.choosePhoto`, `filter.<id>`,
-`editor.save|undo|redo|back|compare|originalLabel|favourites|search|intensity` (`editor.hold` is Filter Lab only), `discard.*`; Adjust: `adjust.<tool>` (value "0" or
+`result.close|editFilters|save|title`, `editor.save|undo|redo|back|compare|originalLabel|favourites|search|intensity` (`editor.hold` is Filter Lab only), `discard.*`; Adjust: `adjust.<tool>` (value "0" or
 "<label>, changed"), `adjust.resetAll`, `editor.adjustSlider|adjustValue|adjustTitle|adjustTools`; Creations:
 `creations.section.inProgress|ready|history`, `creation.<section>` cards (value "<status>[, saved][, original only|history only]"),
 `creation.retry`, `creation.save`, `creations.clearAll`, `clear.title|confirm|cancel`, `creations.empty`, `creations.browse`; the Creations tab
@@ -187,7 +190,9 @@ Never require a physical device for a step unless the prompt says so.
    - Sweep cards (hero + grid) rest on AFTER (`SweepTiming.standard`); press-and-hold shows BEFORE for everyone.
    - Generate flow flags: `-mockPhoto` ("Choose a photo" uses the look's BEFORE sample, no picker),
      `-mockFail <reason>` (every mock job fails), `-forceNoFace` (Confirm shows the no-face warning),
-     `-credits <n>` (start balance; `0` shows the paywall placeholder). Bare flags need no value.
+     `-credits <n>` (start balance; `0` shows the paywall placeholder), `-photoPath <absolute path>` (with `-mockPhoto`:
+     generate from that file), `-mockEchoPhoto` (the mock job returns the uploaded photo, like the backend's fake
+     provider; tall-photo tests). Bare flags need no value.
    - Editor: `editor -mockPhoto` (sample BEFORE photo, `-look <id>` picks it, default `golden-hour`), plus
      `-filter <id>`, `-category <name>` (strip scrolled there), `-favourites <id,id>` (seeds favourites),
      `-showFavourites`, `-search <text>`, `-holdCompare` (comparing forced on, "Original" label shown),

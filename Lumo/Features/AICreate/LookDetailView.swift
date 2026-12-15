@@ -162,7 +162,9 @@ struct LookDetailView: View {
     private func choosePhoto() {
         guard backend.canUseAI else { return backend.whenConnected(toast: $toast, choosePhoto) }
         guard credits.canAfford else { return gate(then: choosePhoto) }
-        if DebugLaunch.mockPhoto, let sample = PhotoPreparation.sampleImage(lookId: lookId, gender: gender, side: .before) {
+        // DEBUG `-mockPhoto` uses the look's BEFORE sample, or `-photoPath <absolute path>` (any photo file on this Mac).
+        if DebugLaunch.mockPhoto, let sample = DebugLaunch.photoPathImage
+            ?? PhotoPreparation.sampleImage(lookId: lookId, gender: gender, side: .before) {
             openConfirm(with: sample)
         } else {
             isShowingPicker = true

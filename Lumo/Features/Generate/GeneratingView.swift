@@ -85,6 +85,7 @@ struct GeneratingView: View {
             Group {
                 if let before {
                     Image(uiImage: before).resizable().scaledToFill()
+                        .allowsHitTesting(false)   // a tall photo must not cover the close button
                 } else {
                     LumoColor.glassFill
                 }

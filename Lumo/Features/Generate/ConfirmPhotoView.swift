@@ -36,8 +36,10 @@ struct ConfirmPhotoView: View {
                     Image(uiImage: photo.image)
                         .resizable()
                         .scaledToFill()
+                        .allowsHitTesting(false)   // a tall photo must not cover the top bar (clipping doesn't stop hits)
                 }
                 .clipShape(RoundedRectangle(cornerRadius: LumoRadius.photo, style: .continuous))
+                .contentShape(RoundedRectangle(cornerRadius: LumoRadius.photo, style: .continuous))
                 .floatingShadow()
                 .padding(.horizontal, LumoSpacing.cardMargin)
                 .accessibilityElement()
