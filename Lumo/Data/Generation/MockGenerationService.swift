@@ -17,9 +17,10 @@ actor MockGenerationService: GenerationService {
     /// The next started job fails (`-failNextJob` in DEBUG builds); later ones don't.
     private var failNextJob: Bool
     private let resultURL: @Sendable (String, LookGender) -> URL?
-    private var entries: [UUID: Entry] = [:]
+    private var keys: [String: String] = [:]
+    private var entries: [String: Entry] = [:]
     /// Every `deleteRemoteResults` call, in order (tests).
-    private(set) var deletedRemoteJobIds: [[UUID]] = []
+    private(set) var deletedRemoteJobIds: [[String]] = []
 
     init(
         queuedDuration: TimeInterval = 1,
@@ -35,21 +36,26 @@ actor MockGenerationService: GenerationService {
         self.resultURL = resultURL
     }
 
-    func start(jobId: UUID, lookId: String, gender: LookGender, image: Data) async throws {
-        entries[jobId] = Entry(lookId: lookId, gender: gender, startedAt: Date(), failure: failNextJob ? .system : failure)
+    func submit(_ job: JobSubmission) async throws -> String {
+        if let existing = keys[job.idempotencyKey] { return existing }   // same key → same job
+        let jobId = UUID().uuidString
+        keys[job.idempotencyKey] = jobId
+        entries[jobId] = Entry(lookId: job.lookId, gender: job.gender, startedAt: Date(),
+                               failure: failNextJob ? .system : failure)
         failNextJob = false
+        return jobId
     }
 
-    func resume(jobId: UUID, lookId: String, gender: LookGender, startedAt: Date) async {
+    func resume(jobId: String, lookId: String, gender: LookGender, startedAt: Date) async {
         if entries[jobId] == nil { entries[jobId] = Entry(lookId: lookId, gender: gender, startedAt: startedAt, failure: failure) }
     }
 
     /// No-op: the mock stores nothing online; records the call.
-    func deleteRemoteResults(jobIds: [UUID]) async throws {
+    func deleteRemoteResults(jobIds: [String]) async throws {
         deletedRemoteJobIds.append(jobIds)
     }
 
-    func status(jobId: UUID) async throws -> JobStatus {
+    func status(jobId: String) async throws -> JobStatus {
         guard let entry = entries[jobId] else { throw GenerationError.unknownJob }
         let elapsed = Date().timeIntervalSince(entry.startedAt)
         if elapsed < queuedDuration { return .queued }

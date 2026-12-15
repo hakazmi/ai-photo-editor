@@ -59,8 +59,8 @@ final class GenerateFlowUITests: XCTestCase {
         let title = app.staticTexts["failure.title"]
         XCTAssertTrue(title.waitForExistence(timeout: 15), "Failure state appears")
         XCTAssertEqual(title.label, "Something went wrong")
-        XCTAssertTrue(app.staticTexts["Your credit was refunded."].exists)
-        XCTAssertTrue(app.buttons["Try another photo"].exists)
+        XCTAssertEqual(app.staticTexts["failure.message"].label, "Your credits were returned.")
+        XCTAssertTrue(app.buttons["failure.retry"].exists, "Try again")
 
         app.buttons["Back to looks"].tap()
         XCTAssertTrue(credits(app).waitForExistence(timeout: 5))

@@ -41,6 +41,15 @@ def test_dev_tier_gold_gives_10_daily_now(client):
     assert r["purchased_credits"] == 0 and r["daily_credits"] == 10
 
 
+def test_dev_credits_can_mark_the_starter_pack_used(client):
+    h = bearer(client, make_user())
+    assert client.get("/v1/me", headers=h).json()["starter_pack_eligible"] is True
+    r = client.post("/v1/dev/credits", json={"purchased": 105, "starter_pack_used": True}, headers=h).json()
+    assert r["purchased_credits"] == 105 and r["starter_pack_eligible"] is False
+    r = client.post("/v1/dev/credits", json={"purchased": 100}, headers=h).json()
+    assert r["starter_pack_eligible"] is False, "omitted: unchanged"
+
+
 def test_jobs_owner_only_and_402(client, env):
     s, _ = env
     a, b = make_user(), make_user()

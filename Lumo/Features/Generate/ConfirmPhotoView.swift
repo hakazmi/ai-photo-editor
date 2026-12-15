@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// "Use this photo?": the chosen photo, an on-device face check, and Create.
-/// Create prepares the upload (upright, ≤ 1536px, JPEG 0.85, no metadata), starts the job
+/// Create prepares the upload (upright, ≤ 2048px, JPEG 0.85, no metadata), starts the job
 /// (1 credit) and replaces this screen with Generating.
 struct ConfirmPhotoView: View {
     let lookId: String
@@ -10,11 +10,13 @@ struct ConfirmPhotoView: View {
 
     @Environment(AppRouter.self) private var router
     @Environment(CreditStore.self) private var credits
+    @Environment(BackendSession.self) private var backend
     @Environment(JobStore.self) private var jobs
 
     @State private var faceCheck: FaceCheckResult = .checking
     @State private var isCreating = false
     @State private var purchaseRoute: PurchaseRoute?
+    @State private var toast: ToastMessage?
 
     private var look: Look? { CatalogStore.shared.look(id: lookId) }
 
@@ -68,6 +70,7 @@ struct ConfirmPhotoView: View {
         }
         .background(LumoColor.background.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
+        .lumoToast($toast)
         .purchaseFlow($purchaseRoute) { purchased in
             if purchased, credits.canAfford { create() }   // straight on with the same look and photo
         }
@@ -89,6 +92,7 @@ struct ConfirmPhotoView: View {
     }
 
     private func create() {
+        guard backend.canUseAI else { return backend.whenConnected(toast: $toast, create) }
         guard credits.canAfford else { purchaseRoute = credits.gateRoute; return }
         isCreating = true
         let image = photo.image

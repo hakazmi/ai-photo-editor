@@ -37,9 +37,13 @@ final class HomeUITests: XCTestCase {
         XCTAssertTrue(carousel.waitForExistence(timeout: 10))
         XCTAssertFalse(pinnedBar.exists, "pinned bar should be hidden at the top")
 
-        app.swipeUp()
-        app.swipeUp()
-        XCTAssertTrue(pinnedBar.waitForExistence(timeout: 5), "pinned bar should appear after scrolling down")
+        // Swipe until the bar pins: a swipe covers less of the feed on small screens (iPhone SE needs more).
+        var swipes = 0
+        while swipes < 6, !pinnedBar.waitForExistence(timeout: 1) {
+            app.swipeUp()
+            swipes += 1
+        }
+        XCTAssertTrue(pinnedBar.waitForExistence(timeout: 5), "pinned bar should appear after scrolling down (\(swipes) swipes)")
 
         // Responsive while pinned: switch type from the pinned bar.
         let pinnedEffects = pinnedBar.buttons["Effects"]
@@ -47,10 +51,13 @@ final class HomeUITests: XCTestCase {
         pinnedEffects.tap()
         XCTAssertTrue(pinnedBar.buttons["Effects"].isSelected)
 
-        app.swipeDown()
-        app.swipeDown()
-        app.swipeDown()
-        app.swipeDown()
+        // Back to the top: swipe until the bar unpins (at most a few more than it took to get down).
+        var swipesBack = 0
+        while swipesBack < swipes + 4, pinnedBar.exists {
+            app.swipeDown()
+            swipesBack += 1
+        }
+        app.swipeDown()   // unpinned is just under the header: settle fully at the top
         XCTAssertTrue(carousel.waitForExistence(timeout: 5), "carousel back after scrolling up")
         XCTAssertFalse(pinnedBar.exists, "pinned bar hides again at the top")
 

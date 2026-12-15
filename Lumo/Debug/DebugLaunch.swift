@@ -25,6 +25,17 @@ enum DebugLaunch {
         value(for: "screen").flatMap(Screen.init(rawValue:))
     }
 
+    /// The mock backend (local ledger, mock jobs and purchases): `-useMockBackend`, any `-screen` launch unless
+    /// `-liveBackend` is given, and the app hosting unit tests. UI tests and screenshots never reach the server.
+    static var usesMockBackend: Bool {
+        isHostingTests || flag("useMockBackend") || (screen != nil && !flag("liveBackend"))
+    }
+
+    /// The app was launched to host XCTest bundles (the live end-to-end test signs in by itself).
+    static var isHostingTests: Bool {
+        ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+    }
+
     /// Design System Preview section to scroll to: `-section <id>` (see `DesignSystemPreview.Section`).
     static var section: String? {
         value(for: "section")

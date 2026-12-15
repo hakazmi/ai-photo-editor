@@ -13,6 +13,7 @@ struct RootView: View {
     @State private var credits: CreditStore
     @State private var purchases: PurchaseStore
     @State private var jobs: JobStore
+    @State private var backend: BackendSession
     /// First launch: onboarding, then the paywall, then AI Create.
     @State private var isOnboarding = Onboarding.isNeeded()
     /// Paywall / packs shown over everything (onboarding, DEBUG `-screen paywall|starter|packs`).
@@ -25,22 +26,43 @@ struct RootView: View {
     @State private var isShowingFilterLab = DebugLaunch.screen == .filterLab
     #endif
 
+    /// Live backend (staging / prod from the build config) unless the mock is asked for or the build has no config:
+    /// mock = the local ledger, `MockGenerationService` and `MockPurchaseService` (UI tests, previews, screenshots).
     init(container: ModelContainer) {
-        let credits = CreditStore()
-        let purchases = PurchaseStore(service: MockPurchaseService(behaviour: DebugLaunch.purchaseBehaviour), credits: credits)
-        #if DEBUG
-        Self.applyDebugLedger(credits, purchases)
-        #endif
-        // Seeded in-progress creations stay in progress (screenshots, UI tests).
-        // `-mockDuration <s>` sets how long mock jobs run (relaunch tests).
-        let running: TimeInterval = DebugLaunch.value(for: "mockDuration").flatMap(Double.init)
-            ?? (DebugLaunch.flag("seedCreations") ? 3600 : 6)
-        let service = MockGenerationService(runningDuration: running, failure: DebugLaunch.mockFail,
+        let live = DebugLaunch.usesMockBackend ? nil : BackendSession.live(credits: CreditStore(defaults: Self.serverLedger))
+        let credits: CreditStore, purchases: PurchaseStore, service: GenerationService, session: BackendSession
+        if let live, let backend = live.backend {
+            credits = live.creditStore
+            purchases = PurchaseStore(service: BackendPurchaseService(backend: backend), credits: credits)
+            purchases.reconcile = { [weak live] in await live?.refreshCredits() }
+            service = LiveGenerationService(backend: backend)
+            session = live
+        } else {
+            credits = CreditStore()
+            purchases = PurchaseStore(service: MockPurchaseService(behaviour: DebugLaunch.purchaseBehaviour), credits: credits)
+            #if DEBUG
+            Self.applyDebugLedger(credits, purchases)
+            #endif
+            // Seeded in-progress creations stay in progress (screenshots, UI tests).
+            // `-mockDuration <s>` sets how long mock jobs run (relaunch tests).
+            let running: TimeInterval = DebugLaunch.value(for: "mockDuration").flatMap(Double.init)
+                ?? (DebugLaunch.flag("seedCreations") ? 3600 : 6)
+            service = MockGenerationService(runningDuration: running, failure: DebugLaunch.mockFail,
                                             failNextJob: DebugLaunch.flag("failNextJob"))
+            session = BackendSession(mockWith: credits)
+        }
+        let jobs = JobStore(container: container, credits: credits, service: service)
+        if session.isLive {
+            jobs.onJobFinished = { [weak session] in Task { await session?.refreshCredits() } }
+        }
         _credits = State(initialValue: credits)
         _purchases = State(initialValue: purchases)
-        _jobs = State(initialValue: JobStore(container: container, credits: credits, service: service))
+        _jobs = State(initialValue: jobs)
+        _backend = State(initialValue: session)
     }
+
+    /// The last server balance, shown until `/v1/me` answers (kept apart from the mock ledger's keys).
+    private static let serverLedger = UserDefaults(suiteName: "com.syarix.lumo.serverCredits")
 
     var body: some View {
         Group {
@@ -61,11 +83,19 @@ struct RootView: View {
         .environment(credits)
         .environment(purchases)
         .environment(jobs)
-        .task { await purchases.refresh() }
+        .environment(backend)
+        .task {
+            await backend.connect()
+            await purchases.refresh()
+        }
         .onChange(of: scenePhase) { _, phase in
             guard phase == .active else { return }
             credits.refillIfNeeded()
-            Task { await purchases.refresh() }
+            jobs.resumePending()
+            Task {
+                await backend.connect()
+                await purchases.refresh()
+            }
         }
         .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: RunLoop.main)) { _ in
             credits.refillIfNeeded()   // local midnight

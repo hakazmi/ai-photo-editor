@@ -1,7 +1,8 @@
 import SwiftData
 import SwiftUI
 
-/// Profile (sheet from the avatar on AI Create): guest card, credits, recent creations, privacy note, settings.
+/// Profile (sheet from the avatar on AI Create): guest card, credits (from the server with the live backend), recent
+/// creations, privacy note, settings, Delete my data and Delete account.
 struct ProfileView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
@@ -9,6 +10,7 @@ struct ProfileView: View {
     @Environment(CreditStore.self) private var credits
     @Environment(PurchaseStore.self) private var purchases
     @Environment(JobStore.self) private var jobs
+    @Environment(BackendSession.self) private var backend
     @Query(sort: \Creation.createdAt, order: .reverse) private var creations: [Creation]
 
     var auth: AuthService = MockAuthService()
@@ -18,6 +20,8 @@ struct ProfileView: View {
     @State private var purchaseRoute: PurchaseRoute?
     @State private var isRestoring = false
     @State private var isShowingDelete = DebugLaunch.flag("deleteSheet")
+    @State private var isShowingDeleteAccount = DebugLaunch.flag("deleteAccountSheet")
+    @State private var isDeletingAccount = false
 
     var body: some View {
         ScrollView {
@@ -57,6 +61,8 @@ struct ProfileView: View {
                 DestructiveButton(title: SettingsList.Row.deleteData.title) { perform(.deleteData) }
                     .accessibilityIdentifier("profile.\(SettingsList.Row.deleteData.rawValue)")
                     .padding(.top, 4)
+                DestructiveButton(title: "Delete account") { isShowingDeleteAccount = true }
+                    .accessibilityIdentifier("profile.deleteAccount")
                 Text("\(AppConfig.appName) · Version \(AppConfig.version())")
                     .lumoStyle(.subhead)
                     .foregroundStyle(LumoColor.textTertiary)
@@ -74,6 +80,10 @@ struct ProfileView: View {
         .purchaseFlow($purchaseRoute)
         .sheet(isPresented: $isShowingDelete) {
             DeleteDataSheet(onDelete: deleteData, onCancel: { isShowingDelete = false })
+        }
+        .sheet(isPresented: $isShowingDeleteAccount) {
+            DeleteAccountSheet(isDeleting: isDeletingAccount, onDelete: deleteAccount,
+                               onCancel: { isShowingDeleteAccount = false })
         }
     }
 
@@ -116,6 +126,22 @@ struct ProfileView: View {
         isShowingDelete = false
         AccountData.deleteMyData(jobs: jobs)
         toast = ToastMessage(text: "Your data was deleted", systemImage: "checkmark.circle.fill")
+    }
+
+    /// `DELETE /v1/account`, then this phone's creations and pending jobs go, and a new guest starts.
+    private func deleteAccount() {
+        isDeletingAccount = true
+        Task {
+            defer { isDeletingAccount = false }
+            do {
+                try await backend.deleteAccount(jobs: jobs)
+                isShowingDeleteAccount = false
+                toast = ToastMessage(text: "Your account was deleted", systemImage: "checkmark.circle.fill")
+            } catch {
+                isShowingDeleteAccount = false
+                toast = ToastMessage(text: "Couldn't delete your account. Try again.", systemImage: "wifi.exclamationmark")
+            }
+        }
     }
 }
 

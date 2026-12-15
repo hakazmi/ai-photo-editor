@@ -12,7 +12,7 @@ enum CreationStatus: String, Codable, CaseIterable, Sendable {
 @Model
 final class Creation {
     @Attribute(.unique) var id: UUID
-    /// The backend's job id.
+    /// The backend's job id ("" until the job was submitted).
     var jobId: String
     var lookId: String
     /// Display name at creation time (the look may leave the catalog later).
@@ -38,6 +38,8 @@ final class Creation {
     var failureReason: String?
     /// The backend's result URL; downloads are retried while it's valid (24h after completion).
     var resultURL: String?
+    /// Made once per generation and sent with every submit attempt, so a retry never charges twice.
+    var idempotencyKey: String = ""
 
     init(id: UUID = UUID(), jobId: String, lookId: String, lookName: String, lookKind: LookType, gender: LookGender,
          createdAt: Date, status: CreationStatus = .queued, stage: String = "", progress: Double = 0,

@@ -2,14 +2,19 @@ import SwiftUI
 
 /// Generating screen: the user's photo blurred under a lavender scan line, a pulsing glow,
 /// an indeterminate iridescent bar and a note that the job keeps running in the background.
-/// When the job fails, the progress content is replaced by the failure state.
+/// When the job fails, the progress content is replaced by the failure state: Try again (system), Try another photo
+/// (no face / blocked) or Get credits (the server refused for credits: the packs / paywall open by themselves).
 struct GeneratingView: View {
     let creation: Creation
 
     @Environment(AppRouter.self) private var router
     @Environment(JobStore.self) private var jobs
+    @Environment(CreditStore.self) private var credits
+    @Environment(BackendSession.self) private var backend
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var before: UIImage?
+    @State private var purchaseRoute: PurchaseRoute?
+    @State private var toast: ToastMessage?
 
     static let cardSize = CGSize(width: 280, height: 370)
 
@@ -48,6 +53,24 @@ struct GeneratingView: View {
         .animation(.easeInOut(duration: 0.3), value: creation.failure)
         .task(id: creation.beforePath) {
             before = await jobs.loadImage(creation.beforePath, maxPixel: 1080)
+        }
+        .task(id: creation.failure) {
+            if creation.failure == .noCredits { purchaseRoute = credits.gateRoute }
+        }
+        .lumoToast($toast)
+        .purchaseFlow($purchaseRoute) { purchased in
+            if purchased, creation.failure == .noCredits, credits.canAfford { tryAgain() }
+        }
+    }
+
+    /// A new job with the same look and photo (1 credit).
+    private func tryAgain() {
+        guard backend.canUseAI else { return backend.whenConnected(toast: $toast, tryAgain) }
+        guard credits.canAfford else { purchaseRoute = credits.gateRoute; return }
+        if let id = try? jobs.regenerate(creation.id) {
+            router.replaceTop(with: .job(id))
+        } else {
+            purchaseRoute = credits.gateRoute
         }
     }
 
@@ -90,7 +113,7 @@ struct GeneratingView: View {
                 .multilineTextAlignment(.center)
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityIdentifier("generating.title")
-            Text("Usually 10–30 seconds")
+            Text(creation.stage == JobStore.offlineStage ? "Waiting for connection…" : "Usually 10–30 seconds")
                 .lumoStyle(.callout)
                 .foregroundStyle(LumoColor.textSecondary)
             IndeterminateBar(isAnimating: !reduceMotion)
@@ -126,12 +149,23 @@ struct GeneratingView: View {
                 .multilineTextAlignment(.center)
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityIdentifier("failure.title")
-            Text("Your credit was refunded.")
+            Text(reason.message)
                 .lumoStyle(.callout)
                 .foregroundStyle(LumoColor.textSecondary)
+                .multilineTextAlignment(.center)
+                .accessibilityIdentifier("failure.message")
             VStack(spacing: 4) {
-                PrimaryButton(title: "Try another photo", systemImage: "photo.on.rectangle") {
-                    router.pickAnotherPhoto(for: creation.lookId)
+                switch reason {
+                case .system:
+                    PrimaryButton(title: "Try again", systemImage: "arrow.counterclockwise") { tryAgain() }
+                        .accessibilityIdentifier("failure.retry")
+                case .noCredits:
+                    PrimaryButton(title: "Get credits", systemImage: "sparkles") { purchaseRoute = credits.gateRoute }
+                        .accessibilityIdentifier("failure.getCredits")
+                case .noFace, .unsafeContent:
+                    PrimaryButton(title: "Try another photo", systemImage: "photo.on.rectangle") {
+                        router.pickAnotherPhoto(for: creation.lookId)
+                    }
                 }
                 TextLinkButton(title: "Back to looks") { router.backToLooks() }
             }
@@ -160,6 +194,7 @@ private struct FailureIcon: View {
         case .noFace: "person.crop.circle.badge.questionmark"
         case .unsafeContent: "hand.raised"
         case .system: "exclamationmark.triangle"
+        case .noCredits: "sparkles"
         }
     }
 }

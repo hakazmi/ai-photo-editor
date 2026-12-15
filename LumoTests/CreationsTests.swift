@@ -4,29 +4,42 @@ import XCTest
 @testable import Lumo
 
 /// Returns a fixed sequence of statuses, one per poll (the last one repeats).
-private actor ScriptedService: GenerationService {
+actor ScriptedService: GenerationService {
     private var script: [JobStatus]
-    private(set) var resumed: [UUID] = []
+    private(set) var resumed: [String] = []
+    /// Every submit attempt's idempotency key, in order.
+    private(set) var submittedKeys: [String] = []
+    /// Errors thrown by the next submit attempts (then it succeeds).
+    private var submitErrors: [Error]
+    private var jobs: [String: String] = [:]
 
-    init(_ script: [JobStatus]) {
+    init(_ script: [JobStatus], submitErrors: [Error] = []) {
         self.script = script
+        self.submitErrors = submitErrors
     }
 
-    func start(jobId: UUID, lookId: String, gender: LookGender, image: Data) async throws {}
+    func submit(_ job: JobSubmission) async throws -> String {
+        submittedKeys.append(job.idempotencyKey)
+        if !submitErrors.isEmpty { throw submitErrors.removeFirst() }
+        if let existing = jobs[job.idempotencyKey] { return existing }
+        let id = "job-\(jobs.count + 1)"
+        jobs[job.idempotencyKey] = id
+        return id
+    }
 
-    func status(jobId: UUID) async throws -> JobStatus {
+    func status(jobId: String) async throws -> JobStatus {
         script.count > 1 ? script.removeFirst() : script[0]
     }
 
-    func resume(jobId: UUID, lookId: String, gender: LookGender, startedAt: Date) async {
+    func resume(jobId: String, lookId: String, gender: LookGender, startedAt: Date) async {
         resumed.append(jobId)
     }
 
-    func deleteRemoteResults(jobIds: [UUID]) async throws {}
+    func deleteRemoteResults(jobIds: [String]) async throws {}
 }
 
 /// Download stand-in: fails while `failing`, counts attempts.
-private final class FakeDownloads: @unchecked Sendable {
+final class FakeDownloads: @unchecked Sendable {
     var failing = false
     private(set) var attempts = 0
     let data: Data
@@ -74,8 +87,14 @@ final class CreationsTests: XCTestCase {
     }
 
     private func makeStore(_ script: [JobStatus]) -> JobStore {
-        JobStore(container: container, files: files, credits: credits, service: ScriptedService(script),
-                 pollInterval: { _ in 0.01 }, download: downloads.downloader, clock: clock)
+        makeStore(ScriptedService(script))
+    }
+
+    private func makeStore(_ service: GenerationService) -> JobStore {
+        let store = JobStore(container: container, files: files, credits: credits, service: service,
+                             pollInterval: { _ in 0.01 }, download: downloads.downloader, clock: clock)
+        store.retryDelay = { _ in 0.01 }
+        return store
     }
 
     private var photoData: Data { downloads.data }
@@ -274,12 +293,13 @@ final class CreationsTests: XCTestCase {
         let fresh = first.insertForDebug(lookId: "night-flash", gender: .women, status: .processing,
                                          createdAt: now.addingTimeInterval(-60), before: photoData, after: nil)
         let stale = first.insertForDebug(lookId: "night-flash", gender: .women, status: .queued,
-                                         createdAt: now.addingTimeInterval(-16 * 60), before: photoData, after: nil)
+                                         createdAt: now.addingTimeInterval(-16 * 60), before: photoData, after: nil,
+                                         jobId: "")
         let balance = credits.balance
 
         let relaunched = makeStore([.running, .done(resultURL: resultURL)])
         relaunched.resumeAfterLaunch()
-        XCTAssertEqual(relaunched.creation(stale)?.status, .failed, "older than 15 min: failed")
+        XCTAssertEqual(relaunched.creation(stale)?.status, .failed, "never submitted and older than 15 min: failed")
         XCTAssertEqual(relaunched.creation(stale)?.failure, .system)
         XCTAssertEqual(credits.balance, balance + 1, "and refunded")
 

@@ -13,6 +13,8 @@ final class PurchaseStore {
     @ObservationIgnored let service: PurchaseService
     @ObservationIgnored let credits: CreditStore
     @ObservationIgnored private let defaults: UserDefaults?
+    /// Live backend: reloads the balance from the server (`/v1/me`) after every purchase and on refresh.
+    @ObservationIgnored var reconcile: (@MainActor () async -> Void)?
     static let starterOfferKey = "paywall.starterOfferShown"
 
     init(service: PurchaseService, credits: CreditStore, defaults: UserDefaults? = .standard) {
@@ -25,8 +27,12 @@ final class PurchaseStore {
     /// Loads products and syncs the plan with the store (launch, foreground).
     func refresh() async {
         if let loaded = try? await service.products(), !loaded.isEmpty { products = loaded }
-        credits.setPlan(await service.currentPlan)
-        credits.refillIfNeeded()
+        if let reconcile {
+            await reconcile()
+        } else {
+            credits.setPlan(await service.currentPlan)
+            credits.refillIfNeeded()
+        }
     }
 
     func product(_ id: String) -> PurchaseProduct? { products.first { $0.id == id } }
@@ -54,6 +60,7 @@ final class PurchaseStore {
             credits.addPurchased(count)
             if offeredOnce { credits.markStarterBought() }
         }
+        await reconcile?()
         return true
     }
 
@@ -62,6 +69,7 @@ final class PurchaseStore {
         let restored = try await service.restore()
         if let plan = restored.plan { credits.setPlan(plan) }
         if restored.starterBought { credits.markStarterBought() }
+        await reconcile?()
         return !restored.isEmpty
     }
 

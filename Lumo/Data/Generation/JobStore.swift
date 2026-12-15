@@ -3,9 +3,10 @@ import Observation
 import SwiftData
 import UIKit
 
-/// Starts generations and keeps them as `Creation`s (SwiftData + `CreationFiles`): polls the service until a job
-/// finishes, estimates progress, downloads the result to after.jpg and applies the credit rule (1 credit when a job
-/// starts, refunded if it fails). Polling lives here, not in a view, so jobs keep running when screens close.
+/// Starts generations and keeps them as `Creation`s (SwiftData + `CreationFiles`): submits and polls the service
+/// (`JobStore+Polling.swift`), estimates progress, downloads the result to after.jpg and shows the credit rule right
+/// away (1 credit when a job starts, refunded if it fails); with the live backend the server's balance is reconciled
+/// through `onJobFinished`. Polling lives here, not in a view, so jobs keep running when screens close.
 /// Library work (delete / Undo, Clear all, launch clean-up and resume) is in `JobStore+Library.swift`.
 @MainActor
 @Observable
@@ -18,7 +19,7 @@ final class JobStore {
 
     typealias Downloader = @Sendable (URL) async throws -> Data
 
-    /// After this long without a result, an in-progress creation fails (and is refunded) at the next launch.
+    /// After this long without a result, an in-progress creation fails (and is refunded locally).
     static let staleAfter: TimeInterval = 15 * 60
     /// The backend keeps a result this long; downloads are retried until then.
     static let resultValidity: TimeInterval = 24 * 3600
@@ -31,11 +32,17 @@ final class JobStore {
     @ObservationIgnored let credits: CreditStore
     @ObservationIgnored let service: GenerationService
     @ObservationIgnored let download: Downloader
-    @ObservationIgnored private let pollInterval: (TimeInterval) -> TimeInterval
+    /// Seconds until the next status check, by time since polling started; nil stops (the job stays pending and is
+    /// picked up again on the next launch / return to the foreground).
+    @ObservationIgnored let pollInterval: (TimeInterval) -> TimeInterval?
+    /// Waits between submit attempts while offline (attempt number → seconds).
+    @ObservationIgnored var retryDelay: (Int) -> TimeInterval = { min(30, 2 * pow(2, Double(min($0, 4)))) }
     @ObservationIgnored var pollTasks: [UUID: Task<Void, Never>] = [:]
     @ObservationIgnored var pendingDeletes: [UUID: PendingDelete] = [:]
     @ObservationIgnored var undoWindow: Duration = .seconds(5)
-    @ObservationIgnored private var processingSince: [UUID: Date] = [:]
+    @ObservationIgnored var processingSince: [UUID: Date] = [:]
+    /// Called after a job finishes or fails (the live app reconciles credits with `/v1/me`).
+    @ObservationIgnored var onJobFinished: (@MainActor () -> Void)?
 
     struct PendingDelete {
         let snapshot: CreationSnapshot
@@ -43,9 +50,12 @@ final class JobStore {
         let task: Task<Void, Never>
     }
 
-    /// Every 2s for the first 30s, then every 4s.
-    nonisolated static func defaultPollInterval(age: TimeInterval) -> TimeInterval {
-        age < 30 ? 2 : 4
+    /// How long one polling session lasts before the job is left pending.
+    static let pollWindow: TimeInterval = 180
+
+    /// Every 2s for the first 20s, then every 4s, up to 3 minutes (then nil: stop).
+    nonisolated static func defaultPollInterval(age: TimeInterval) -> TimeInterval? {
+        age < 20 ? 2 : age < pollWindow ? 4 : nil
     }
 
     nonisolated static let urlDownload: Downloader = { url in
@@ -53,7 +63,7 @@ final class JobStore {
     }
 
     init(container: ModelContainer, files: CreationFiles = .appDefault, credits: CreditStore, service: GenerationService,
-         pollInterval: @escaping (TimeInterval) -> TimeInterval = JobStore.defaultPollInterval,
+         pollInterval: @escaping (TimeInterval) -> TimeInterval? = JobStore.defaultPollInterval,
          download: @escaping Downloader = JobStore.urlDownload, clock: Clock = Clock()) {
         self.container = container
         context = container.mainContext
@@ -93,17 +103,19 @@ final class JobStore {
     // MARK: Starting
 
     /// Spends 1 credit (throws `CreditError.insufficient` and creates nothing), saves before.jpg, records a queued
-    /// creation and starts polling. `imageData` is the prepared upload (≤1536px JPEG, no metadata).
+    /// creation with a new idempotency key and submits it. `imageData` is the prepared upload (≤2048px JPEG, no
+    /// metadata).
     @discardableResult
     func start(lookId: String, gender: LookGender, imageData: Data) throws -> UUID {
         let spent = try credits.spend(1)
-        let id = UUID(), jobId = UUID()
+        let id = UUID()
         let look = CatalogStore.shared.look(id: lookId)
         let beforePath = try? files.write(imageData: imageData, id: id, name: CreationFiles.beforeName)
-        let creation = Creation(id: id, jobId: jobId.uuidString, lookId: lookId, lookName: look?.title ?? lookId,
+        let creation = Creation(id: id, jobId: "", lookId: lookId, lookName: look?.title ?? lookId,
                                 lookKind: look?.type ?? .template, gender: gender, createdAt: clock.now(), status: .queued,
                                 stage: Self.queuedStage, progress: 0.02, beforePath: beforePath, creditsSpent: 1)
         creation.creditsFromDaily = spent.daily
+        creation.idempotencyKey = UUID().uuidString
         context.insert(creation)
         save()
         poll(creation, submit: imageData)
@@ -132,68 +144,9 @@ final class JobStore {
         save()
     }
 
-    // MARK: Polling
+    // MARK: Finishing
 
-    static let queuedStage = "In the queue"
-
-    /// `submit`: the photo to upload for a new job; nil resumes a job started before a relaunch.
-    func poll(_ creation: Creation, submit image: Data?) {
-        let id = creation.id
-        guard pollTasks[id] == nil, let jobId = UUID(uuidString: creation.jobId) else { return }
-        let lookId = creation.lookId, gender = creation.gender, createdAt = creation.createdAt
-        pollTasks[id] = Task { [weak self] in
-            guard let self else { return }
-            if let image {
-                do {
-                    try await service.start(jobId: jobId, lookId: lookId, gender: gender, image: image)
-                } catch {
-                    fail(id, .system)
-                    return
-                }
-            } else {
-                await service.resume(jobId: jobId, lookId: lookId, gender: gender, startedAt: createdAt)
-            }
-            while !Task.isCancelled {
-                let age = clock.now().timeIntervalSince(createdAt)
-                if age > Self.staleAfter {
-                    fail(id, .system)
-                    return
-                }
-                try? await Task.sleep(for: .seconds(pollInterval(age)))
-                guard !Task.isCancelled else { return }
-                guard let status = try? await service.status(jobId: jobId) else { continue }   // transient: keep polling
-                switch status {
-                case .queued: update(id, .queued, stage: Self.queuedStage, progress: 0.05)
-                case .running: updateProcessing(id)
-                case .done(let url):
-                    await finishReady(id, resultURL: url)
-                    return
-                case .failed(let reason):
-                    fail(id, reason)
-                    return
-                }
-            }
-        }
-    }
-
-    private func update(_ id: UUID, _ status: CreationStatus, stage: String, progress: Double) {
-        guard let creation = creation(id), creation.isInProgress else { return }
-        creation.status = status
-        creation.stage = stage
-        creation.progress = max(creation.progress, progress)
-        save()
-    }
-
-    /// Estimated: eases towards 95% over the usual 10–30 seconds.
-    private func updateProcessing(_ id: UUID) {
-        let since = processingSince[id] ?? clock.now()
-        processingSince[id] = since
-        let t = clock.now().timeIntervalSince(since)
-        let stage = t < 4 ? "Analyzing your photo" : t < 12 ? "Applying the look" : "Adding final touches"
-        update(id, .processing, stage: stage, progress: 0.1 + 0.85 * (1 - exp(-t / 10)))
-    }
-
-    private func finishReady(_ id: UUID, resultURL: URL) async {
+    func finishReady(_ id: UUID, resultURL: URL) async {
         pollTasks[id] = nil
         processingSince[id] = nil
         guard let creation = creation(id) else { return }
@@ -205,14 +158,22 @@ final class JobStore {
         creation.seen = false
         save()
         await downloadResult(id)
+        onJobFinished?()
     }
 
-    /// Fetches the result into after.jpg. On failure the creation stays ready with no after.jpg; the next launch
-    /// retries while the result URL is valid.
+    /// Fetches the result into after.jpg. A failed download asks the job for a fresh result URL (signed URLs
+    /// expire) and tries once more; after that the creation stays ready with no after.jpg and the next launch retries
+    /// while the result is valid.
     func downloadResult(_ id: UUID) async {
         guard let creation = creation(id), creation.afterPath == nil,
               let string = creation.resultURL, let url = URL(string: string) else { return }
-        guard let data = try? await download(url) else { return }
+        let jobId = creation.jobId
+        var data = try? await download(url)
+        if data == nil, !jobId.isEmpty, case .done(let fresh)? = try? await service.status(jobId: jobId), fresh != url {
+            self.creation(id)?.resultURL = fresh.absoluteString
+            data = try? await download(fresh)
+        }
+        guard let data else { return }
         let files = files
         let path = await Task.detached(priority: .utility) {
             try? files.write(imageData: data, id: id, name: CreationFiles.afterName)
@@ -235,6 +196,7 @@ final class JobStore {
         creation.creditsSpent = 0
         creation.creditsFromDaily = 0
         save()
+        onJobFinished?()
     }
 
     func save() {

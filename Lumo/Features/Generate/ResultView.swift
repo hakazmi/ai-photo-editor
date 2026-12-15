@@ -7,6 +7,7 @@ struct ResultView: View {
 
     @Environment(AppRouter.self) private var router
     @Environment(CreditStore.self) private var credits
+    @Environment(BackendSession.self) private var backend
     @Environment(JobStore.self) private var jobs
     @Environment(\.openURL) private var openURL
 
@@ -163,6 +164,7 @@ struct ResultView: View {
     }
 
     private func regenerate() {
+        guard backend.canUseAI else { return backend.whenConnected(toast: $toast, regenerate) }
         guard credits.canAfford else { purchaseRoute = credits.gateRoute; return }
         do {
             if let id = try jobs.regenerate(creation.id) { router.replaceTop(with: .job(id)) }

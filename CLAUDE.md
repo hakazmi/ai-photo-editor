@@ -3,7 +3,8 @@
 Native iOS app, Swift + SwiftUI, iOS 17+, iPhone only, portrait, dark only.
 
 ## Rules
-- SwiftUI only. No third-party UI libraries (no third-party packages at all unless agreed).
+- SwiftUI only. No third-party UI libraries (no third-party packages at all unless agreed). Agreed so far:
+  supabase-swift (SPM in `project.yml`, product `Auth` only) for the guest session.
 - All colours, fonts, radii, spacing and shadows come from `Lumo/DesignSystem`
   (`LumoColor`, `LumoTextStyle` / `.lumoStyle(_:)`, `LumoRadius`, `LumoSpacing`, `LumoMetrics`, `.floatingShadow()`).
 - Never hard-code hex values (or ad-hoc `Color(red:…)`) in feature views. Add a token to `DesignSystem` instead.
@@ -116,6 +117,8 @@ Native iOS app, Swift + SwiftUI, iOS 17+, iPhone only, portrait, dark only.
   `SUPABASE_ENV` from `local.xcconfig` (git-ignored, default staging), Release = prod (fails clearly when missing).
   Info.plist `SupabaseURL` / `SupabaseAnonKey` → `AppConfig.supabaseURL` / `supabaseAnonKey` (empty → mock services).
   `LUMO_ENV_DIR=<dir>` reads the .env files from another folder (build tests with fake values).
+  `LUMO_API_URL` (the stack's FunctionUrl) → Info.plist `LumoAPIURL` → `AppConfig.apiBaseURL`, the same way; Release
+  needs it in `.env.prod`.
 - `.env.example` (committed) lists the variables; the real `.env.staging` / `.env.prod` are git-ignored.
 - No real Gemini calls (no ImageProviderMode=gemini deploy, no smoke-real.sh) until Haider says 'green signal for Gemini'.
 - No payment integration (RevenueCat, webhooks, App Check enforcement) until Haider says 'green signal for payments'.
@@ -145,7 +148,7 @@ Only UI tests: add `-only-testing:LumoUITests`. UI tests find views by accessibi
 `creation.retry`, `creation.save`, `creations.clearAll`, `clear.title|confirm|cancel`, `creations.empty`, `creations.browse`; the Creations tab
 button's value is "<n> new"; Step 8: `onboarding.title|continue|legal`, `paywall.title|close|continue|finePrint|restore`,
 `paywall.plan.plus|gold`, `starter.title|buy|noThanks`, `packs.title|buy|pro`, `packs.<productId>`, `confirm.credits`,
-`profile.close|guest|apple|google|balance|breakdown|plan|getMore|recent|seeAll|privacyNote|version`, `profile.<settings row>`
+`profile.close|guest|apple|google|balance|breakdown|plan|getMore|recent|seeAll|privacyNote|version`, `profile.deleteAccount`, `deleteAccount.title|confirm|cancel`, `failure.title|message|retry|getCredits`, `profile.<settings row>`
 (`restore`, `manageSubscription`, `support`, `privacy`, `terms`, `deleteData`), `delete.title|confirm|cancel`).
 Don't put an identifier on a screen's root container: it overrides its children's. Keep them when refactoring.
 Grid cards expose `accessibilityValue` "before"/"after".
@@ -218,7 +221,7 @@ Never require a physical device for a step unless the prompt says so.
 - `Lumo/Data/Generation` – `CreditStore`, `JobStore` (creates/updates `Creation`s: polling, estimated stage + progress,
   download to after.jpg (retried on launch for 24h), 1 credit per job, refund on failure; `JobStore+Library`: delete /
   Undo, Clear all (keeps in progress), launch clean-up (orphan folders, missing files), resume polling, 15-min timeout),
-  `GenerationService` + `MockGenerationService` (until the real backend), `PhotoPreparation` (upright, ≤1536px,
+  `GenerationService` + `MockGenerationService` (until the real backend), `PhotoPreparation` (upright, ≤2048px,
   JPEG 0.85, no metadata), `FaceCheck` (Vision).
 - `Lumo/App/AppConfig.swift` – app name, retention days (`days(_:)` pluralises), Terms/Privacy/support/manage URLs, version,
   support mailto. `SafariView` / `.safariSheet` open web pages in-app.
@@ -250,12 +253,24 @@ Never require a physical device for a step unless the prompt says so.
 - Purchases flags (any `-screen` launch starts from a fixed ledger: no plan, 12 purchased credits, Starter offer not shown):
   `-plan none|plus|gold` (renews in 6 days), `-credits daily=3,purchased=4` (or `-credits <n>` = n purchased),
   `-starterBought`, `-purchaseFails`, `-purchaseCancels`, `-resetOnboarding` (first launch again; other `-screen` launches
-  skip onboarding), `-deleteSheet` (Profile with Delete my data open). Plain launches use the stored ledger.
+  skip onboarding), `-deleteSheet` (Profile with Delete my data open), `-deleteAccountSheet` (Delete account open). Plain launches use the stored ledger.
 - Creations flags: `-seedCreations` (wipes, then seeds), `-resetCreations` (no creations), `-clearSheet` (Clear all sheet open),
   `-failNextJob` (the next mock job fails), `-mockDuration <s>` (mock job length; relaunch tests). UI tests that save to
   Photos want `xcrun simctl privacy booted grant photos-add com.syarix.lumo` first.
   `TEST_RUNNER_LUMO_SHOTS_DIR=$PWD/screenshots … -only-testing:LumoUITests/CreationsScreenshotTests` writes the
   Creations screenshots (swipe, Undo toast, scrolled history, sheet, empty).
+- Backend (`Lumo/Data/Backend`): `APIClient` (bearer from the Supabase session, `{error:{code,message}}` →
+  `BackendError`), `BackendService` (+ `LiveBackend`), `BackendSession` (anonymous guest in the Keychain, connection
+  state, `/v1/me` → `CreditStore.apply`, Delete account), `LiveGenerationService`, `BackendPurchaseService` (dev
+  endpoints until RevenueCat). RootView picks the live world unless `DebugLaunch.usesMockBackend`: `-useMockBackend`,
+  any `-screen` launch (add `-liveBackend` to reach staging from a `-screen` launch), or the app hosting unit tests.
+  Mock world = local ledger + `MockGenerationService` + `MockPurchaseService` (UI tests, previews).
+  Jobs: idempotency key made once per creation; offline submits retry with the same key ("Waiting for connection");
+  polling 2s for 20s, then 4s, up to 3 min (then the job stays pending; launch / foreground `resumePending()`).
+  AI actions check `backend.whenConnected` ("Can't connect · Try again" toast). Upload JPEG ≤ 2048px, no metadata.
+- Live end-to-end test (staging, fake provider; creates and deletes guests): scheme `LumoLive` (target
+  `LumoLiveTests`), never in the Lumo scheme:
+  `xcodebuild test -project Lumo.xcodeproj -scheme LumoLive -destination 'platform=iOS Simulator,name=iPhone 17' -derivedDataPath build/DerivedData`
 - `LumoTests` – unit tests (model filtering, catalog integrity). `LumoUITests` – XCUITest (Home scroll/pin, long-press, navigation, VoiceOver labels).
 - `SweepStyle.gridShowsTags` (`DesignSystem/SweepReveal.swift`) – set true to show compact BEFORE/AFTER tags on grid cards; default false.
 - `Lumo/Debug` – DEBUG-only tools. `DesignSystemPreview` opens by long-pressing the AI Create tab in DEBUG builds.

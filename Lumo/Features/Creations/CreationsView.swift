@@ -10,6 +10,7 @@ struct CreationsView: View {
     @Environment(JobStore.self) private var jobs
     @Environment(AppRouter.self) private var router
     @Environment(CreditStore.self) private var credits
+    @Environment(BackendSession.self) private var backend
     @Environment(\.openURL) private var openURL
     @Query(sort: \Creation.createdAt, order: .reverse) private var creations: [Creation]
 
@@ -243,6 +244,7 @@ struct CreationsView: View {
     }
 
     private func retry(_ creation: Creation) {
+        guard backend.canUseAI else { return backend.whenConnected(toast: $toast) { retry(creation) } }
         guard credits.canAfford else { return gate(retrying: creation) }
         do {
             if let id = try jobs.regenerate(creation.id) { path.append(.job(id)) }

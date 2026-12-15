@@ -253,6 +253,6 @@ final class PurchasesTests: XCTestCase {
         try await Task.sleep(for: .milliseconds(100))
         let calls = await service.deletedRemoteJobIds
         XCTAssertEqual(calls.count, 1)
-        XCTAssertEqual(calls.first?.map(\.uuidString), [readyJob], "only the cleared jobs")
+        XCTAssertEqual(calls.first, [readyJob], "only the cleared jobs")
     }
 }

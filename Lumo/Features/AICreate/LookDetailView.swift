@@ -10,6 +10,7 @@ struct LookDetailView: View {
 
     @Environment(AppRouter.self) private var router
     @Environment(CreditStore.self) private var credits
+    @Environment(BackendSession.self) private var backend
 
     @State private var pickerItem: PhotosPickerItem?
     @State private var isShowingPicker = false
@@ -18,6 +19,7 @@ struct LookDetailView: View {
     /// What to continue with after a purchase from the credit gate.
     @State private var afterPurchase: (() -> Void)?
     @State private var isLoadingPhoto = false
+    @State private var toast: ToastMessage?
 
     /// Room needed under the card for the info and the buttons.
     private static let infoHeight: CGFloat = 270
@@ -47,6 +49,7 @@ struct LookDetailView: View {
             CameraPicker { openConfirm(with: $0) }
                 .ignoresSafeArea()
         }
+        .lumoToast($toast)
         .purchaseFlow($purchaseRoute) { purchased in
             let next = afterPurchase
             afterPurchase = nil
@@ -157,6 +160,7 @@ struct LookDetailView: View {
     // MARK: Actions
 
     private func choosePhoto() {
+        guard backend.canUseAI else { return backend.whenConnected(toast: $toast, choosePhoto) }
         guard credits.canAfford else { return gate(then: choosePhoto) }
         if DebugLaunch.mockPhoto, let sample = PhotoPreparation.sampleImage(lookId: lookId, gender: gender, side: .before) {
             openConfirm(with: sample)
@@ -166,6 +170,7 @@ struct LookDetailView: View {
     }
 
     private func takeSelfie() {
+        guard backend.canUseAI else { return backend.whenConnected(toast: $toast, takeSelfie) }
         guard credits.canAfford else { return gate(then: takeSelfie) }
         isShowingCamera = true
     }

@@ -12,7 +12,10 @@ struct FeaturedCarousel: View {
     static let cardHeight: CGFloat = 340
 
     @State private var page: String?
-    @GestureState private var isTouching = false
+    /// A finger rests on a card (from the card's press callback). A drag gesture on the paging view would take
+    /// vertical swipes away from the Home scroll view, so none is attached; a swipe changes `page`, which restarts
+    /// the auto-advance timer anyway.
+    @State private var isTouching = false
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverEnabled
 
     private var currentIndex: Int {
@@ -37,9 +40,6 @@ struct FeaturedCarousel: View {
             .scrollIndicators(.hidden)
             .scrollClipDisabled()
             .frame(height: Self.cardHeight)
-            .simultaneousGesture(
-                DragGesture(minimumDistance: 0).updating($isTouching) { _, touching, _ in touching = true }
-            )
 
             if looks.count > 1 {
                 PageIndicator(count: looks.count, index: currentIndex)
@@ -69,7 +69,8 @@ struct FeaturedCarousel: View {
                     title: look.title,
                     isActive: isActive && index == currentIndex,
                     height: Self.cardHeight,
-                    accessibilityText: "\(look.accessibilityText). Featured, page \(index + 1) of \(looks.count)"
+                    accessibilityText: "\(look.accessibilityText). Featured, page \(index + 1) of \(looks.count)",
+                    onPressing: { isTouching = $0 }
                 ) {
                     onTry(look)
                 }

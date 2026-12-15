@@ -22,6 +22,8 @@ struct HeroSweep: View {
     /// 1 = BEFORE shown over the photo (press-and-hold).
     @State private var peek: Double = 0
     @State private var peekTask: Task<Void, Never>?
+    /// Finger down / up on the photo (the carousel pauses auto-advance while touched).
+    var onPressing: ((Bool) -> Void)? = nil
 
     var body: some View {
         TimelineView(.animation(minimumInterval: nil, paused: !isActive || reduceMotion)) { context in
@@ -56,6 +58,7 @@ struct HeroSweep: View {
     }
 
     private func pressingChanged(_ pressing: Bool) {
+        onPressing?(pressing)
         peekTask?.cancel()
         if pressing {
             peekTask = Task {
@@ -82,10 +85,12 @@ struct BeforeAfterRevealCard: View {
     var height: CGFloat = 340
     /// VoiceOver label for the photo area.
     var accessibilityText: String? = nil
+    /// Finger down / up on the photo.
+    var onPressing: ((Bool) -> Void)? = nil
     let action: () -> Void
 
     var body: some View {
-        HeroSweep(before: before, after: after, isActive: isActive, showsScrim: true)
+        HeroSweep(before: before, after: after, isActive: isActive, showsScrim: true, onPressing: onPressing)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(accessibilityText ?? title)
             .accessibilityAddTraits(.isImage)

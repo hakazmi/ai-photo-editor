@@ -1,0 +1,244 @@
+import XCTest
+@testable import Lumo
+
+/// Answers every request of its URLSession with a canned status + body (or a network error); records the requests.
+final class StubURLProtocol: URLProtocol {
+    struct Reply { var status = 200; var body = Data(); var error: URLError? }
+    nonisolated(unsafe) static var reply = Reply()
+    nonisolated(unsafe) static var requests: [URLRequest] = []
+
+    static var session: URLSession {
+        let config = URLSessionConfiguration.ephemeral
+        config.protocolClasses = [StubURLProtocol.self]
+        return URLSession(configuration: config)
+    }
+
+    override class func canInit(with request: URLRequest) -> Bool { true }
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+
+    override func startLoading() {
+        Self.requests.append(request)
+        if let error = Self.reply.error { return client!.urlProtocol(self, didFailWithError: error) }
+        let response = HTTPURLResponse(url: request.url!, statusCode: Self.reply.status, httpVersion: nil, headerFields: nil)!
+        client!.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+        client!.urlProtocol(self, didLoad: Self.reply.body)
+        client!.urlProtocolDidFinishLoading(self)
+    }
+
+    override func stopLoading() {}
+}
+
+final class APIClientTests: XCTestCase {
+    private let base = URL(string: "https://api.example")!
+
+    override func setUp() {
+        StubURLProtocol.requests = []
+    }
+
+    private func client(token: @escaping APIClient.TokenProvider = { "tkn" }) -> LiveBackend {
+        LiveBackend(client: APIClient(baseURL: base, session: StubURLProtocol.session, token: token))
+    }
+
+    private func reply(_ status: Int, code: String) {
+        StubURLProtocol.reply = .init(status: status, body: Data(#"{"error":{"code":"\#(code)","message":"m"}}"#.utf8))
+    }
+
+    private func error(_ call: () async throws -> Void) async -> BackendError? {
+        do { try await call(); return nil } catch { return error as? BackendError }
+    }
+
+    func testErrorShapeMapsToTypedErrors() async {
+        let cases: [(Int, String, BackendError)] = [
+            (402, "insufficient_credits", .insufficientCredits),
+            (422, "blocked", .blocked),
+            (403, "guest_no_cloud", .guestNoCloud),
+            (404, "not_found", .notFound),
+            (500, "internal", .server(status: 500, code: "internal")),
+        ]
+        for (status, code, expected) in cases {
+            reply(status, code: code)
+            let got = await error { _ = try await client().me() }
+            XCTAssertEqual(got, expected, "\(status) \(code)")
+        }
+    }
+
+    func testOfflineAndMissingSessionAreNetworkErrors() async {
+        StubURLProtocol.reply = .init(error: URLError(.notConnectedToInternet))
+        let offline = await error { _ = try await client().me() }
+        XCTAssertEqual(offline, .network)
+        XCTAssertTrue(offline?.isTransient == true)
+
+        struct NoSession: Error {}
+        StubURLProtocol.reply = .init()
+        let unsigned = await error { _ = try await client(token: { throw NoSession() }).me() }
+        XCTAssertEqual(unsigned, .network)
+        XCTAssertTrue(StubURLProtocol.requests.count == 1, "no request without a token")
+    }
+
+    func testTransientClassification() {
+        XCTAssertTrue(BackendError.server(status: 503, code: "x").isTransient)
+        XCTAssertTrue(BackendError.server(status: 429, code: "x").isTransient)
+        XCTAssertFalse(BackendError.server(status: 400, code: "bad_input").isTransient)
+        XCTAssertFalse(BackendError.insufficientCredits.isTransient)
+        XCTAssertFalse(BackendError.blocked.isTransient)
+    }
+
+    func testRequestsCarryBearerTokenAndSnakeCaseBody() async throws {
+        StubURLProtocol.reply = .init(status: 201, body: Data(#"{"job_id":"j1","status":"queued","created":true}"#.utf8))
+        let created = try await client().createJob(lookId: "night-flash", gender: .men, inputKey: "in/k.jpg", idempotencyKey: "key-1")
+        XCTAssertEqual(created.jobId, "j1")
+        let request = try XCTUnwrap(StubURLProtocol.requests.last)
+        XCTAssertEqual(request.url?.absoluteString, "https://api.example/v1/jobs")
+        XCTAssertEqual(request.value(forHTTPHeaderField: "Authorization"), "Bearer tkn")
+        let body = try XCTUnwrap(request.httpBodyStream.map(Self.read) ?? request.httpBody)
+        let json = try XCTUnwrap(JSONSerialization.jsonObject(with: body) as? [String: String])
+        XCTAssertEqual(json, ["look_id": "night-flash", "input_key": "in/k.jpg", "idempotency_key": "key-1", "gender": "men"])
+    }
+
+    func testMeDecodesThePlan() async throws {
+        StubURLProtocol.reply = .init(body: Data(#"""
+        {"user_id":"u","is_guest":true,"tier":"gold","tier_expires_at":"2026-12-22T10:00:00.123456+00:00",
+         "daily_credits":10,"purchased_credits":95,"total_credits":105,"starter_pack_eligible":false}
+        """#.utf8))
+        let me = try await client().me()
+        XCTAssertEqual(me.totalCredits, 105)
+        XCTAssertEqual(me.plan?.tier, .gold)
+        XCTAssertNotNil(MeResponse.parseDate("2026-12-22T10:00:00.123456+00:00"))
+        XCTAssertNotNil(MeResponse.parseDate("2026-12-22T10:00:00+00:00"))
+    }
+
+    func testJobStateMapping() {
+        func state(_ status: String, _ code: String? = nil, _ url: String? = nil) -> JobStatus {
+            LiveGenerationService.map(JobState(jobId: "j", status: status, errorCode: code, resultUrl: url))
+        }
+        XCTAssertEqual(state("queued"), .queued)
+        XCTAssertEqual(state("processing"), .running)
+        XCTAssertEqual(state("done", nil, "https://r.example/a.jpg"), .done(resultURL: URL(string: "https://r.example/a.jpg")!))
+        XCTAssertEqual(state("done"), .failed(reason: .system), "done without a URL")
+        XCTAssertEqual(state("failed", "blocked"), .failed(reason: .unsafeContent))
+        XCTAssertEqual(state("failed", "provider_failed"), .failed(reason: .system))
+        XCTAssertEqual(FailureReason.unsafeContent.message, "We couldn't make this look from this photo. Your credits were returned.")
+        XCTAssertEqual("\(FailureReason.system.title). \(FailureReason.system.message)", "Something went wrong. Your credits were returned.")
+    }
+
+    private static func read(_ stream: InputStream) -> Data {
+        stream.open()
+        defer { stream.close() }
+        var data = Data(), buffer = [UInt8](repeating: 0, count: 4096)
+        while stream.hasBytesAvailable {
+            let n = stream.read(&buffer, maxLength: buffer.count)
+            guard n > 0 else { break }
+            data.append(buffer, count: n)
+        }
+        return data
+    }
+}
+
+/// In-memory stand-in for the server's account (dev endpoints included).
+actor FakeBackend: BackendService {
+    var me = MeResponse(userId: "u1", isGuest: true, tier: "none", tierExpiresAt: nil, dailyCredits: 0,
+                        purchasedCredits: 100, totalCredits: 100, starterPackEligible: true)
+    private(set) var deleted = 0
+
+    func set(_ change: (inout MeResponse) -> Void) { change(&me) }
+    func me() async throws -> MeResponse { me }
+    func createUpload(contentLength: Int?) async throws -> UploadTicket { UploadTicket(uploadUrl: "https://s3.example/u", method: "PUT", headers: [:], key: "k") }
+    func upload(_ data: Data, to ticket: UploadTicket) async throws {}
+    func createJob(lookId: String, gender: LookGender, inputKey: String, idempotencyKey: String) async throws -> JobCreated {
+        JobCreated(jobId: "j", status: "queued", created: true)
+    }
+    func job(_ id: String) async throws -> JobState { JobState(jobId: id, status: "queued") }
+    func deleteAccount() async throws { deleted += 1 }
+
+    func devSetCredits(purchased: Int?, daily: Int?, starterPackUsed: Bool?) async throws -> MeResponse {
+        if let purchased { me.purchasedCredits = purchased }
+        if let daily { me.dailyCredits = daily }
+        if let starterPackUsed { me.starterPackEligible = !starterPackUsed }
+        me.totalCredits = me.dailyCredits + me.purchasedCredits
+        return me
+    }
+
+    func devSetTier(_ tier: String, days: Int) async throws -> MeResponse {
+        me.tier = tier
+        me.tierExpiresAt = ISO8601DateFormatter().string(from: Date().addingTimeInterval(Double(days) * 86_400))
+        me.dailyCredits = tier == "gold" ? 10 : 5
+        me.totalCredits = me.dailyCredits + me.purchasedCredits
+        return me
+    }
+}
+
+@MainActor
+final class ServerCreditsTests: XCTestCase {
+    func testApplyTakesTheServerBalanceAndStopsLocalRefill() {
+        var now = Date(timeIntervalSince1970: 1_800_000_000)
+        let credits = CreditStore(defaults: nil, purchased: 3, now: { now })
+        credits.apply(MeResponse(userId: "u", isGuest: true, tier: "plus", tierExpiresAt: nil, dailyCredits: 2,
+                                 purchasedCredits: 40, totalCredits: 42, starterPackEligible: false))
+        XCTAssertEqual(credits.balance, 42)
+        XCTAssertEqual(credits.daily, 2)
+        XCTAssertEqual(credits.plan?.tier, .plus)
+        XCTAssertTrue(credits.starterBought, "not eligible → the Starter pack is hidden")
+        XCTAssertEqual(credits.isGuest, true)
+        now += 86_400
+        credits.refillIfNeeded()
+        XCTAssertEqual(credits.daily, 2, "the server refills, not the phone")
+    }
+
+    func testOptimisticSpendIsReconciledWithTheServer() throws {
+        let credits = CreditStore(defaults: nil)
+        let me = MeResponse(userId: "u", isGuest: true, tier: "none", tierExpiresAt: nil, dailyCredits: 0,
+                            purchasedCredits: 100, totalCredits: 100, starterPackEligible: true)
+        credits.apply(me)
+        try credits.spend(1)
+        XCTAssertEqual(credits.balance, 99, "the spend shows right away")
+        var after = me
+        after.purchasedCredits = 99
+        credits.apply(after)
+        XCTAssertEqual(credits.balance, 99)
+        credits.refund(CreditSpend(daily: 0, purchased: 1))   // local refund of a job the server did charge
+        credits.apply(after)
+        XCTAssertEqual(credits.balance, 99, "the server wins")
+    }
+
+    func testPurchasesGoThroughTheDevEndpointsAndReconcile() async throws {
+        let backend = FakeBackend()
+        let credits = CreditStore(defaults: nil)
+        credits.apply(try await backend.me())
+        let store = PurchaseStore(service: BackendPurchaseService(backend: backend), credits: credits, defaults: nil)
+        store.reconcile = { credits.apply(try! await backend.me()) }
+
+        XCTAssertNotNil(store.starter)
+        try await store.buy(ProductID.starter)
+        XCTAssertEqual(credits.purchased, 105)
+        XCTAssertNil(store.starter, "Starter pack gone after buying (starter_pack_eligible false)")
+        do {
+            try await store.buy(ProductID.starter)
+            XCTFail("the Starter pack is once only")
+        } catch {
+            XCTAssertEqual(error as? PurchaseError, .alreadyOwned)
+        }
+
+        try await store.buy(ProductID.pack20)
+        XCTAssertEqual(credits.purchased, 125, "added to the current purchased balance")
+
+        try await store.buy(ProductID.goldWeekly)
+        XCTAssertEqual(credits.plan?.tier, .gold)
+        XCTAssertEqual(credits.daily, 10)
+        let expiry = try XCTUnwrap(credits.plan?.renewsAt)
+        XCTAssertEqual(expiry.timeIntervalSinceNow, 7 * 86_400, accuracy: 60, "7 days")
+    }
+
+    func testMockDeleteAccountClearsLocalCreations() async throws {
+        let credits = CreditStore(defaults: nil, purchased: 5)
+        let files = CreationFiles(root: FileManager.default.temporaryDirectory.appendingPathComponent("DeleteAccount-\(UUID())/Creations"))
+        let jobs = JobStore(container: CreationStore.makeContainer(inMemory: true), files: files, credits: credits,
+                            service: MockGenerationService())
+        let data = Data([0xFF, 0xD8, 0xFF])
+        jobs.insertForDebug(lookId: "night-flash", gender: .women, status: .ready, before: data, after: data)
+        jobs.insertForDebug(lookId: "night-flash", gender: .women, status: .queued, before: data, after: nil, jobId: "")
+        let session = BackendSession(mockWith: credits)
+        try await session.deleteAccount(jobs: jobs)
+        XCTAssertTrue(jobs.creations.isEmpty, "creations and pending jobs gone")
+        XCTAssertTrue(jobs.pollTasks.isEmpty)
+    }
+}

@@ -106,6 +106,24 @@ targets:
         TEST_HOST: $(BUILT_PRODUCTS_DIR)/Lumo.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Lumo
         BUNDLE_LOADER: $(TEST_HOST)
 
+  # Live end-to-end test against the STAGING backend (fake image provider). Not in the Lumo scheme: run it with
+  # the LumoLive scheme only (it creates and deletes a real guest account).
+  LumoLiveTests:
+    type: bundle.unit-test
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: LumoLiveTests
+    dependencies:
+      - target: Lumo
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.syarix.lumo.livetests
+        GENERATE_INFOPLIST_FILE: YES
+        TARGETED_DEVICE_FAMILY: "1"
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/Lumo.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Lumo
+        BUNDLE_LOADER: $(TEST_HOST)
+
   LumoUITests:
     type: bundle.ui-testing
     platform: iOS
@@ -141,3 +159,17 @@ schemes:
         - LumoUITests
     archive:
       config: Release
+
+  LumoLive:
+    build:
+      preActions:
+        - name: Supabase config
+          script: '"$SRCROOT/scripts/gen-config.sh"'
+          settingsTarget: Lumo
+      targets:
+        Lumo: all
+        LumoLiveTests: [test]
+    test:
+      config: Debug
+      targets:
+        - LumoLiveTests

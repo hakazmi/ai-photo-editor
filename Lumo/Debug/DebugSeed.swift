@@ -101,6 +101,7 @@ extension View {
         let files = CreationFiles(root: FileManager.default.temporaryDirectory.appendingPathComponent("PreviewCreations"))
         return environment(AppRouter())
             .environment(creditStore)
+            .environment(BackendSession(mockWith: creditStore))
             .environment(PurchaseStore(service: MockPurchaseService(defaults: UserDefaults(suiteName: "preview")!), credits: creditStore, defaults: nil))
             .environment(JobStore(container: container, files: files, credits: creditStore, service: MockGenerationService()))
             .modelContainer(container)

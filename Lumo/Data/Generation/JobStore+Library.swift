@@ -53,7 +53,7 @@ extension JobStore {
 
     /// Asks the backend to delete stored results of these jobs (best effort, in the background).
     func deleteRemote(_ jobIds: [String]) {
-        let ids = jobIds.compactMap(UUID.init(uuidString:))
+        let ids = jobIds.filter { !$0.isEmpty }
         guard !ids.isEmpty else { return }
         let service = service
         Task { try? await service.deleteRemoteResults(jobIds: ids) }
@@ -61,18 +61,13 @@ extension JobStore {
 
     // MARK: Launch
 
-    /// Run once per launch: tidy files and records, fail stale jobs, resume the rest, retry missing downloads.
+    /// Run once per launch: tidy files and records, resume pending jobs (submit or poll), retry missing downloads.
     func resumeAfterLaunch() {
         cleanUp()
+        resumePending()
         let now = clock.now()
         for creation in creations {
-            if creation.isInProgress {
-                if now.timeIntervalSince(creation.createdAt) > Self.staleAfter {
-                    fail(creation.id, .system)
-                } else {
-                    poll(creation, submit: nil)
-                }
-            } else if creation.status == .ready, creation.afterPath == nil, creation.resultURL != nil,
+            if creation.status == .ready, creation.afterPath == nil, creation.resultURL != nil,
                       let completed = creation.completedAt, now.timeIntervalSince(completed) < Self.resultValidity {
                 let id = creation.id
                 Task { await downloadResult(id) }
@@ -101,10 +96,11 @@ extension JobStore {
 
     /// Deletes everything (DEBUG `-resetCreations` / `-seedCreations`).
     /// Delete my data: every creation (in progress too), its files and its stored online result.
-    func removeEverything() {
+    /// `remote: false` after Delete account (the server already deleted everything).
+    func removeEverything(remote: Bool = true) {
         for task in pollTasks.values { task.cancel() }
         pollTasks.removeAll()
-        deleteRemote(creations.map(\.jobId))
+        if remote { deleteRemote(creations.map(\.jobId)) }
         for creation in creations { context.delete(creation) }
         save()
         files.removeAll()
@@ -115,13 +111,14 @@ extension JobStore {
     @discardableResult
     func insertForDebug(lookId: String, gender: LookGender, status: CreationStatus, createdAt: Date? = nil,
                         before: Data?, after: Data?, seen: Bool = false, saved: Bool = false,
-                        failure: FailureReason? = nil, stage: String = "", progress: Double = 0, lookName: String? = nil) -> UUID {
+                        failure: FailureReason? = nil, stage: String = "", progress: Double = 0, lookName: String? = nil,
+                        jobId: String = UUID().uuidString) -> UUID {
         let id = UUID()
         let look = CatalogStore.shared.look(id: lookId)
         let beforePath = before.flatMap { try? files.write(imageData: $0, id: id, name: CreationFiles.beforeName) }
         let afterPath = after.flatMap { try? files.write(imageData: $0, id: id, name: CreationFiles.afterName) }
         let created = createdAt ?? clock.now()
-        let creation = Creation(id: id, jobId: UUID().uuidString, lookId: lookId, lookName: lookName ?? look?.title ?? lookId,
+        let creation = Creation(id: id, jobId: jobId, lookId: lookId, lookName: lookName ?? look?.title ?? lookId,
                                 lookKind: look?.type ?? .template, gender: gender, createdAt: created, status: status,
                                 stage: stage, progress: status == .ready ? 1 : progress, beforePath: beforePath,
                                 afterPath: afterPath, seen: seen, savedToPhotos: saved, creditsSpent: status == .failed ? 0 : 1,

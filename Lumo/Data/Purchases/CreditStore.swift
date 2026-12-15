@@ -13,7 +13,9 @@ struct CreditSpend: Equatable, Sendable {
     var total: Int { daily + purchased }
 }
 
-/// The credit ledger, persisted in UserDefaults (the backend owns it later):
+/// The credit ledger, persisted in UserDefaults. With the live backend the server is the only source of truth:
+/// `apply(_:)` takes `/v1/me` as it is (spends and refunds only show the change until the next reconcile) and the
+/// local midnight refill is off. In the mock world (UI tests, previews, no backend config) it is the whole ledger:
 /// - daily credits: the plan's allowance, refilled at local midnight, never rolled over (no plan → none);
 /// - purchased credits: never expire;
 /// - spending takes daily credits first; refunds go back to the bucket they came from.
@@ -25,6 +27,10 @@ final class CreditStore {
     private(set) var plan: ActivePlan?
     /// The one-time starter pack was bought (it isn't offered again).
     private(set) var starterBought: Bool
+    /// Balances come from the server (`apply`); no local refill.
+    private(set) var isServerBacked = false
+    /// The account is a guest (anonymous) one; nil until the server said.
+    private(set) var isGuest: Bool?
 
     /// Start of the day the daily credits were last refilled.
     @ObservationIgnored private var refillDay: Date
@@ -59,6 +65,7 @@ final class CreditStore {
 
     /// On a new local day: daily credits = the plan's allowance (what was left yesterday is gone).
     func refillIfNeeded() {
+        guard !isServerBacked else { return }   // the server refills
         let today = calendar.startOfDay(for: now())
         guard today > refillDay else { return }
         refillDay = today
@@ -98,6 +105,18 @@ final class CreditStore {
             daily = newPlan.tier.dailyCredits
             refillDay = calendar.startOfDay(for: now())
         }
+        save()
+    }
+
+    /// The server's balance (`GET /v1/me`): launch, foreground, after every job and purchase.
+    func apply(_ me: MeResponse) {
+        isServerBacked = true
+        isGuest = me.isGuest
+        daily = max(0, me.dailyCredits)
+        purchased = max(0, me.purchasedCredits)
+        plan = me.plan
+        starterBought = !me.starterPackEligible
+        refillDay = calendar.startOfDay(for: now())
         save()
     }
 

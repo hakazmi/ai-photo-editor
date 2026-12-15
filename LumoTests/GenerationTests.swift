@@ -31,10 +31,17 @@ final class CreditStoreTests: XCTestCase {
 
 @MainActor
 final class PollIntervalTests: XCTestCase {
-    func testPollIntervalSlowsDownAfter30Seconds() {
+    func testPollScheduleIs2sFor20sThen4sAndStopsAfter3Minutes() {
         XCTAssertEqual(JobStore.defaultPollInterval(age: 0), 2)
-        XCTAssertEqual(JobStore.defaultPollInterval(age: 29), 2)
-        XCTAssertEqual(JobStore.defaultPollInterval(age: 31), 4)
+        XCTAssertEqual(JobStore.defaultPollInterval(age: 19.9), 2)
+        XCTAssertEqual(JobStore.defaultPollInterval(age: 20), 4)
+        XCTAssertEqual(JobStore.defaultPollInterval(age: 179), 4)
+        XCTAssertNil(JobStore.defaultPollInterval(age: 180), "3 minutes: stop, the job stays pending")
+        // Simulated schedule: ~10 checks in the first 20s, then every 4s until 3 minutes.
+        var age: TimeInterval = 0, checks = 0
+        while let next = JobStore.defaultPollInterval(age: age) { age += next; checks += 1 }
+        XCTAssertEqual(checks, 10 + 40)
+        XCTAssertEqual(age, 180)
     }
 }
 
@@ -76,7 +83,7 @@ final class PhotoPreparationTests: XCTestCase {
         let properties = try XCTUnwrap(CGImageSourceCopyPropertiesAtIndex(output, 0, nil) as? [CFString: Any])
         let width = try XCTUnwrap(properties[kCGImagePropertyPixelWidth] as? Int)
         let height = try XCTUnwrap(properties[kCGImagePropertyPixelHeight] as? Int)
-        XCTAssertEqual(max(width, height), 1536, "long side capped at 1536px")
+        XCTAssertEqual(max(width, height), 2048, "long side capped at 2048px")
         XCTAssertGreaterThan(height, width, "orientation applied: the rotated photo is portrait")
         XCTAssertNil(properties[kCGImagePropertyGPSDictionary], "no GPS")
         let exif = properties[kCGImagePropertyExifDictionary] as? [CFString: Any]

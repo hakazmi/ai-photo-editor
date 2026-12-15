@@ -162,6 +162,8 @@ def require_test_mode():
 class DevCreditsIn(BaseModel):
     purchased: int | None = Field(default=None, ge=0, le=100000)
     daily: int | None = Field(default=None, ge=0, le=1000)
+    # The app's mock Starter pack purchase marks the one-time offer as used (until real payments).
+    starter_pack_used: bool | None = None
 
 
 @app.post("/v1/dev/credits", dependencies=[Depends(require_test_mode)])
@@ -170,8 +172,9 @@ def dev_credits(body: DevCreditsIn, user: auth.User = Depends(current_user)):
         p = credits.lock_profile(cur, user.id)
         purchased = p["purchased_credits"] if body.purchased is None else body.purchased
         daily = p["daily_credits"] if body.daily is None else body.daily
-        cur.execute("update app.profiles set purchased_credits = %s, daily_credits = %s, updated_at = now() "
-                    "where user_id = %s", (purchased, daily, user.id))
+        starter = p["starter_pack_used"] if body.starter_pack_used is None else body.starter_pack_used
+        cur.execute("update app.profiles set purchased_credits = %s, daily_credits = %s, starter_pack_used = %s, "
+                    "updated_at = now() where user_id = %s", (purchased, daily, starter, user.id))
         credits.ledger(cur, user.id, daily - p["daily_credits"], purchased - p["purchased_credits"], "dev_set",
                        f"dev:{uuid.uuid4()}")
     return me(user)
