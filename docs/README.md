@@ -25,5 +25,6 @@ When a doc and the code disagree, the code wins.
 ## Rules that apply to every doc
 
 - Never write secret values: keys, tokens, the DB URL, passwords, the anon key. Names only.
-- Never copy look prompts or anything from `server/looks.json` except its field names.
+- Never copy look prompts, model names or reference images (from `ai-photo-editor-prompts/`, `server/catalog-build/` or
+  S3 `catalog/`) except field names; refer to a prompt by look id, length and a short hash.
 - Staging only. Nothing here touches prod, `.env.prod` or `/lumo/prod/*`.

@@ -49,6 +49,8 @@ credit operation (always `select … for update`) and the daily cleanup.
 | `input_key`, `result_key` | S3 keys |
 | `error_code`, `provider`, `attempts` | |
 | `idempotency_key` | `unique (user_id, idempotency_key)` |
+| `request_shape` (jsonb) | what the worker sent the provider: model id, prompt length + hash, images (role, bytes, size), aspect ratio, image size; never prompt text or image bytes |
+| `input_tokens`, `output_tokens`, `thinking_tokens`, `est_cost_usd` | provider usage (FakeProvider: zeros) |
 | `refunded` | set once |
 | `created_at`, `updated_at`, `started_at`, `finished_at` | |
 
@@ -136,7 +138,8 @@ container is warm. Connection errors show only host and port, never the URL.
   `app.schema_migrations`, and prints file names and host:port only.
 - The unit tests apply every migration to a local Postgres (`tests/conftest.py`), so a broken migration fails tests.
 - Applied on staging so far: `20261215000000_app_schema.sql`, `20261216000000_apple_tokens.sql`,
-  `20261217000000_retention_consent.sql` (job statuses `expired`/`deleted`, `last_seen_at`, AI consent columns).
+  `20261217000000_retention_consent.sql` (job statuses `expired`/`deleted`, `last_seen_at`, AI consent columns),
+  `20261218000000_provider_request.sql` (request shape + token usage on jobs).
 - **Prod:** migrations are written as files only. **Haider reviews and runs them.** Nothing here connects to prod.
 
 ## Supabase Auth settings the app relies on

@@ -1,6 +1,7 @@
 """Shared test helpers: in-memory S3/SQS fakes, users in the stub (or staging) auth.users, a JPEG with GPS EXIF."""
 from __future__ import annotations
 
+import json
 import uuid
 
 from lumo import db
@@ -86,3 +87,42 @@ def upload(storage_fake: FakeStorage, user, data: bytes | None = None) -> str:
     key = f"inputs/{user.id}/{uuid.uuid4()}.jpg"
     storage_fake.put(key, data or jpeg_with_gps(), "image/jpeg")
     return key
+
+
+def small_jpeg(width=300, height=400, color=(10, 120, 200)) -> bytes:
+    import io
+
+    from PIL import Image
+
+    out = io.BytesIO()
+    Image.new("RGB", (width, height), color).save(out, format="JPEG")
+    return out.getvalue()
+
+
+REF_KEY = "catalog/references/0000aaaa.jpg"
+
+
+def catalog_looks() -> list[dict]:
+    """The test catalog: prompt texts are placeholders ("test prompt ...")."""
+    def look(look_id, model="gemini-nano-banana-2.1", cost=1, refs=None, men=True):
+        prompts = {"women": f"test prompt women {look_id}", "men": f"test prompt men {look_id}" if men else ""}
+        return {"id": look_id, "kind": "effect", "model_id": model, "cost": cost, "output": {"image_size": "1K"},
+                "genders": [g for g in ("women", "men") if prompts[g]], "prompts": prompts,
+                "references": refs or {"women": [], "men": []}}
+    return [
+        look("test-look"),
+        look("pricey", cost=3),
+        look("gemini-look", model="gemini-nano-banana-3"),
+        look("ref-look", model="gemini-nano-banana-3", refs={"women": [REF_KEY], "men": [REF_KEY]}),
+        look("women-only", men=False),
+    ]
+
+
+def seed_catalog(storage_fake, looks=None, version="test-1") -> None:
+    looks = looks or catalog_looks()
+    storage_fake.put("catalog/catalog.json", json.dumps({"schema_version": 1, "version": version, "looks": looks}).encode(),
+                     "application/json")
+    index = [{k: l[k] for k in ("id", "kind", "genders", "cost")} for l in looks]
+    storage_fake.put("catalog/index.json", json.dumps({"schema_version": 1, "version": version, "looks": index}).encode(),
+                     "application/json")
+    storage_fake.put(REF_KEY, small_jpeg(200, 300, (200, 50, 50)), "image/jpeg")

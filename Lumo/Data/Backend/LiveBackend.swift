@@ -8,6 +8,11 @@ struct LiveBackend: BackendService {
         try await client.get("v1/me")
     }
 
+    func looks() async throws -> [CatalogLookInfo] {
+        struct List: Decodable { let looks: [CatalogLookInfo] }
+        return try await client.get("v1/looks", as: List.self).looks
+    }
+
     func createUpload(contentLength: Int?) async throws -> UploadTicket {
         struct Body: Encodable { let contentLength: Int? }
         return try await client.post("v1/uploads", Body(contentLength: contentLength))

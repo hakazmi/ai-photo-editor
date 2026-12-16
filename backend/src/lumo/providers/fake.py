@@ -1,5 +1,6 @@
-"""Testing-phase provider: waits 2 s and returns a Pillow gradient with "TEST" and the look id, at the input's aspect
-ratio. With TEST_MODE a staging-only hook (`test_outcome`) can make it fail or return a safety block."""
+"""Testing-phase provider: receives the same `ProviderRequest` Gemini would, keeps its shape (`last_shape`; the worker
+saves it on the job), waits 2 s and returns a Pillow gradient with "TEST" at the requested aspect ratio. Token usage
+is zero. With TEST_MODE a staging-only hook (`test_outcome`) can make it fail or return a safety block."""
 from __future__ import annotations
 
 import io
@@ -18,8 +19,10 @@ class FakeProvider(ImageProvider):
 
     def __init__(self, delay: float | None = None):
         self.delay = DELAY_SECONDS if delay is None else delay
+        self.last_shape: dict | None = None
 
-    def generate(self, image, width, height, look, gender, test_outcome=None) -> ProviderResult:
+    def generate(self, request, test_outcome=None) -> ProviderResult:
+        self.last_shape = request.shape()
         time.sleep(self.delay)
         if config.TEST_MODE and test_outcome:
             if test_outcome == "blocked":
@@ -28,11 +31,12 @@ class FakeProvider(ImageProvider):
                 raise ProviderFailed("test hook: provider failure")
             if test_outcome == "retry":
                 raise Retryable("test hook: retryable failure")
-        return ProviderResult(render(look.id, width, height), "image/jpeg", "jpg")
+        w, h = (int(x) for x in request.aspect_ratio.split(":"))
+        return ProviderResult(render(request.model_id, w * 100, h * 100), "image/jpeg", "jpg")
 
 
-def render(look_id: str, width: int, height: int) -> bytes:
-    """A gradient at the input's aspect ratio (long edge 1024) with "TEST" and the look id."""
+def render(label: str, width: int, height: int) -> bytes:
+    """A gradient at the given aspect ratio (long edge 1024, like a 1K output) with "TEST" and a label."""
     scale = 1024 / max(width, height, 1)
     w, h = max(int(width * scale), 1), max(int(height * scale), 1)
     vertical = Image.linear_gradient("L").resize((w, h))                    # 0 at the top → 255 at the bottom
@@ -42,7 +46,7 @@ def render(look_id: str, width: int, height: int) -> bytes:
     font = _font(max(w // 6, 24))
     small = _font(max(w // 16, 14))
     draw.text((w / 2, h / 2), "TEST", fill="white", font=font, anchor="mm")
-    draw.text((w / 2, h / 2 + font.size), look_id, fill="white", font=small, anchor="mm")
+    draw.text((w / 2, h / 2 + font.size), label, fill="white", font=small, anchor="mm")
     out = io.BytesIO()
     img.save(out, format="JPEG", quality=85)
     return out.getvalue()

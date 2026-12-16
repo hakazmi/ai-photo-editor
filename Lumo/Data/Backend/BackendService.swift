@@ -4,6 +4,8 @@ import Foundation
 /// Generation, credits and (mock) purchases go through it when the live backend is on.
 protocol BackendService: Sendable {
     func me() async throws -> MeResponse
+    /// `GET /v1/looks` (public): ids, kinds, genders available, cost.
+    func looks() async throws -> [CatalogLookInfo]
     /// A presigned PUT for the next upload.
     func createUpload(contentLength: Int?) async throws -> UploadTicket
     /// PUTs the JPEG to the presigned URL.
@@ -58,6 +60,14 @@ struct CloudCreation: Codable, Equatable, Sendable {
 struct CloudCreationsPage: Codable, Equatable, Sendable {
     var creations: [CloudCreation]
     var nextCursor: String?
+}
+
+/// One look in `GET /v1/looks`.
+struct CatalogLookInfo: Codable, Equatable, Sendable {
+    var id: String
+    var kind: String
+    var genders: [String]
+    var cost: Int
 }
 
 /// `GET /v1/me`.

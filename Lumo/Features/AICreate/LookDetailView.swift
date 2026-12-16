@@ -160,7 +160,13 @@ struct LookDetailView: View {
 
     // MARK: Actions
 
+    /// The server can make this look for the chosen gender (`GET /v1/looks`); Home already hides the others.
+    private var genderAvailable: Bool {
+        CatalogStore.shared.look(id: lookId)?.isAvailable(for: gender) ?? true
+    }
+
     private func choosePhoto() {
+        guard genderAvailable else { toast = .genderUnavailable(gender); return }
         guard consent.isGiven else { return consent.whenGiven(choosePhoto) }   // before any photo is sent
         guard backend.canUseAI else { return backend.whenConnected(toast: $toast, choosePhoto) }
         guard credits.canAfford else { return gate(then: choosePhoto) }
@@ -174,6 +180,7 @@ struct LookDetailView: View {
     }
 
     private func takeSelfie() {
+        guard genderAvailable else { toast = .genderUnavailable(gender); return }
         guard consent.isGiven else { return consent.whenGiven(takeSelfie) }
         guard backend.canUseAI else { return backend.whenConnected(toast: $toast, takeSelfie) }
         guard credits.canAfford else { return gate(then: takeSelfie) }

@@ -24,7 +24,7 @@ def test_health_and_error_shape(client):
     assert client.get("/v1/health").json() == {"ok": True}
     r = client.get("/v1/me")
     assert r.status_code == 401 and r.json()["error"]["code"] == "unauthorized"
-    r = client.get("/v1/looks", headers=bearer(client, make_user()))
+    r = client.get("/v1/nope", headers=bearer(client, make_user()))
     assert r.status_code == 404 and set(r.json()["error"]) == {"code", "message"}
 
 

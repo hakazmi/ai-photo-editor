@@ -11,8 +11,8 @@ backend/scripts/deploy.sh
 What it does, step by step:
 
 1. Reads the public `SUPABASE_URL` from `.env.staging` (never `.env.prod`) and checks its format.
-2. Packs `backend/.build/app/`: a copy of `src/lumo`, `server/looks.json` as `lookdata/looks.json`, and the
-   reference images that looks.json points to. `.build/` is git-ignored: the looks data exists only here and in the
+2. Packs `backend/.build/app/`: a copy of `src/lumo` only. The look catalog is NOT packed (it's in S3 `catalog/`);
+   the script refuses to deploy if look data appears in the package. `.build/` is git-ignored. (Formerly the looks data
    deployed artifact.
 3. Builds for Linux arm64: `sam build --use-container` when Docker is running (cached, parallel); without Docker,
    `pip install --platform manylinux2014_aarch64` wheels, then `sam build`.
@@ -34,7 +34,7 @@ lumo-staging → Events* for the first `FAILED` line.
 git checkout <good-commit> -- backend/ && backend/scripts/deploy.sh && git checkout HEAD -- backend/
 ```
 
-`server/looks.json` isn't in git, so a rollback ships today's looks data with the old code. If a migration was
+The look catalog is separate from code: roll it back with `catalog/previous.json` (see "Look catalog" below). If a migration was
 applied, it is not undone: write a new migration that reverses it.
 
 ## Testing
@@ -86,6 +86,22 @@ aws lambda invoke --function-name "$F" --payload '{}' --cli-binary-format raw-in
 It returns (and logs) counts only: `jobs`, `guests`, `users` it would delete, `kept_paying_guests`,
 `kept_paying_users`. With `CleanupDryRun=true` nothing is deleted.
 
+## Look catalog
+
+```bash
+backend/.venv/bin/python scripts/catalog/build_catalog.py report   # validation table (prompts by length + hash only)
+scripts/catalog/sync_catalog.sh                                     # validate → build → upload to S3 catalog/
+```
+
+- Source: `ai-photo-editor-prompts/filters|templates/<folder>/` (git-ignored; never rename folders: ids come from
+  `scripts/catalog/look_ids.json`). Model labels normalise to `gemini-nano-banana-2.1` / `gemini-nano-banana-3`;
+  anything else is an error. Reference images whose names don't say the gender are "unclear" until recorded in
+  `scripts/catalog/reference_overrides.json`.
+- Output: `catalog/index.json` (API), `catalog/catalog.json` (worker), `catalog/references/<sha256>.jpg` (re-encoded
+  JPEG ≤ 2048 px, no metadata), `catalog/previous.json` + `previous-index.json` (the catalog before this sync).
+- The Lambdas reload it within 5 minutes (cache). Roll back by copying `previous*.json` over the live files.
+- `catalog/` has no lifecycle rule and is never touched by retention, Delete account or the daily cleanup.
+
 ## Logs
 
 Console: **CloudWatch → Log groups** (us-east-1) → `/aws/lambda/lumo-dev-api`, `/aws/lambda/lumo-dev-worker`,
@@ -135,7 +151,9 @@ app.jobs where id = '<job_id>';`
 Not done yet; do these only once Haider says "green signal for Gemini". New secrets go in with
 `scripts/putsecret.sh <name>` (staging; see [aws.md](aws.md#ssm-parameter-store)).
 
-- [ ] Fill `looks.MODEL_IDS` (looks.json names models by label) and check every look resolves to the intended model.
+- [ ] Fill `providers/gemini.py` `API_MODELS` (catalog ids `gemini-nano-banana-2.1|3` → API model names) and
+      `PRICES_PER_MILLION`; check a 2.1 and a 3 look each once.
+- [ ] Update `scripts/smoke-real.sh` to the S3 catalog / `ProviderRequest` (it still imports the removed `looks` module).
 - [ ] Check `/lumo/dev/gemini_api_key` is set (it exists) and has a spending cap in Google's console.
 - [ ] Set `MaxActiveJobsPerUser` above 0 to limit per-user spend (the app shows 429 at once).
 - [ ] Check the consent text still matches what Gemini does with the photo (bump `AIConsent.currentVersion` if not).

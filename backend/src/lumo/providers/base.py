@@ -1,7 +1,16 @@
 """Image provider interface."""
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+
+
+@dataclass
+class Usage:
+    """Token counts from the provider (FakeProvider: zeros) and the estimated cost in USD."""
+    input_tokens: int = 0
+    output_tokens: int = 0
+    thinking_tokens: int = 0
+    est_cost_usd: float = 0.0
 
 
 @dataclass
@@ -9,6 +18,7 @@ class ProviderResult:
     data: bytes
     content_type: str   # image/jpeg or image/png
     ext: str            # jpg or png
+    usage: Usage = field(default_factory=Usage)
 
 
 class Blocked(Exception):
@@ -26,6 +36,6 @@ class Retryable(Exception):
 class ImageProvider:
     name = "base"
 
-    def generate(self, image: bytes, width: int, height: int, look, gender: str, test_outcome: str | None = None
-                 ) -> ProviderResult:
+    def generate(self, request, test_outcome: str | None = None) -> ProviderResult:
+        """`request`: a `providers.request.ProviderRequest` (model, images in order, prompt, output settings)."""
         raise NotImplementedError

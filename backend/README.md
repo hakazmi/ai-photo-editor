@@ -23,8 +23,8 @@ See `docs/environments.md` and the Environments section of `CLAUDE.md` for the r
 ```
 backend/scripts/deploy.sh
 ```
-Packs `src/lumo` + `server/looks.json` (+ reference images) into `.build/app` (git-ignored; looks.json lives only in
-the deployed artifact), builds Linux arm64 (`sam build --use-container` with Docker, otherwise manylinux2014_aarch64
+Packs `src/lumo` into `.build/app` (git-ignored; no look data: the catalog lives in S3 `catalog/`, uploaded by
+`scripts/catalog/sync_catalog.sh`), builds Linux arm64 (`sam build --use-container` with Docker, otherwise manylinux2014_aarch64
 wheels) and deploys with `ImageProviderMode=fake CloudLibraryEnabled=false CleanupDryRun=true`. Prints the stack
 status and the Function URL.
 
@@ -58,7 +58,7 @@ backend/scripts/smoke.sh            # 23 end-to-end steps against the deployed F
   `GeminiProvider` unless the mode is `gemini` (hard guard in `providers/__init__.py` and `GeminiProvider.__init__`).
 - `ImageProviderMode=gemini`: **only after Haider says "green signal for Gemini".** Deploy with
   `sam deploy … --parameter-overrides ImageProviderMode=gemini …` (deploy.sh always deploys fake). Fill
-  `looks.MODEL_IDS` first (looks.json names models by label; unknown labels use `looks.DEFAULT_MODEL`).
+  `providers/gemini.py` `API_MODELS` (catalog model ids → API model names) and `PRICES_PER_MILLION` first.
   `scripts/smoke-real.sh` makes one real call (needs `LUMO_GEMINI_GREEN_SIGNAL=yes`).
 - `TestMode=true` turns on `/v1/dev/*` and the fake provider's `test_outcome` hook (`fail`, `blocked`, `retry`).
 - Payments (RevenueCat, webhooks, App Check enforcement): **only after "green signal for payments"**. The tier
@@ -68,11 +68,13 @@ backend/scripts/smoke.sh            # 23 end-to-end steps against the deployed F
 | Endpoint | |
 |---|---|
 | `GET /v1/health` | ok (no auth) |
+| `GET /v1/looks` | public: `{looks: [{id, kind, genders, cost}]}` from `catalog/index.json`; no prompts, models or references |
+| `GET /v1/dev/jobs/{id}/request-shape` | TestMode, owner: what the worker sent (model id, prompt length + hash, images, aspect ratio) + token usage |
 | `GET /v1/me` | guest flag, tier, expiry, daily / purchased / total credits, starter_pack_eligible, ai_consent_version / ai_consent_at |
 | `PUT /v1/me/consent` | `{version}`: records the AI consent (time + text version) |
 | `DELETE /v1/me/consent` | withdraws it (jobs answer 403 `consent_required` again) |
 | `POST /v1/uploads` | presigned PUT `inputs/<user>/<uuid>.jpg`, image/jpeg, 5 min (optional `content_length` is signed) |
-| `POST /v1/jobs` | `{look_id, input_key, idempotency_key, gender?}` → `{job_id, status}`; 402 `insufficient_credits`, 403 `consent_required`, 429 `too_many_active_jobs` |
+| `POST /v1/jobs` | `{look_id, input_key, idempotency_key, gender?}` → `{job_id, status}`; 404 `unknown_look`, 400 `gender_unavailable`, 402 `insufficient_credits`, 403 `consent_required`, 429 `too_many_active_jobs` |
 | `GET /v1/jobs/undelivered` | done jobs of the last 3 days whose result still exists, with fresh `result_url`s |
 | `GET /v1/jobs/{id}` | status, error_code, `result_url` (1 h) when done; `expired` when the result is gone; owner only (404) |
 | `DELETE /v1/jobs/{id}/result` | one creation deleted on the phone: its result object goes, the job becomes `deleted`; 409 while running |

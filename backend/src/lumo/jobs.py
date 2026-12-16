@@ -5,7 +5,7 @@ from __future__ import annotations
 import logging
 import uuid
 
-from . import config, credits, db, looks
+from . import catalog, config, credits, db
 from .auth import User
 from .errors import APIError, bad_request, not_found
 from .queue import queue
@@ -47,9 +47,11 @@ def create(user: User, look_id: str, input_key: str, idempotency_key: str, gende
     existing = _by_idempotency(c, user.id, idempotency_key)
     if existing:
         return existing, False
-    look = looks.get(look_id)
+    look = catalog.info(look_id)
     if look is None:
-        raise not_found("Look not found")
+        raise APIError(404, "unknown_look", "This look doesn't exist")
+    if gender not in look.genders:
+        raise APIError(400, "gender_unavailable", "This look isn't available for that gender")
     check_upload(user, input_key)
     with c.transaction(), c.cursor() as cur:
         profile = credits.lock_profile(cur, user.id)

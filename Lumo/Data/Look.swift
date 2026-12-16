@@ -46,8 +46,9 @@ struct Look: Codable, Identifiable, Hashable, Sendable {
     /// Keyed by `LookGender.rawValue`.
     let samples: [String: LookSamples]
 
+    /// Bundled samples for `gender` AND the server can make it (`LookAvailability`, from `GET /v1/looks`).
     func isAvailable(for gender: LookGender) -> Bool {
-        genders.contains(gender)
+        genders.contains(gender) && LookAvailability.shared.allows(id, gender)
     }
 
     /// Sample pair for `gender`, falling back to any pair the look has.

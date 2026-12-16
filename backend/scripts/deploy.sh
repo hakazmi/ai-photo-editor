@@ -1,8 +1,8 @@
 #!/bin/bash
 # Builds and deploys the STAGING stack (lumo-staging) with ImageProviderMode=fake. One command:
 #   backend/scripts/deploy.sh
-# Packs src/lumo + server/looks.json (+ its reference images) into .build/app (git-ignored; looks.json lives only in
-# the deployed artifact), builds Linux arm64 wheels (sam build --use-container when Docker runs, else pip
+# Packs src/lumo into .build/app (git-ignored; no look data: the catalog lives in S3 catalog/, see
+# scripts/catalog/sync_catalog.sh), builds Linux arm64 wheels (sam build --use-container when Docker runs, else pip
 # --platform manylinux2014_aarch64), deploys with profile lumo / us-east-1. Never prints secrets.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -15,22 +15,14 @@ SUPABASE_URL="${SUPABASE_URL%/}"
 [[ "$SUPABASE_URL" =~ ^https://[a-z0-9]+\.supabase\.co$ ]] || { echo "deploy: SUPABASE_URL in .env.staging is missing or malformed"; exit 1; }
 
 echo "deploy: packing .build/app"
-rm -rf .build/app && mkdir -p .build/app/lookdata
+rm -rf .build/app && mkdir -p .build/app
 cp -R src/lumo .build/app/lumo
 find .build/app -name '__pycache__' -prune -exec rm -rf {} +
-cp "$ROOT/server/looks.json" .build/app/lookdata/looks.json
-python3 - "$ROOT" "$BACKEND/.build/app/lookdata" <<'PY'
-import json, os, shutil, sys
-root, dest = sys.argv[1], sys.argv[2]
-n = 0
-for look in json.load(open(os.path.join(dest, "looks.json")))["looks"]:
-    for ref in look.get("references", []):
-        src = os.path.join(root, ref)
-        if os.path.exists(src):
-            os.makedirs(os.path.dirname(os.path.join(dest, ref)), exist_ok=True)
-            shutil.copy2(src, os.path.join(dest, ref)); n += 1
-print(f"deploy: {n} reference image(s) packed")
-PY
+# The look catalog (prompts, models, references) is NOT packed: the Lambdas read it from S3 catalog/
+# (scripts/catalog/sync_catalog.sh). Refuse to ship if any look data slipped into the package.
+if find .build/app \( -name 'looks.json' -o -name 'catalog.json' -o -name 'prompt*.txt' \) | grep -q .; then
+  echo "deploy: look data found in the package; refusing"; exit 1
+fi
 cp requirements.txt .build/app/requirements.txt
 
 if docker info >/dev/null 2>&1; then

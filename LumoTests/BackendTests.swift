@@ -216,6 +216,9 @@ actor FakeBackend: BackendService {
 
     func set(_ change: (inout MeResponse) -> Void) { change(&me) }
     func me() async throws -> MeResponse { me }
+    var catalogLooks: [CatalogLookInfo] = []
+    func setCatalogLooks(_ looks: [CatalogLookInfo]) { catalogLooks = looks }
+    func looks() async throws -> [CatalogLookInfo] { catalogLooks }
     private(set) var uploadsCreated = 0
     func createUpload(contentLength: Int?) async throws -> UploadTicket {
         uploadsCreated += 1

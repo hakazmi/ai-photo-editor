@@ -14,7 +14,7 @@ sys.path.insert(0, str(ROOT / "src"))
 os.environ.update({
     "STAGE": "dev", "TEST_MODE": "true", "IMAGE_PROVIDER_MODE": "fake", "STARTER_TEST_CREDITS": "100",
     "SUPABASE_URL": "https://testref.supabase.co", "BUCKET": "test-bucket", "QUEUE_URL": "test-queue",
-    "LOOKDATA_DIR": str(ROOT / "tests" / "fixtures" / "lookdata"), "MAX_RECEIVE_COUNT": "3",
+    "MAX_RECEIVE_COUNT": "3",
     # The library tests run with the cloud library on; tests/test_retention.py checks it off (the deployed default).
     "CLOUD_LIBRARY_ENABLED": "true", "CLEANUP_DRY_RUN": "true",
 })
@@ -23,7 +23,7 @@ if "AWS_PROFILE" in os.environ:
     os.environ["LUMO_AWS_PROFILE"] = os.environ.pop("AWS_PROFILE")
 sys.path.insert(0, str(ROOT / "tests"))
 
-from lumo import db, queue, storage  # noqa: E402
+from lumo import catalog, db, queue, storage  # noqa: E402
 from lumo.providers import fake  # noqa: E402
 
 fake.DELAY_SECONDS = 0
@@ -59,7 +59,7 @@ def pg():
     subprocess.run(["docker", "rm", "-f", PG_NAME], capture_output=True)
 
 
-from helpers import FakeQueue, FakeStorage  # noqa: E402
+from helpers import FakeQueue, FakeStorage, seed_catalog  # noqa: E402
 
 
 @pytest.fixture()
@@ -68,6 +68,8 @@ def env(pg):
     with db.conn().cursor() as cur:
         cur.execute("truncate app.creations, app.credit_ledger, app.jobs, app.profiles, auth.users cascade")
     s, q = FakeStorage(), FakeQueue()
+    seed_catalog(s)
+    catalog.cache.clear()
     storage.use(s)
     queue.use(q)
     yield s, q

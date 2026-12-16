@@ -105,7 +105,7 @@ def upload(token: str, data: bytes) -> str:
     return body["key"]
 
 
-def create_job(token, key, idem=None, look="bg-cleaner", **extra):
+def create_job(token, key, idem=None, look="bg-cleaner", **extra):   # gender defaults to women
     return api("POST", "/v1/jobs", token, {"look_id": look, "input_key": key,
                                            "idempotency_key": idem or str(uuid.uuid4()), **extra})
 
@@ -224,6 +224,40 @@ def main() -> int:
     b_id, b_tok = signup_guest()
     status, body = api("GET", f"/v1/jobs/{job['job_id']}", b_tok)
     step("another user can't read the job (404)", status == 404)
+
+    # ── Look catalog (S3 catalog/; expectations from the local build, hashed: no prompt text printed) ──
+    local = {l["id"]: l for l in json.loads((BACKEND.parent / "server" / "catalog-build" / "catalog.json").read_text())["looks"]}
+    def phash(text):
+        import hashlib
+        return hashlib.sha256(text.encode()).hexdigest()[:8]
+    status, listed = http("GET", API + "/v1/looks")
+    text = json.dumps(listed)
+    step("/v1/looks: every look, ids/kinds/genders/cost only, no prompts or model names", status == 200
+         and len(listed["looks"]) == len(local) and all(set(l) == {"id", "kind", "genders", "cost"} for l in listed["looks"])
+         and "prompt" not in text and "nano-banana" not in text, f"{len(listed.get('looks', []))} looks")
+    status, body = create_job(a_tok, upload(a_tok, gps_jpeg()), look="no-such-look")
+    step("unknown look → 404 unknown_look", status == 404 and body["error"]["code"] == "unknown_look")
+
+    def shape_of(look_id, gender):
+        status, j = create_job(a_tok, upload(a_tok, gps_jpeg()), look=look_id, gender=gender)
+        wait_job(a_tok, j["job_id"])
+        return api("GET", f"/v1/dev/jobs/{j['job_id']}/request-shape", a_tok)[1]["request_shape"]
+    plain = shape_of("bg-cleaner", "women")
+    step("look without references → request has 1 image (the photo), the look's model, 1K",
+         plain["image_count"] == 1 and plain["images"][0]["role"] == "photo"
+         and plain["model_id"] == local["bg-cleaner"]["model_id"] and plain["image_size"] == "1K"
+         and plain["aspect_ratio"] == "3:4", f"aspect {plain['aspect_ratio']}")
+    refs = local["day-flash"]["references"]["women"]
+    women = shape_of("day-flash", "women")
+    step("look with references → photo + references, the look's model, the women's prompt",
+         women["image_count"] == 1 + len(refs) and [i["role"] for i in women["images"]] == ["photo"] + ["reference"] * len(refs)
+         and women["model_id"] == local["day-flash"]["model_id"]
+         and women["prompt_hash"] == phash(local["day-flash"]["prompts"]["women"]), f"{women['image_count']} images")
+    men = shape_of("day-flash", "men")
+    step("men's request → the men's prompt (hash), same shared reference",
+         men["prompt_hash"] == phash(local["day-flash"]["prompts"]["men"]) and men["prompt_hash"] != women["prompt_hash"]
+         and men["image_count"] == women["image_count"])
+    api("POST", "/v1/dev/credits", a_tok, {"purchased": 10})
     status, body = api("POST", "/v1/events/session-replaced", b_tok, {"reason": "invalid_session"})
     step("session-replaced event is accepted (logged as a count)", status == 200 and body == {"ok": True})
 

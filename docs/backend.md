@@ -24,8 +24,9 @@ with the Lambda runtime.
 | `backend/tests/helpers.py` | In-memory S3/SQS fakes, test users, a JPEG with GPS EXIF. |
 | `backend/tests/test_*.py` | `test_api` (HTTP layer), `test_auth` (JWT), `test_credits` (credit math), `test_jobs` (jobs + worker + sweeper + Gemini guard), `test_account` (library, import, merge, delete), `test_apple` (Sign in with Apple, Apple mocked), `test_retention` (input deletion, 3-day expiry, undelivered, result deletion, library on/off, consent, last_seen, daily cleanup). |
 | `backend/tests/integration/test_staging.py` | Against the staging DB (throwaway users, cleaned up). |
-| `backend/tests/fixtures/lookdata/looks.json` | A fake looks file for tests (no real prompts). |
-| `backend/.build/`, `backend/.aws-sam/` | Build output. Git-ignored. `.build/app/lookdata/` holds the real looks data: never commit, read or log it. |
+| `backend/tests/helpers.py` `seed_catalog` | A test catalog put into the fake S3 for each test (placeholder prompts). |
+| `backend/.build/`, `backend/.aws-sam/` | Build output. Git-ignored. Contains no look data (deploy.sh refuses if it does). |
+| `scripts/catalog/` (repo root) | `build_catalog.py` (report / build), `sync_catalog.sh` (validate → build → upload to S3 `catalog/`), `look_ids.json` (folder → look id), `reference_overrides.json` (decided reference genders). |
 | `supabase/migrations/*.sql` | Database migrations (schema `app`). |
 
 ## Modules (`backend/src/lumo/`)
@@ -45,14 +46,16 @@ with the Lambda runtime.
 | `library.py` | Cloud library for signed-in users, behind `CLOUD_LIBRARY_ENABLED` (off: 404 `feature_disabled`, `promote_recent` returns 0). | `require_enabled`, `list_creations`, `delete_creation`, `import_creation`, `promote_recent`, `is_guest_in_db` | `app.creations`, `auth.users`, S3 |
 | `account.py` | Merge a guest into an account; delete an account. | `merge`, `delete` | DB, S3, `apple` |
 | `apple.py` | Sign in with Apple server side: client secret JWT, code exchange, revoke. | `client_secret`, `exchange_code`, `revoke`, `store_code`, `revoke_for_user`; `HTTP` is swapped in tests | Apple, `app.apple_tokens`, SSM |
-| `looks.py` | Loads `lookdata/looks.json` (packed at deploy time). The API uses only ids and costs; prompts only reach Gemini. `Look.__repr__` never prints prompts. | `all_looks`, `get`, `Look`, `MODEL_IDS` | the packed file |
+| `catalog.py` | Loads the look catalog from S3 `catalog/` and caches it 5 min. API: `index()` / `info()` (ids, kinds, genders, cost from `index.json`). Worker: `get()` (model id, prompts, reference keys from `catalog.json`), `reference()` (image bytes). `Look.__repr__` never prints prompts. | `index`, `info`, `full`, `get`, `reference`, `LookInfo`, `Look`, `cache` | S3 |
+| `providers/request.py` | Builds the ONE provider request: user photo → reference(s) for the gender → the gender's prompt; output 1K at the closest supported aspect ratio; `shape()` (no prompt text, no bytes). | `build`, `closest_ratio`, `ProviderRequest`, `ImagePart` | |
 | `images.py` | Re-encodes any image: EXIF orientation applied, all metadata dropped, long edge ≤ 2048, JPEG q90. | `reencode`, `BadImage` | Pillow |
 | `storage.py` | S3 wrapper (SigV4 presigned URLs). | `presign_put`, `presign_get`, `size`, `get`, `put`, `copy`, `delete`, `delete_prefix` | S3 |
 | `queue.py` | SQS wrapper. | `send` | SQS |
 | `errors.py` | `APIError(status, code, message)` and helpers. | `not_found`, `bad_request` | |
 
-`looks.json` structure (field names only): a top-level `looks` array; each entry has `id`, `type`, `model` (a label),
-`promptWomen`, `promptMen`, `references` (file paths) and an optional `cost` (default 1).
+Catalog structure (field names only). `catalog.json`: `schema_version`, `version`, `generated_at`, `looks[]` with `id`,
+`kind`, `model_id`, `genders`, `prompts {women, men}`, `references {women: [s3 key], men: [s3 key]}`, `cost`,
+`output {image_size}`. `index.json`: the same header and `looks[]` with only `id`, `kind`, `genders`, `cost`.
 
 ## Endpoints
 
@@ -65,7 +68,9 @@ All under the Function URL, JSON. "Guest" means any valid Supabase token; "Signe
 | PUT | `/v1/me/consent` | guest | `api.give_consent` | profiles | 400 |
 | DELETE | `/v1/me/consent` | guest | `api.withdraw_consent` | profiles | — |
 | POST | `/v1/uploads` | guest | `api.uploads` | none (S3 presign) | 400, 401 |
-| POST | `/v1/jobs` | guest | `api.create_job` → `jobs.create` | profiles, jobs, credit_ledger | 400, 402 `insufficient_credits`, 403 `consent_required`, 404 (look / upload), 413 `upload_too_large`, 429 `too_many_active_jobs`, 503 `unavailable` |
+| GET | `/v1/looks` | none | `api.looks_list` → `catalog.index` | none (S3 `catalog/index.json`) | — |
+| GET | `/v1/dev/jobs/{job_id}/request-shape` | guest, TestMode, owner | `api.dev_request_shape` | jobs | 404 |
+| POST | `/v1/jobs` | guest | `api.create_job` → `jobs.create` | profiles, jobs, credit_ledger | 404 `unknown_look`, 400 `gender_unavailable`, 400, 402 `insufficient_credits`, 403 `consent_required`, 404 (look / upload), 413 `upload_too_large`, 429 `too_many_active_jobs`, 503 `unavailable` |
 | GET | `/v1/jobs/undelivered` | guest (own jobs) | `api.undelivered_jobs` → `jobs.undelivered` | jobs | — |
 | GET | `/v1/jobs/{job_id}` | guest (owner only) | `api.get_job` → `jobs.get`, `jobs.view` | jobs (+ creations when the library is on) | 404 |
 | DELETE | `/v1/jobs/{job_id}/result` | guest (owner only) | `api.delete_job_result` → `jobs.delete_result` | jobs | 404, 409 `job_running` |
@@ -180,9 +185,14 @@ classDiagram
   `Retryable` (429, 5xx, timeout) → raise so SQS retries; the last receive fails `provider_unavailable`.
 - **FakeProvider** (used now): sleeps 2 s, returns a gradient JPEG (long edge 1024, the input's aspect ratio) with
   "TEST" and the look id. With `TestMode`, `test_outcome` = `fail` / `blocked` / `retry` forces each path.
-- **GeminiProvider** (written, guarded, not used): calls the Gemini `generateContent` endpoint with the look's prompt
-  and model, 90 s timeout, key from SSM `gemini_api_key`. Model labels in looks.json map to model ids through
-  `looks.MODEL_IDS` (empty now; unknown labels use `looks.DEFAULT_MODEL`).
+- **FakeProvider** also keeps the request's shape; the worker saves it on the job (`request_shape`) with zero token
+  usage. `GET /v1/dev/jobs/{id}/request-shape` (TestMode, owner) shows it.
+- **GeminiProvider** (written, guarded, not used): `body(request)` = the images in the request's order as inline
+  data, then the prompt text, `generationConfig.responseModalities = ["IMAGE"]` and `imageConfig {aspectRatio,
+  imageSize}`; 90 s timeout, key from SSM `gemini_api_key`. `usage(payload)` reads `usageMetadata` (prompt,
+  candidates, thoughts tokens) and estimates the cost from `PRICES_PER_MILLION`; both are saved on the job
+  (`input_tokens`, `output_tokens`, `thinking_tokens`, `est_cost_usd`). `API_MODELS` (catalog id → API model name) and
+  the prices are empty until the green signal.
 - **The guard:** `providers.get_provider` returns `GeminiProvider` only when the deployed `IMAGE_PROVIDER_MODE` is
   `gemini`, and `GeminiProvider.__init__` raises `GeminiDisabled` otherwise. In fake mode nothing can reach Gemini,
   whatever a job or look says. `test_jobs.py` checks this.

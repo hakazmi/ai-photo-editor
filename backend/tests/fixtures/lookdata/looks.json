@@ -1,5 +1,0 @@
-{"looks": [
-  {"id": "test-look", "type": "effect", "model": "nano banana 2.1", "promptWomen": "test prompt w", "promptMen": "test prompt m", "references": []},
-  {"id": "pricey", "type": "template", "model": "nano banana 3", "cost": 3, "promptWomen": "p", "promptMen": "p", "references": []},
-  {"id": "gemini-look", "type": "effect", "model": "gemini-2.5-flash-image", "promptWomen": "g", "promptMen": "g", "references": []}
-]}

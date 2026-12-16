@@ -19,6 +19,11 @@ extension BackendSession {
 }
 
 extension ToastMessage {
+    /// The server can't make this look for that gender (its prompt is missing).
+    static func genderUnavailable(_ gender: LookGender) -> ToastMessage {
+        ToastMessage(text: "This look isn't available for \(gender == .men ? "men" : "women") yet.", systemImage: "person.2.slash")
+    }
+
     /// Our API refused the session even after a refresh; the session is kept.
     static func cantVerify(retry: @escaping () -> Void) -> ToastMessage {
         ToastMessage(text: "Can't verify your account. Try again.", systemImage: "person.crop.circle.badge.exclamationmark",

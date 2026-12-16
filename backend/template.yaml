@@ -102,6 +102,7 @@ Resources:
           # Results are kept 3 days so they reach the phone (the app's consent text says so), then go.
           - { Id: results-3-days, Status: Enabled, Prefix: results/, ExpirationInDays: 3 }
           # library/ has no rule (cloud library, off by default).
+          # catalog/ (looks: index, prompts, references) has NO rule and is never touched by retention or cleanup.
 
   MediaBucketTlsOnly:
     Type: AWS::S3::BucketPolicy
@@ -114,6 +115,21 @@ Resources:
             Action: "s3:*"
             Resource: [!GetAtt MediaBucket.Arn, !Sub "${MediaBucket.Arn}/*"]
             Condition: { Bool: { "aws:SecureTransport": "false" } }
+          # Prompts, model ids and reference images: only the worker reads them. The API reads catalog/index.json
+          # (ids, kinds, genders, cost) only. No Lambda may change the catalog (scripts/catalog/sync_catalog.sh does).
+          - Sid: CatalogContentWorkerOnly
+            Effect: Deny
+            Principal: { AWS: [!GetAtt ApiFunctionRole.Arn, !GetAtt SweeperFunctionRole.Arn, !GetAtt CleanupFunctionRole.Arn] }
+            Action: ["s3:GetObject"]
+            Resource:
+              - !Sub "${MediaBucket.Arn}/catalog/catalog.json"
+              - !Sub "${MediaBucket.Arn}/catalog/previous.json"
+              - !Sub "${MediaBucket.Arn}/catalog/references/*"
+          - Sid: CatalogReadOnlyForLambdas
+            Effect: Deny
+            Principal: { AWS: [!GetAtt ApiFunctionRole.Arn, !GetAtt WorkerFunctionRole.Arn, !GetAtt SweeperFunctionRole.Arn, !GetAtt CleanupFunctionRole.Arn] }
+            Action: ["s3:PutObject", "s3:DeleteObject"]
+            Resource: !Sub "${MediaBucket.Arn}/catalog/*"
 
   JobsDLQ:
     Type: AWS::SQS::Queue
@@ -146,9 +162,22 @@ Resources:
               Action: [ssm:GetParameter]
               Resource: !Sub "arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/lumo/${Stage}/*"
             - Effect: Allow
-              Action: [s3:GetObject, s3:PutObject, s3:DeleteObject]
-              Resource: !Sub "${MediaBucket.Arn}/*"
+              Action: [s3:GetObject]
+              Resource:
+                - !Sub "${MediaBucket.Arn}/inputs/*"
+                - !Sub "${MediaBucket.Arn}/results/*"
+                - !Sub "${MediaBucket.Arn}/library/*"
+                - !Sub "${MediaBucket.Arn}/catalog/index.json"   # ids, kinds, genders, cost only
             - Effect: Allow
+              Action: [s3:PutObject]
+              Resource: [!Sub "${MediaBucket.Arn}/inputs/*", !Sub "${MediaBucket.Arn}/library/*"]
+            - Effect: Allow
+              Action: [s3:DeleteObject]
+              Resource:
+                - !Sub "${MediaBucket.Arn}/inputs/*"
+                - !Sub "${MediaBucket.Arn}/results/*"
+                - !Sub "${MediaBucket.Arn}/library/*"
+            - Effect: Allow   # needed so a missing object is a 404 (not 403): the expired check relies on it
               Action: [s3:ListBucket]
               Resource: !GetAtt MediaBucket.Arn
             - Effect: Allow
@@ -179,9 +208,18 @@ Resources:
               Action: [ssm:GetParameter]
               Resource: !Sub "arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/lumo/${Stage}/*"
             - Effect: Allow
-              Action: [s3:GetObject, s3:PutObject, s3:DeleteObject]
-              Resource: !Sub "${MediaBucket.Arn}/*"
+              Action: [s3:GetObject]
+              Resource:
+                - !Sub "${MediaBucket.Arn}/inputs/*"
+                - !Sub "${MediaBucket.Arn}/results/*"
+                - !Sub "${MediaBucket.Arn}/catalog/*"   # prompts, models, references: read-only, worker only
             - Effect: Allow
+              Action: [s3:PutObject]
+              Resource: [!Sub "${MediaBucket.Arn}/results/*", !Sub "${MediaBucket.Arn}/library/*"]
+            - Effect: Allow
+              Action: [s3:DeleteObject]
+              Resource: [!Sub "${MediaBucket.Arn}/inputs/*", !Sub "${MediaBucket.Arn}/results/*"]
+            - Effect: Allow   # needed so a missing object is a 404 (not 403): the expired check relies on it
               Action: [s3:ListBucket]
               Resource: !GetAtt MediaBucket.Arn
 
@@ -206,7 +244,7 @@ Resources:
             # Failing a stuck job deletes its input photo.
             - Effect: Allow
               Action: [s3:DeleteObject]
-              Resource: !Sub "${MediaBucket.Arn}/*"
+              Resource: !Sub "${MediaBucket.Arn}/inputs/*"
 
   CleanupFunction:
     Type: AWS::Serverless::Function
@@ -226,11 +264,14 @@ Resources:
             - Effect: Allow
               Action: [ssm:GetParameter]
               Resource: !Sub "arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/lumo/${Stage}/*"
-            # Deleting an inactive account removes its objects (inputs/, results/, library/).
+            # Deleting an inactive account removes its objects (inputs/, results/, library/); never catalog/.
             - Effect: Allow
-              Action: [s3:GetObject, s3:DeleteObject]
-              Resource: !Sub "${MediaBucket.Arn}/*"
-            - Effect: Allow
+              Action: [s3:DeleteObject]
+              Resource:
+                - !Sub "${MediaBucket.Arn}/inputs/*"
+                - !Sub "${MediaBucket.Arn}/results/*"
+                - !Sub "${MediaBucket.Arn}/library/*"
+            - Effect: Allow   # needed so a missing object is a 404 (not 403): the expired check relies on it
               Action: [s3:ListBucket]
               Resource: !GetAtt MediaBucket.Arn
 

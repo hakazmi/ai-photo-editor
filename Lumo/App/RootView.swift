@@ -110,6 +110,7 @@ struct RootView: View {
         }
         .task {
             await backend.connect()
+            await LookAvailability.shared.refresh(from: backend.backend)
             #if DEBUG
             // `-simulateSessionExpired`: Supabase reports the refresh token invalid (mock world; UI tests).
             if DebugLaunch.flag("simulateSessionExpired") { await backend.handleSessionInvalid() }
@@ -124,6 +125,7 @@ struct RootView: View {
             Task { await jobs.recoverUndelivered() }
             Task {
                 await backend.connect()
+                await LookAvailability.shared.refresh(from: backend.backend)
                 await purchases.refresh()
             }
         }

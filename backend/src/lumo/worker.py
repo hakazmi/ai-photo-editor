@@ -11,10 +11,11 @@ import time
 
 from PIL import Image
 
-from . import config, db, images, looks
+from . import catalog, config, db, images
 from .jobs import FINISHED, delete_input, fail_and_refund
 from .library import insert_creation, is_guest_in_db, library_key
 from .providers import get_provider
+from .providers import request as provider_request
 from .providers.base import Blocked, ProviderFailed
 from .storage import storage
 
@@ -47,13 +48,17 @@ def process(body: dict, receive_count: int = 1) -> str:
     provider = get_provider()
     outcome = "done"
     try:
-        look = looks.get(job["look_id"])
-        if look is None:
+        look = catalog.get(job["look_id"])
+        if look is None or job["gender"] not in look.genders:
             outcome = _fail(job_id, "look_not_found")
             return outcome
         clean, width, height = images.reencode(storage().get(job["input_key"]))
-        result = provider.generate(clean, width, height, look, job["gender"],
-                                   test_outcome=body.get("test_outcome") if config.TEST_MODE else None)
+        references = [catalog.reference(key) for key in look.reference_keys(job["gender"])]
+        request = provider_request.build(look, job["gender"], clean, width, height, references)
+        with c.cursor() as cur:   # the request's shape (no prompt text, no image bytes), for TestMode checks
+            cur.execute("update app.jobs set request_shape = %s where id = %s",
+                        (json.dumps(request.shape()), job_id))
+        result = provider.generate(request, test_outcome=body.get("test_outcome") if config.TEST_MODE else None)
         user_id = str(job["user_id"])
         result_key = f"results/{user_id}/{job_id}.{result.ext}"
         storage().put(result_key, result.data, result.content_type)
@@ -68,8 +73,12 @@ def process(body: dict, receive_count: int = 1) -> str:
                 key = library_key(user_id, f"{job_id}.{result.ext}")
                 storage().copy(result_key, key)
                 insert_creation(cur, user_id, job["look_id"], key, rw, rh, job_id=job_id)
+            u = result.usage
             cur.execute("update app.jobs set status = 'done', result_key = %s, provider = %s, finished_at = now(), "
-                        "updated_at = now(), error_code = null where id = %s", (result_key, provider.name, job_id))
+                        "updated_at = now(), error_code = null, input_tokens = %s, output_tokens = %s, "
+                        "thinking_tokens = %s, est_cost_usd = %s where id = %s",
+                        (result_key, provider.name, u.input_tokens, u.output_tokens, u.thinking_tokens,
+                         u.est_cost_usd, job_id))
         delete_input(job["input_key"])
         return outcome
     except images.BadImage:

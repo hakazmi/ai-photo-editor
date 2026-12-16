@@ -50,9 +50,18 @@ Developer docs (backend architecture, flows, AWS, database, operations, app inte
 - Display titles, categories, isNew and isFeatured live in `tools/look_meta.json` (keyed by folder slug; edit there,
   then re-run). An optional `"id"` per look overrides the app id — use it to keep ids stable and brand-free.
   Never put brand names in ids or titles. The script fails on duplicate ids and deletes images of removed ids.
-- SECURITY: prompt text, model names and reference files live ONLY in `server/looks.json` (gitignored, backend-only).
-  Never bundle them, never write them under `Lumo/`, and never add `ai-photo-editor-prompts/`, `tools/` or `server/`
-  to an app target in `project.yml`. `LumoTests.testBundleContainsNoPrompts` guards this.
+- SECURITY: prompt text, model names and reference files live ONLY in `ai-photo-editor-prompts/` (master copy, gitignored),
+  the local build `server/catalog-build/` (gitignored) and the media bucket's `catalog/` (S3, worker-only read). Never
+  bundle them, never write them under `Lumo/`, never print/log/quote prompts (look id + length + hash only), and never
+  add `ai-photo-editor-prompts/`, `tools/`, `scripts/` or `server/` to an app target in `project.yml`.
+  `LumoTests.testBundleContainsNoPrompts` guards this.
+- AI look catalog (backend, B5): `scripts/catalog/build_catalog.py report` validates (model.txt → `gemini-nano-banana-2.1|3`,
+  prompts, previews, reference gender), `scripts/catalog/look_ids.json` maps folder → look id (never rename folders),
+  `reference_overrides.json` holds decided reference genders (DAY FLASH + SOFT SUNLIGHT: shared).
+  `scripts/catalog/sync_catalog.sh` builds and uploads `catalog/{index,catalog,previous}.json` + `references/<sha256>.jpg`;
+  the Lambdas cache it 5 min. Request order: user photo → reference(s) for that gender → that gender's prompt; 1K output
+  at the closest supported aspect ratio. `GET /v1/looks` (public: ids, kinds, genders, cost) → `LookAvailability`
+  (Home hides / Look Detail refuses a gender the server can't make).
 
 ## Filters (on-device, free)
 - Pipeline: `swift`/Vision + Python (numpy, Pillow), run in order after reference or recipe changes:
@@ -130,7 +139,7 @@ Developer docs (backend architecture, flows, AWS, database, operations, app inte
 - Backend: `backend/` (SAM stack `lumo-staging`, AWS profile `lumo`, region `us-east-1` on every command); see
   `backend/README.md`. `backend/scripts/deploy.sh` always deploys ImageProviderMode=fake. Never print SSM values,
   the DB URL (or any part of it, incl. in error messages), tokens or keys: names, host and port only.
-  `server/looks.json` is packed into the deployed artifact only (never git, logs or responses).
+  The look catalog is NOT in the Lambda package (deploy.sh refuses if look data slips in): it's in S3 `catalog/`.
 
 ## Build
 ```

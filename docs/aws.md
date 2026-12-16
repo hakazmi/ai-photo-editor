@@ -48,7 +48,15 @@ as private and never make it public.
 inputs/<user_id>/<uuid>.jpg          uploaded photos       deleted by the worker when the job ends; 3-day rule as backup
 results/<user_id>/<job_id>.jpg       generated results     3 days (lifecycle); never deleted on download
 library/<user_id>/…                  cloud library         OFF (CloudLibraryEnabled=false): nothing written; no rule
+catalog/index.json                   looks: ids, kinds, genders, cost       kept (no rule); the API may read it
+catalog/catalog.json, previous.json  + model ids, prompts, reference keys  kept; WORKER ONLY (bucket policy denies others)
+catalog/references/<sha256>.jpg      reference images                      kept; worker only
 ```
+
+The catalog is uploaded by `scripts/catalog/sync_catalog.sh` (the owner's AWS profile). No Lambda can write it
+(bucket policy `CatalogReadOnlyForLambdas`), and only the worker can read prompts and references
+(`CatalogContentWorkerOnly`); checked with `aws iam simulate-principal-policy`. `catalog/` is excluded from every
+retention rule and from Delete account / the daily cleanup.
 
 Early deletes: `DELETE /v1/jobs/{id}/result` (one creation deleted on the phone) and `DELETE /v1/results` (Clear all,
 Delete my data) remove a user's objects at once; Delete account removes all three prefixes.
@@ -64,10 +72,14 @@ Delete my data) remove a user's objects at once; Delete account removes all thre
 
 | Role | Allowed |
 |---|---|
-| API | `ssm:GetParameter` on `/lumo/dev/*`; `s3:GetObject`, `PutObject`, `DeleteObject` on the bucket's objects; `s3:ListBucket` on the bucket; `sqs:SendMessage` on JobsQueue. Plus CloudWatch Logs (SAM default). |
-| Worker | `ssm:GetParameter` on `/lumo/dev/*`; `s3:GetObject`, `PutObject`, `DeleteObject` on objects (deletes the input when the job ends); `s3:ListBucket`. Plus the SQS poller permissions SAM adds for the trigger, and Logs. |
-| Sweeper | `ssm:GetParameter` on `/lumo/dev/*` (for the DB URL); `s3:DeleteObject` (a stuck job's input). Plus Logs. No SQS. |
-| Cleanup | `ssm:GetParameter` on `/lumo/dev/*` (DB URL, Apple key for revocation); `s3:GetObject`, `DeleteObject`, `ListBucket` (deleting inactive accounts' objects). Plus Logs. |
+| API | `ssm:GetParameter` on `/lumo/dev/*`; `s3:GetObject` on `inputs/*`, `results/*`, `library/*` and **only `catalog/index.json`**; `PutObject` on `inputs/*`, `library/*`; `DeleteObject` on `inputs/*`, `results/*`, `library/*`; `ListBucket`; `sqs:SendMessage` on JobsQueue. Plus Logs. |
+| Worker | `ssm:GetParameter` on `/lumo/dev/*`; `s3:GetObject` on `inputs/*`, `results/*` and **`catalog/*`** (prompts, models, references: read-only); `PutObject` on `results/*`, `library/*`; `DeleteObject` on `inputs/*`, `results/*`; `ListBucket`. Plus the SQS poller permissions SAM adds, and Logs. |
+| Sweeper | `ssm:GetParameter` on `/lumo/dev/*`; `s3:DeleteObject` on `inputs/*`. Plus Logs. |
+| Cleanup | `ssm:GetParameter` on `/lumo/dev/*`; `s3:DeleteObject` on `inputs/*`, `results/*`, `library/*`; `ListBucket`. Plus Logs. |
+
+The bucket policy adds two explicit denies: `CatalogContentWorkerOnly` (API, sweeper and cleanup can never read
+`catalog/catalog.json`, `previous.json` or `references/*`) and `CatalogReadOnlyForLambdas` (no Lambda can write or
+delete under `catalog/`). `ListBucket` stays unconditioned so a missing object is a 404 (the `expired` check needs it).
 
 No role can read `/lumo/prod/*`.
 

@@ -1,4 +1,5 @@
-"""HTTP API (/v1, JSON; errors as {"error": {"code", "message"}}). No endpoint lists looks or returns prompts."""
+"""HTTP API (/v1, JSON; errors as {"error": {"code", "message"}}). `GET /v1/looks` lists ids, kinds, genders and cost
+only: no endpoint returns prompts, model ids or reference images."""
 from __future__ import annotations
 
 import json
@@ -14,7 +15,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from . import account, apple, auth, config, credits, db, jobs, library
+from . import account, apple, auth, catalog, config, credits, db, jobs, library
 from .errors import APIError
 from .storage import storage
 
@@ -78,6 +79,14 @@ def touch_last_seen(user_id: str) -> None:
 @app.get("/v1/health")
 def health():
     return {"ok": True}
+
+
+@app.get("/v1/looks")
+def looks_list():
+    """Public: which looks exist, for which genders, at what cost (from catalog/index.json). The app hides or
+    disables a gender a look doesn't support."""
+    return {"looks": [{"id": l.id, "kind": l.kind, "genders": list(l.genders), "cost": l.cost}
+                      for l in catalog.index().values()]}
 
 
 @app.get("/v1/me")
@@ -265,6 +274,17 @@ def dev_credits(body: DevCreditsIn, user: auth.User = Depends(current_user)):
         credits.ledger(cur, user.id, daily - p["daily_credits"], purchased - p["purchased_credits"], "dev_set",
                        f"dev:{uuid.uuid4()}")
     return me(user)
+
+
+@app.get("/v1/dev/jobs/{job_id}/request-shape", dependencies=[Depends(require_test_mode)])
+def dev_request_shape(job_id: str, user: auth.User = Depends(current_user)):
+    """TestMode: what the worker sent the provider for the caller's job (model id, prompt length + hash, images,
+    aspect ratio; never prompt text or image bytes) and the token usage."""
+    job = jobs.get(user, job_id)
+    return {"job_id": str(job["id"]), "request_shape": job.get("request_shape"),
+            "usage": {"input_tokens": job.get("input_tokens"), "output_tokens": job.get("output_tokens"),
+                      "thinking_tokens": job.get("thinking_tokens"),
+                      "est_cost_usd": float(job["est_cost_usd"]) if job.get("est_cost_usd") is not None else None}}
 
 
 class DevTierIn(BaseModel):

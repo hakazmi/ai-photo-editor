@@ -96,9 +96,9 @@ sequenceDiagram
     API-->>App: 201 {job_id, status: queued}
     Q->>W: message (batch size 1)
     W->>DB: status = processing, attempts + 1
-    W->>S3: get input
+    W->>S3: get input (+ catalog: model, prompt, references; cached 5 min)
     W->>W: re-encode (upright, no EXIF/GPS, ≤2048 px)
-    W->>P: generate(image, look, gender)
+    W->>P: one request: photo → reference(s) for the gender → prompt; 1K at the closest aspect ratio
     P-->>W: result image
     W->>S3: put results/<user>/<job>.jpg (kept 3 days)
     W->>DB: status = done, result_key
@@ -123,6 +123,7 @@ With the cloud library on (`CloudLibraryEnabled=true`, not today) the worker wou
 
 | Case | What happens |
 |---|---|
+| Unknown look / gender the look can't do | `POST /v1/jobs` → 404 `unknown_look` / 400 `gender_unavailable` (the app hides those options from `GET /v1/looks`). |
 | Not enough credits | `POST /v1/jobs` → 402 `insufficient_credits`; nothing spent. The app shows the paywall or credit packs. |
 | No consent on the server | 403 `consent_required`; the app re-sends its stored consent once and retries. |
 | Too many running looks | 429 `too_many_active_jobs` (when `MaxActiveJobsPerUser` > 0): fails at once, "You have too many looks in progress. Try again in a moment." Nothing spent. |
