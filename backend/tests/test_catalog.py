@@ -151,7 +151,7 @@ def test_request_order_photo_then_references_then_prompt(env):
     assert req.aspect_ratio == "3:4" and req.image_size == "1K"
     body = gemini.body(req)
     parts = body["contents"][0]["parts"]
-    assert [("inline_data" in p, "text" in p) for p in parts] == [(True, False), (True, False), (False, True)]
+    assert [("inlineData" in p, "text" in p) for p in parts] == [(True, False), (True, False), (False, True)]
     assert body["generationConfig"]["imageConfig"] == {"aspectRatio": "3:4", "imageSize": "1K"}
     shape = req.shape()
     assert "test prompt" not in json.dumps(shape) and shape["prompt_length"] == len(look.prompt("men"))
@@ -179,11 +179,11 @@ def test_worker_records_the_request_shape_and_zero_usage(env):
 
 
 def test_gemini_usage_and_estimated_cost(monkeypatch):
-    monkeypatch.setitem(gemini.PRICES_PER_MILLION, "gemini-nano-banana-3", (2.0, 30.0))
+    monkeypatch.setitem(gemini.PRICES_PER_MILLION, "gemini-nano-banana-3", (2.0, 10.0, 30.0))
     payload = {"usageMetadata": {"promptTokenCount": 1000, "candidatesTokenCount": 1300, "thoughtsTokenCount": 200}}
     u = gemini.usage(payload, "gemini-nano-banana-3")
     assert (u.input_tokens, u.output_tokens, u.thinking_tokens) == (1000, 1300, 200)
-    assert u.est_cost_usd == pytest.approx((1000 * 2.0 + 1500 * 30.0) / 1_000_000)
+    assert u.est_cost_usd == pytest.approx((1000 * 2.0 + 200 * 10.0 + 1300 * 30.0) / 1_000_000)
     assert gemini.usage({}, "unknown").est_cost_usd == 0
 
 

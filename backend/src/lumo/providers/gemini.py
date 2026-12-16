@@ -47,13 +47,23 @@ class GeminiProvider(ImageProvider):
         return result
 
 
-# Our catalog model ids → the API's model names. Fill in before the "green signal for Gemini" (an unmapped id is sent
-# as is). Kept here, in the backend only; never in the app or logs.
-API_MODELS: dict[str, str] = {}
+# Our catalog model ids → the API's model names (confirmed with the list-models endpoint on 2026-12-16: both are listed
+# under exactly these names). Backend only; never in the app or logs.
+API_MODELS: dict[str, str] = {
+    "gemini-nano-banana-2.1": "gemini-nano-banana-2.1",
+    "gemini-nano-banana-3": "gemini-nano-banana-3",
+}
 
-# USD per 1M tokens (input, output incl. thinking) per catalog model id: placeholders until the price list is
-# confirmed; the estimate is 0 for an unknown model.
-PRICES_PER_MILLION: dict[str, tuple[float, float]] = {}
+# USD per 1M tokens, per catalog model id: input, text/thinking output, image output.
+PRICES_PER_MILLION: dict[str, tuple[float, float, float]] = {
+    "gemini-nano-banana-2.1": (1.50, 7.50, 30.00),
+    "gemini-nano-banana-3": (1.50, 7.50, 30.00),
+}
+
+# finishReason values that mean "no usable image for a policy/safety reason, or none at all": fail as `blocked`
+# (refund, no retry). From the generateContent reference (Candidate.finishReason).
+BLOCKED_FINISH = {"SAFETY", "IMAGE_SAFETY", "PROHIBITED_CONTENT", "IMAGE_PROHIBITED_CONTENT", "BLOCKLIST", "SPII",
+                  "RECITATION", "IMAGE_RECITATION", "NO_IMAGE", "IMAGE_OTHER"}
 
 
 def api_model(model_id: str) -> str:
@@ -61,10 +71,10 @@ def api_model(model_id: str) -> str:
 
 
 def body(request) -> dict:
-    """generateContent body from a ProviderRequest: images in the request's order (photo, then references), then the
-    prompt; IMAGE output at the requested aspect ratio and size."""
-    parts = [{"inline_data": {"mime_type": p.mime_type, "data": base64.b64encode(p.data).decode()}}
-             for p in request.images]
+    """generateContent body (REST camelCase) from a ProviderRequest: the images in the request's order (user photo,
+    then references) as `inlineData`, then the prompt as `text`; IMAGE output with `imageConfig` aspect ratio and
+    size ("1K", uppercase K)."""
+    parts = [{"inlineData": {"mimeType": p.mime_type, "data": base64.b64encode(p.data).decode()}} for p in request.images]
     parts.append({"text": request.prompt})
     return {"contents": [{"role": "user", "parts": parts}],
             "generationConfig": {"responseModalities": ["IMAGE"],
@@ -73,24 +83,43 @@ def body(request) -> dict:
 
 
 def usage(payload: dict, model_id: str) -> Usage:
-    """Token counts from `usageMetadata` and the estimated cost."""
+    """Token counts from `usageMetadata` and the estimated cost: prompt tokens at the input price, thinking and text
+    output at the text price, image output at the image price (`candidatesTokensDetails` by modality; without a
+    breakdown all candidate tokens count as image tokens, the safe side)."""
     meta = payload.get("usageMetadata") or {}
     prompt_tokens = int(meta.get("promptTokenCount") or 0)
     output_tokens = int(meta.get("candidatesTokenCount") or 0)
     thinking_tokens = int(meta.get("thoughtsTokenCount") or 0)
-    price_in, price_out = PRICES_PER_MILLION.get(model_id, (0.0, 0.0))
-    cost = (prompt_tokens * price_in + (output_tokens + thinking_tokens) * price_out) / 1_000_000
+    details = meta.get("candidatesTokensDetails") or []
+    if details:
+        image_tokens = sum(int(d.get("tokenCount") or 0) for d in details if d.get("modality") == "IMAGE")
+        text_tokens = sum(int(d.get("tokenCount") or 0) for d in details if d.get("modality") != "IMAGE")
+    else:
+        image_tokens, text_tokens = output_tokens, 0
+    price_in, price_text, price_image = PRICES_PER_MILLION.get(model_id, (0.0, 0.0, 0.0))
+    cost = (prompt_tokens * price_in + (text_tokens + thinking_tokens) * price_text + image_tokens * price_image) / 1e6
     return Usage(prompt_tokens, output_tokens, thinking_tokens, round(cost, 6))
 
 
 def parse(payload: dict) -> ProviderResult:
-    """Image from a generateContent response; Blocked on a safety block or when no image came back."""
+    """The generated image from a generateContent response. `Blocked` (refund, no retry) when the prompt was blocked
+    (`promptFeedback.blockReason`), a candidate finished for a safety/policy reason, or no image came back.
+    Interim "thought" parts are skipped; the last real image part wins."""
     if (payload.get("promptFeedback") or {}).get("blockReason"):
         raise Blocked("prompt blocked")
+    image = None
+    reasons = []
     for cand in payload.get("candidates") or []:
+        reasons.append(cand.get("finishReason") or "")
         for part in (cand.get("content") or {}).get("parts") or []:
-            data = part.get("inline_data") or part.get("inlineData")
+            if part.get("thought"):
+                continue
+            data = part.get("inlineData") or part.get("inline_data")
             if data and data.get("data"):
-                mime = data.get("mime_type") or data.get("mimeType") or "image/png"
-                return ProviderResult(base64.b64decode(data["data"]), mime, "png" if "png" in mime else "jpg")
+                mime = data.get("mimeType") or data.get("mime_type") or "image/png"
+                image = ProviderResult(base64.b64decode(data["data"]), mime, "png" if "png" in mime else "jpg")
+    if image is not None:
+        return image
+    if any(r in BLOCKED_FINISH for r in reasons):
+        raise Blocked("safety block")
     raise Blocked("no image returned")

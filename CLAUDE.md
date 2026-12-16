@@ -134,10 +134,14 @@ Developer docs (backend architecture, flows, AWS, database, operations, app inte
   `LUMO_API_URL` (the stack's FunctionUrl) → Info.plist `LumoAPIURL` → `AppConfig.apiBaseURL`, the same way; Release
   needs it in `.env.prod`.
 - `.env.example` (committed) lists the variables; the real `.env.staging` / `.env.prod` are git-ignored.
-- No real Gemini calls (no ImageProviderMode=gemini deploy, no smoke-real.sh) until Haider says 'green signal for Gemini'.
+- Gemini: Haider gave the green signal for STAGING ONLY on 2026-12-16 (`backend/scripts/deploy.sh --gemini`, with
+  StarterTestCredits=0, MaxActiveJobsPerUser=3, GlobalDailyJobCap=150; dev endpoints only for SSM `/lumo/dev/dev_user_ids`).
+  PROD needs Haider's separate go. Claude Code makes NO image-generation calls itself (no smoke-real.sh, no jobs against
+  the gemini-mode stack, only `smoke.sh --no-jobs` there) unless Haider asks for a specific one. Rollback:
+  `backend/scripts/deploy.sh` (fake). Costs: `backend/scripts/cost-report.sh`.
 - No payment integration (RevenueCat, webhooks, App Check enforcement) until Haider says 'green signal for payments'.
 - Backend: `backend/` (SAM stack `lumo-staging`, AWS profile `lumo`, region `us-east-1` on every command); see
-  `backend/README.md`. `backend/scripts/deploy.sh` always deploys ImageProviderMode=fake. Never print SSM values,
+  `backend/README.md`. `backend/scripts/deploy.sh` deploys fake (default) or, with `--gemini`, real Gemini on staging. Never print SSM values,
   the DB URL (or any part of it, incl. in error messages), tokens or keys: names, host and port only.
   The look catalog is NOT in the Lambda package (deploy.sh refuses if look data slips in): it's in S3 `catalog/`.
 

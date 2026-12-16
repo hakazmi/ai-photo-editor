@@ -92,6 +92,7 @@ All SecureString, under `/lumo/dev/`. Read with decryption by `config.secret(nam
 | `/lumo/dev/supabase_db_url` | Staging Postgres URL (transaction pooler, port 6543) | API, worker, sweeper (`db.py`); `scripts/migrate.py`, `smoke.py` |
 | `/lumo/dev/apple_siwa_private_key` | Sign in with Apple `.p8` key (multi-line) | API (`apple.py`: code exchange on `/v1/account/apple`, revoke on `DELETE /v1/account`); Cleanup (revoke when deleting an inactive account) |
 | `/lumo/dev/gemini_api_key` | Gemini API key | Worker, only in `gemini` mode (`providers/gemini.py`); `smoke-real.sh` |
+| `/lumo/dev/dev_user_ids` | Comma-separated user ids allowed to use `/v1/dev/*` (currently one: Haider's Apple account) | API (`config.dev_user_ids`; cached per container) |
 
 Not present (code can read it, but it's off): `supabase_jwt_secret` (only with `LEGACY_JWT_SECRET=true`).
 

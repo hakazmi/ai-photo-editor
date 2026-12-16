@@ -250,8 +250,9 @@ def session_replaced(body: SessionReplacedIn, user: auth.User = Depends(current_
 
 # ── Dev endpoints (TEST_MODE only; the caller's own profile) ──────────────────────────────────────────────────
 
-def require_test_mode():
-    if not config.TEST_MODE:
+def require_test_mode(user: auth.User = Depends(current_user)):
+    """Dev endpoints: TEST_MODE on AND the caller on the allowlist (SSM `dev_user_ids`). Everyone else: 404."""
+    if not config.TEST_MODE or user.id not in config.dev_user_ids():
         raise APIError(404, "not_found", "Not Found")
 
 

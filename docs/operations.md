@@ -146,21 +146,25 @@ app.jobs where id = '<job_id>';`
 | Deploy fails | Docker not running (falls back to pip; slower), `SUPABASE_URL` missing in `.env.staging`, a CloudFormation error | Read deploy.sh's message; for CloudFormation, the stack's *Events* tab. A stack in `UPDATE_ROLLBACK_COMPLETE` can be deployed again. |
 | `ReservedConcurrentExecutions` rejected | The account limit is 10 | Keep the SQS `MaximumConcurrency` cap until the quota increase (see aws.md). |
 
-## Before the Gemini green signal
+## Gemini on staging (since 2026-12-16)
 
-Not done yet; do these only once Haider says "green signal for Gemini". New secrets go in with
-`scripts/putsecret.sh <name>` (staging; see [aws.md](aws.md#ssm-parameter-store)).
+Green signal for staging only; prod needs Haider's separate go. Claude Code makes no generation calls itself.
 
-- [ ] Fill `providers/gemini.py` `API_MODELS` (catalog ids `gemini-nano-banana-2.1|3` → API model names) and
-      `PRICES_PER_MILLION`; check a 2.1 and a 3 look each once.
-- [ ] Update `scripts/smoke-real.sh` to the S3 catalog / `ProviderRequest` (it still imports the removed `looks` module).
-- [ ] Check `/lumo/dev/gemini_api_key` is set (it exists) and has a spending cap in Google's console.
-- [ ] Set `MaxActiveJobsPerUser` above 0 to limit per-user spend (the app shows 429 at once).
-- [ ] Check the consent text still matches what Gemini does with the photo (bump `AIConsent.currentVersion` if not).
-- [ ] Run `smoke-real.sh` once (`LUMO_GEMINI_GREEN_SIGNAL=yes`) and check status, timing and that an image came back.
-- [ ] Deploy with `ImageProviderMode=gemini` by hand (deploy.sh stays fake), then watch the worker logs and the DLQ.
-- [ ] Decide on the fal.ai fallback (`providers/__init__.py`) and on the 720 s retry delay for real-provider retries.
-- [ ] Update the budget alerts for per-image costs.
+```bash
+backend/scripts/deploy.sh --gemini        # real Gemini, with the caps (new guests 0 credits, 3 active, 150/day)
+backend/scripts/deploy.sh                 # ROLLBACK: back to the fake provider
+backend/scripts/smoke.sh --no-jobs        # checks that create no job (safe in gemini mode)
+backend/scripts/cost-report.sh [days] [--all]
+aws logs tail /aws/lambda/lumo-dev-worker --follow --format short --profile lumo --region us-east-1
+AWS_PROFILE=lumo AWS_REGION=us-east-1 PYTHONPATH=src .venv/bin/python scripts/dev_credits.py <user_id> --add 100   # (in backend/)
+```
+
+- The dev allowlist (SSM `/lumo/dev/dev_user_ids`) is the only way to get test credits or tiers; add a tester with
+  `scripts/putsecret.sh dev_user_ids` (comma-separated ids) and redeploy (the API caches it per container).
+- The full `smoke.sh` creates jobs and uses dev endpoints with throwaway users: run it only on the fake stack, with
+  its users allowed (or before the allowlist existed).
+- Watch: worker log lines `{"event": "job", ..., "outcome"}` (`done`, `failed:blocked`, `retry:…`), the DLQ, and
+  `cost-report.sh` (daily totals vs the $7.50 cap).
 
 ## Before prod
 
@@ -173,7 +177,7 @@ Not done yet:
       endpoints entirely.
 - [ ] Real payments: RevenueCat in the app (replaces `BackendPurchaseService`), a webhook endpoint on the server.
 - [ ] App Check / App Attest enforced in `auth.user_from_header`.
-- [ ] `MaxActiveJobsPerUser` above 0.
+- [ ] `MaxActiveJobsPerUser` above 0 and a prod `GlobalDailyJobCap`.
 - [ ] `CleanupDryRun=false` after checking a few dry-run counts.
 - [ ] The real Privacy Policy URL in `AppConfig.privacyURL` (consent screen, Profile → Privacy).
 - [ ] Lambda concurrency quota raised; reserved concurrency for the worker if wanted.

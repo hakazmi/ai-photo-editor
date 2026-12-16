@@ -56,9 +56,10 @@ backend/scripts/smoke.sh            # 23 end-to-end steps against the deployed F
 ## Modes
 - `ImageProviderMode=fake` (default): `FakeProvider` (2 s, a "TEST" gradient). The worker never builds
   `GeminiProvider` unless the mode is `gemini` (hard guard in `providers/__init__.py` and `GeminiProvider.__init__`).
-- `ImageProviderMode=gemini`: **only after Haider says "green signal for Gemini".** Deploy with
-  `sam deploy … --parameter-overrides ImageProviderMode=gemini …` (deploy.sh always deploys fake). Fill
-  `providers/gemini.py` `API_MODELS` (catalog model ids → API model names) and `PRICES_PER_MILLION` first.
+- `ImageProviderMode=gemini`: **staging only, green signal 2026-12-16** (prod needs Haider's separate go):
+  `backend/scripts/deploy.sh --gemini` (StarterTestCredits=0, MaxActiveJobsPerUser=3, GlobalDailyJobCap=150).
+  Rollback: `backend/scripts/deploy.sh`. Costs: `backend/scripts/cost-report.sh`. Dev endpoints only for SSM
+  `/lumo/dev/dev_user_ids`; test credits with `scripts/dev_credits.py <user_id> --add N`.
   `scripts/smoke-real.sh` makes one real call (needs `LUMO_GEMINI_GREEN_SIGNAL=yes`).
 - `TestMode=true` turns on `/v1/dev/*` and the fake provider's `test_outcome` hook (`fail`, `blocked`, `retry`).
 - Payments (RevenueCat, webhooks, App Check enforcement): **only after "green signal for payments"**. The tier

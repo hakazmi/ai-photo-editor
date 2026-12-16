@@ -77,3 +77,16 @@ def env(pg):
     queue.use(None)
 
 
+
+
+class _AllowEveryone(set):
+    """Dev allowlist stand-in for tests that use /v1/dev/*; tests of the allowlist replace it."""
+    def __contains__(self, item):
+        return True
+
+
+@pytest.fixture(autouse=True)
+def _dev_allowlist(monkeypatch):
+    from lumo import config
+
+    monkeypatch.setattr(config, "dev_user_ids", lambda: _AllowEveryone())

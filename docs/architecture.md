@@ -89,10 +89,11 @@ the deployed stack has now.
 
 | Switch | Now | What it does |
 |---|---|---|
-| `ImageProviderMode` | `fake` | `fake` = 2 s gradient image with "TEST". `gemini` = real Gemini calls. |
-| `TestMode` | `true` | Turns on `/v1/dev/credits`, `/v1/dev/tier` and the `test_outcome` hook (forced fail/block/retry). |
-| `StarterTestCredits` | `100` | Purchased credits every new profile gets. |
-| `MaxActiveJobsPerUser` | `0` | Limit on queued + processing jobs per user; `0` = no limit. |
+| `ImageProviderMode` | `gemini` (staging, since 2026-12-16) | `fake` = 2 s gradient image with "TEST". `gemini` = real Gemini calls. |
+| `TestMode` | `true` | Turns on `/v1/dev/*` and the `test_outcome` hook, **only for user ids in SSM `/lumo/dev/dev_user_ids`** (404 for everyone else). |
+| `StarterTestCredits` | `0` (gemini) / `100` (fake) | Purchased credits every NEW profile gets. |
+| `MaxActiveJobsPerUser` | `3` (gemini) / `0` (fake) | Limit on queued + processing jobs per user; `0` = no limit. |
+| `GlobalDailyJobCap` | `150` | Real (gemini) jobs per UTC day across all users; then 503 `daily_capacity_reached`, nothing spent (≈ $7.50/day worst case). |
 | `AppleTeamId` / `AppleKeyId` | `BS8MMC98Q4` / `4847NA4H66` | Sign in with Apple client secret (not secrets; the key itself is in SSM). |
 | `CloudLibraryEnabled` | `false` | Signed-in users' cloud library (`library/` + `app.creations`, `/v1/creations*`). Off: Creations are local-only; the app has the same switch (`AppConfig.cloudLibraryEnabled`). |
 | `JobRetentionDays` | `90` | Daily cleanup deletes job records older than this. |
@@ -104,8 +105,8 @@ the AI consent are in [flows.md](flows.md#retention).
 
 Two green-signal rules (Haider's words, nothing else unlocks them):
 
-- **"green signal for Gemini"**: until then, no `ImageProviderMode=gemini` deploy and no `smoke-real.sh`.
-  `deploy.sh` always deploys `fake`.
+- **"green signal for Gemini"**: given for **staging only** on 2026-12-16 (`deploy.sh --gemini`). Prod needs Haider's
+  separate go. Claude Code makes no generation calls itself; rollback is `backend/scripts/deploy.sh` (fake).
 - **"green signal for payments"**: until then, no RevenueCat, no webhooks, no App Check enforcement. Purchases go
   through the dev endpoints.
 

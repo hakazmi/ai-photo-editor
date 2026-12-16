@@ -10,7 +10,7 @@ Parameters:
   ImageProviderMode:
     Type: String
     Default: fake
-    AllowedValues: [fake, gemini] # gemini only after Haider's "green signal for Gemini"
+    AllowedValues: [fake, gemini] # gemini: staging green signal given 2026-12-16 (prod needs Haider's separate go)
   StarterTestCredits:
     Type: Number
     Default: 100
@@ -21,6 +21,10 @@ Parameters:
   MaxActiveJobsPerUser:
     Type: Number
     Default: 0
+  GlobalDailyJobCap:
+    Type: Number
+    Default: 150
+    Description: Real (gemini) jobs per UTC day across all users; then 503 daily_capacity_reached (about $7.50/day at 150).
   SupabaseUrl:
     Type: String
     Description: Public staging project URL (https://<ref>.supabase.co) for JWKS + issuer. Not a secret.
@@ -68,6 +72,7 @@ Globals:
         TEST_MODE: !Ref TestMode
         STARTER_TEST_CREDITS: !Ref StarterTestCredits
         MAX_ACTIVE_JOBS_PER_USER: !Ref MaxActiveJobsPerUser
+        GLOBAL_DAILY_JOB_CAP: !Ref GlobalDailyJobCap
         SUPABASE_URL: !Ref SupabaseUrl
         BUCKET: !Ref MediaBucket
         QUEUE_URL: !Ref JobsQueue

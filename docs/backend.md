@@ -70,7 +70,7 @@ All under the Function URL, JSON. "Guest" means any valid Supabase token; "Signe
 | POST | `/v1/uploads` | guest | `api.uploads` | none (S3 presign) | 400, 401 |
 | GET | `/v1/looks` | none | `api.looks_list` → `catalog.index` | none (S3 `catalog/index.json`) | — |
 | GET | `/v1/dev/jobs/{job_id}/request-shape` | guest, TestMode, owner | `api.dev_request_shape` | jobs | 404 |
-| POST | `/v1/jobs` | guest | `api.create_job` → `jobs.create` | profiles, jobs, credit_ledger | 404 `unknown_look`, 400 `gender_unavailable`, 400, 402 `insufficient_credits`, 403 `consent_required`, 404 (look / upload), 413 `upload_too_large`, 429 `too_many_active_jobs`, 503 `unavailable` |
+| POST | `/v1/jobs` | guest | `api.create_job` → `jobs.create` | profiles, jobs, credit_ledger | 404 `unknown_look`, 400 `gender_unavailable`, 400, 402 `insufficient_credits`, 403 `consent_required`, 404 (look / upload), 413 `upload_too_large`, 429 `too_many_active_jobs`, 503 `daily_capacity_reached` (gemini mode, `GlobalDailyJobCap`), 503 `unavailable` |
 | GET | `/v1/jobs/undelivered` | guest (own jobs) | `api.undelivered_jobs` → `jobs.undelivered` | jobs | — |
 | GET | `/v1/jobs/{job_id}` | guest (owner only) | `api.get_job` → `jobs.get`, `jobs.view` | jobs (+ creations when the library is on) | 404 |
 | DELETE | `/v1/jobs/{job_id}/result` | guest (owner only) | `api.delete_job_result` → `jobs.delete_result` | jobs | 404, 409 `job_running` |
@@ -83,8 +83,8 @@ All under the Function URL, JSON. "Guest" means any valid Supabase token; "Signe
 | POST | `/v1/account/linked` | signed-in | `api.account_linked` → `library.promote_recent` (library off: returns 0) | jobs, creations | 403 |
 | POST | `/v1/account/merge` | signed-in (+ guest token in body) | `api.account_merge` → `account.merge` | profiles, jobs, credit_ledger, auth.users | 400 `not_a_guest`, 403 `guest_cannot_merge`, 404 `guest_not_found` |
 | DELETE | `/v1/account` | guest or signed-in | `api.account_delete` → `account.delete` | apple_tokens, jobs, auth.users (cascade) | 401 |
-| POST | `/v1/dev/credits` | guest, TestMode only | `api.dev_credits` | profiles, credit_ledger | 404 when TestMode is off |
-| POST | `/v1/dev/tier` | guest, TestMode only | `api.dev_tier` | profiles, credit_ledger | 404 when TestMode is off |
+| POST | `/v1/dev/credits` | TestMode + allowlist (SSM `dev_user_ids`) | `api.dev_credits` | profiles, credit_ledger | 404 when TestMode is off |
+| POST | `/v1/dev/tier` | TestMode + allowlist | `api.dev_tier` | profiles, credit_ledger | 404 when TestMode is off |
 
 Every endpoint with auth can also return 401 `unauthorized` / `token_expired`, and updates
 `profiles.last_seen_at` at most once an hour (`api.touch_last_seen`). There is no endpoint that lists looks
@@ -187,12 +187,14 @@ classDiagram
   "TEST" and the look id. With `TestMode`, `test_outcome` = `fail` / `blocked` / `retry` forces each path.
 - **FakeProvider** also keeps the request's shape; the worker saves it on the job (`request_shape`) with zero token
   usage. `GET /v1/dev/jobs/{id}/request-shape` (TestMode, owner) shows it.
-- **GeminiProvider** (written, guarded, not used): `body(request)` = the images in the request's order as inline
-  data, then the prompt text, `generationConfig.responseModalities = ["IMAGE"]` and `imageConfig {aspectRatio,
-  imageSize}`; 90 s timeout, key from SSM `gemini_api_key`. `usage(payload)` reads `usageMetadata` (prompt,
-  candidates, thoughts tokens) and estimates the cost from `PRICES_PER_MILLION`; both are saved on the job
-  (`input_tokens`, `output_tokens`, `thinking_tokens`, `est_cost_usd`). `API_MODELS` (catalog id → API model name) and
-  the prices are empty until the green signal.
+- **GeminiProvider** (live on staging since 2026-12-16): `body(request)` = REST camelCase: the images in the request's
+  order as `inlineData {mimeType, data}`, then `{text}`; `generationConfig.responseModalities = ["IMAGE"]`,
+  `imageConfig {aspectRatio, imageSize: "1K"}`. 90 s HTTP timeout, key from SSM `gemini_api_key`. `parse` skips
+  `thought` parts and takes the last real image; `promptFeedback.blockReason`, a safety / no-image `finishReason`
+  (`BLOCKED_FINISH`) or no image → `Blocked` (refund, no retry); 429/5xx/timeout → `Retryable` (SQS, max 3 attempts);
+  other 4xx → `ProviderFailed`. `API_MODELS` maps `gemini-nano-banana-2.1` / `-3` to the same API names (confirmed with
+  list-models). `usage` prices input $1.50, text/thinking output $7.50, image output $30 per 1M tokens
+  (`candidatesTokensDetails` by modality) and saves the estimate on the job.
 - **The guard:** `providers.get_provider` returns `GeminiProvider` only when the deployed `IMAGE_PROVIDER_MODE` is
   `gemini`, and `GeminiProvider.__init__` raises `GeminiDisabled` otherwise. In fake mode nothing can reach Gemini,
   whatever a job or look says. `test_jobs.py` checks this.

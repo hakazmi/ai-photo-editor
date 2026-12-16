@@ -61,6 +61,13 @@ def create(user: User, look_id: str, input_key: str, idempotency_key: str, gende
             return again, False
         if profile["ai_consent_at"] is None:   # the app asks first (Apple 5.1.2(i)); the server enforces it
             raise APIError(403, "consent_required", "Agree to how your photo is processed first")
+        if config.IMAGE_PROVIDER_MODE == "gemini" and config.GLOBAL_DAILY_JOB_CAP > 0:
+            # One lock for every real job creation, so concurrent requests can't overshoot the cap.
+            cur.execute("select pg_advisory_xact_lock(7311)")
+            cur.execute("select count(*) as n from app.jobs where provider = 'gemini' "
+                        "and created_at >= date_trunc('day', now() at time zone 'utc') at time zone 'utc'")
+            if cur.fetchone()["n"] >= config.GLOBAL_DAILY_JOB_CAP:
+                raise APIError(503, "daily_capacity_reached", "We've reached today's limit. Try again tomorrow.")
         if config.MAX_ACTIVE_JOBS_PER_USER > 0:
             cur.execute("select count(*) as n from app.jobs where user_id = %s and status in ('queued', 'processing')",
                         (user.id,))

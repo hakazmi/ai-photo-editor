@@ -320,6 +320,48 @@ def main() -> int:
     return 0
 
 
+def main_no_jobs() -> int:
+    """`smoke.sh --no-jobs`: only steps that can't create a job (safe on the gemini-mode stack: 0 generations)."""
+    params = {p["ParameterKey"]: p["ParameterValue"] for p in
+              session.client("cloudformation").describe_stacks(StackName=STACK)["Stacks"][0]["Parameters"]}
+    step("stack: gemini mode with the spend caps", params.get("ImageProviderMode") == "gemini"
+         and params.get("StarterTestCredits") == "0" and params.get("MaxActiveJobsPerUser") == "3"
+         and params.get("GlobalDailyJobCap") == "150",
+         f"mode={params.get('ImageProviderMode')} starter={params.get('StarterTestCredits')} "
+         f"active={params.get('MaxActiveJobsPerUser')} daily={params.get('GlobalDailyJobCap')}")
+    status, body = api("GET", "/v1/health")
+    step("health", status == 200 and body == {"ok": True})
+    status, body = api("GET", "/v1/me")
+    step("no token → 401", status == 401 and body["error"]["code"] == "unauthorized")
+    status, body = api("GET", "/v1/me", "not-a-jwt")
+    step("bad token → 401", status == 401)
+
+    g_id, g_tok = signup_guest()
+    m = me(g_tok)
+    step("new guest starts with 0 credits (StarterTestCredits=0)", m["is_guest"] and m["total_credits"] == 0,
+         f"total={m['total_credits']}")
+    status, listed = http("GET", API + "/v1/looks")
+    text = json.dumps(listed)
+    step("/v1/looks: ids/kinds/genders/cost only, no prompts or model names", status == 200
+         and all(set(l) == {"id", "kind", "genders", "cost"} for l in listed["looks"])
+         and "prompt" not in text and "nano-banana" not in text, f"{len(listed.get('looks', []))} looks")
+    status, body = create_job(g_tok, upload(g_tok, gps_jpeg()))
+    step("job without AI consent → 403 consent_required (no job)", status == 403
+         and body["error"]["code"] == "consent_required")
+    status, body = create_job(g_tok, upload(g_tok, gps_jpeg()), look="no-such-look")
+    step("unknown look → 404 unknown_look (no job)", status == 404 and body["error"]["code"] == "unknown_look")
+    status, body = api("POST", "/v1/dev/credits", g_tok, {"purchased": 50})
+    status2, _ = api("GET", f"/v1/dev/jobs/{uuid.uuid4()}/request-shape", g_tok)
+    step("dev endpoints → 404 for a user not on the allowlist", status == 404 and status2 == 404
+         and me(g_tok)["total_credits"] == 0)
+    with db.conn().cursor() as cur:
+        cur.execute("select count(*) n from app.jobs where user_id = any(%s::uuid[])", (created_users,))
+        n = cur.fetchone()["n"]
+    step("no jobs were created by this run (0 generations)", n == 0, f"{n} job(s)")
+    api("DELETE", "/v1/account", g_tok)
+    return 0
+
+
 def cleanup_and_checks() -> None:
     with db.conn().transaction(), db.conn().cursor() as cur:
         cur.execute("delete from auth.users where id = any(%s::uuid[])", (created_users,))
@@ -335,7 +377,7 @@ def cleanup_and_checks() -> None:
 
 if __name__ == "__main__":
     try:
-        main()
+        main_no_jobs() if "--no-jobs" in sys.argv else main()
     except Exception as e:   # noqa: BLE001
         step("smoke run", False, f"stopped: {type(e).__name__}: {str(e)[:120]}")
     finally:
