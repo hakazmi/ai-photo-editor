@@ -11,7 +11,8 @@ final class CreationsUITests: XCTestCase {
 
     private func launch(_ arguments: [String]) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = arguments + ["-reduceMotion", "YES"]
+        // The guest backup banner (AuthUITests) would push rows off a small screen.
+        app.launchArguments = arguments + ["-reduceMotion", "YES", "-backupBannerDismissed"]
         app.launch()
         return app
     }

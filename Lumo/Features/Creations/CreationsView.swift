@@ -22,6 +22,8 @@ struct CreationsView: View {
     /// Ready cards whose Save to Photos is running (a second tap is ignored).
     @State private var saving: Set<UUID> = []
     @State private var savedTrigger = 0
+    /// Bumped when the backup banner is dismissed (its date lives in UserDefaults).
+    @State private var bannerDismissals = 0
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -69,6 +71,14 @@ struct CreationsView: View {
             header
                 .listRowInsets(EdgeInsets(top: 12, leading: LumoSpacing.textMargin, bottom: 8, trailing: LumoSpacing.cardMargin))
                 .plainRow()
+            if showsBackupBanner {
+                BackupBanner(onDismiss: {
+                    BackupBanner.dismiss()
+                    withAnimation(.snappy) { bannerDismissals += 1 }
+                }, onSignedIn: { toast = .signedIn }, onFailed: { toast = .signInFailed })
+                .listRowInsets(EdgeInsets(top: 4, leading: LumoSpacing.cardMargin, bottom: 8, trailing: LumoSpacing.cardMargin))
+                .plainRow()
+            }
             section(.inProgress, title: "In progress")
             section(.ready, title: "Ready to save")
             section(.history, title: "History")
@@ -86,6 +96,12 @@ struct CreationsView: View {
         .contentMargins(.bottom, 120, for: .scrollContent)
         .environment(\.defaultMinListRowHeight, 1)
         .accessibilityIdentifier("creations.list")
+    }
+
+    /// Guests only; dismissed, it comes back after 7 days.
+    private var showsBackupBanner: Bool {
+        _ = bannerDismissals
+        return BackupBanner.isVisible(isGuest: !backend.account.isSignedIn)
     }
 
     private var header: some View {

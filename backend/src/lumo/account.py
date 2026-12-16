@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import logging
 
-from . import auth, credits, db
+from . import apple, auth, credits, db
 from .auth import User
 from .errors import APIError, bad_request
 from .storage import storage
@@ -45,8 +45,11 @@ def merge(user: User, guest_token: str, *, verify=auth.verify) -> dict:
     return {"merged": True, "moved_purchased_credits": moved, "moved_jobs": moved_jobs}
 
 
-def delete(user: User) -> dict:
-    """Deletes the user's S3 objects (inputs, results, library), then the auth user (cascades to every app row)."""
+def delete(user: User, *, revoke=apple.revoke_for_user) -> dict:
+    """Revokes the user's Apple token (if any; Apple failing doesn't stop deletion), deletes their S3 objects
+    (inputs, results, library), then the auth user (cascades to every app row)."""
+    with db.conn().cursor() as cur:
+        apple_revoked = revoke(cur, user.id)
     removed = 0
     for prefix in ("inputs", "results", "library"):
         removed += storage().delete_prefix(f"{prefix}/{user.id}/")
@@ -58,4 +61,4 @@ def delete(user: User) -> dict:
             removed += 1
     with db.conn().transaction(), db.conn().cursor() as cur:
         cur.execute("delete from auth.users where id = %s", (user.id,))
-    return {"deleted": True, "objects_removed": removed}
+    return {"deleted": True, "objects_removed": removed, "apple_revoked": apple_revoked}

@@ -20,6 +20,10 @@ QUEUE_URL = os.environ.get("QUEUE_URL", "")
 SUPABASE_URL = os.environ.get("SUPABASE_URL", "").rstrip("/")   # public project URL (JWKS + issuer)
 REGION = os.environ.get("AWS_REGION", "us-east-1")
 MAX_RECEIVE_COUNT = int(os.environ.get("MAX_RECEIVE_COUNT", "3"))
+# Sign in with Apple (not secrets; the .p8 key is SSM `apple_siwa_private_key`).
+APPLE_TEAM_ID = os.environ.get("APPLE_TEAM_ID", "")
+APPLE_KEY_ID = os.environ.get("APPLE_KEY_ID", "")
+APPLE_CLIENT_ID = os.environ.get("APPLE_CLIENT_ID", "com.syarix.lumo")
 
 MAX_UPLOAD_BYTES = 8 * 1024 * 1024
 UPLOAD_URL_SECONDS = 300

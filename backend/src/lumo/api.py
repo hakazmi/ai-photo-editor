@@ -12,7 +12,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from . import account, auth, config, credits, db, jobs, library
+from . import account, apple, auth, config, credits, db, jobs, library
 from .errors import APIError
 from .storage import storage
 
@@ -129,6 +129,15 @@ class ImportIn(BaseModel):
 def import_creation(body: ImportIn, user: auth.User = Depends(current_user)):
     creation, created = library.import_creation(user, body.upload_key, body.look_id, body.created_at, body.client_id)
     return JSONResponse(status_code=201 if created else 200, content={"creation": creation, "created": created})
+
+
+class AppleCodeIn(BaseModel):
+    authorization_code: str = Field(min_length=1, max_length=2048)
+
+
+@app.post("/v1/account/apple")
+def account_apple(body: AppleCodeIn, user: auth.User = Depends(current_user)):
+    return apple.store_code(user, body.authorization_code)
 
 
 @app.post("/v1/account/linked")

@@ -38,6 +38,7 @@ extension JobStore {
     func finalizeDelete(_ id: UUID) {
         guard let pending = pendingDeletes.removeValue(forKey: id) else { return }
         if let trashed = pending.trashed { try? FileManager.default.removeItem(at: trashed) }
+        if let cloudId = pending.snapshot.cloudId { deleteFromCloud([cloudId]) }
     }
 
     /// Removes every ready and history creation with its files (no Undo); in-progress ones stay.
@@ -49,6 +50,7 @@ extension JobStore {
         }
         save()
         deleteRemote(cleared.map(\.jobId))
+        deleteFromCloud(cleared.compactMap(\.cloudId))
     }
 
     /// Asks the backend to delete stored results of these jobs (best effort, in the background).
@@ -100,7 +102,12 @@ extension JobStore {
     func removeEverything(remote: Bool = true) {
         for task in pollTasks.values { task.cancel() }
         pollTasks.removeAll()
-        if remote { deleteRemote(creations.map(\.jobId)) }
+        cloudSync?.cancel()
+        cloudSync = nil
+        if remote {
+            deleteRemote(creations.map(\.jobId))
+            deleteFromCloud(creations.compactMap(\.cloudId))
+        }
         for creation in creations { context.delete(creation) }
         save()
         files.removeAll()

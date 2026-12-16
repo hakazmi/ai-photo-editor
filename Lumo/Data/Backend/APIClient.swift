@@ -71,7 +71,7 @@ struct APIClient: Sendable {
     }
 
     private func send<T: Decodable, B: Encodable>(_ method: String, _ path: String, body: B?) async throws -> T {
-        var request = URLRequest(url: baseURL.appendingPathComponent(path))
+        var request = URLRequest(url: Self.url(baseURL, path))
         request.httpMethod = method
         request.timeoutInterval = 20
         request.setValue("application/json", forHTTPHeaderField: "Accept")
@@ -106,6 +106,14 @@ struct APIClient: Sendable {
         } catch {
             throw BackendError.network
         }
+    }
+
+    /// `path` may carry a query (`v1/creations?limit=20`); appendingPathComponent would escape the "?".
+    static func url(_ base: URL, _ path: String) -> URL {
+        guard path.contains("?") else { return base.appendingPathComponent(path) }
+        var root = base.absoluteString
+        if !root.hasSuffix("/") { root += "/" }
+        return URL(string: root + path) ?? base.appendingPathComponent(path)
     }
 
     static func errorCode(_ data: Data) -> String? {

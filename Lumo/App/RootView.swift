@@ -24,6 +24,7 @@ struct RootView: View {
     #if DEBUG
     @State private var isShowingDesignSystem = DebugLaunch.screen == .designSystem
     @State private var isShowingFilterLab = DebugLaunch.screen == .filterLab
+    @State private var isShowingKeepCredits = DebugLaunch.flag("keepCreditsSheet")
     #endif
 
     /// Live backend (staging / prod from the build config) unless the mock is asked for or the build has no config:
@@ -50,9 +51,11 @@ struct RootView: View {
             service = MockGenerationService(runningDuration: running, failure: DebugLaunch.mockFail,
                                             failNextJob: DebugLaunch.flag("failNextJob"),
                                             echoInput: DebugLaunch.flag("mockEchoPhoto"))
-            session = BackendSession(mockWith: credits)
+            session = BackendSession(mockWith: credits, signedIn: DebugLaunch.flag("signedIn"))
         }
         let jobs = JobStore(container: container, credits: credits, service: service)
+        session.jobs = jobs
+        purchases.isGuestAccount = { [weak session] in session?.account.isSignedIn == false }
         if session.isLive {
             jobs.onJobFinished = { [weak session] in Task { await session?.refreshCredits() } }
         }
@@ -80,6 +83,11 @@ struct RootView: View {
         .purchaseFlow($purchaseRoute) { _ in
             withAnimation(.easeInOut(duration: 0.3)) { isOnboarding = false }
         }
+        #if DEBUG
+        .sheet(isPresented: $isShowingKeepCredits) {
+            KeepCreditsSheet { _ in isShowingKeepCredits = false }
+        }
+        #endif
         .environment(router)
         .environment(credits)
         .environment(purchases)
@@ -125,6 +133,12 @@ struct RootView: View {
         credits.debugSet(plan: plan, daily: given?.daily, purchased: given?.purchased ?? (plan == nil ? 12 : 0), starterBought: starter)
         MockPurchaseService.setAccount(plan: plan, starterBought: starter)
         purchases.debugResetStarterOffer()
+        // Creations backup banner: visible unless `-backupBannerDismissed`.
+        if DebugLaunch.flag("backupBannerDismissed") {
+            BackupBanner.dismiss()
+        } else {
+            UserDefaults.standard.removeObject(forKey: BackupBanner.dismissedKey)
+        }
     }
     #endif
 

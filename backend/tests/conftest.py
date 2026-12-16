@@ -25,7 +25,7 @@ from lumo import db, queue, storage  # noqa: E402
 from lumo.providers import fake  # noqa: E402
 
 fake.DELAY_SECONDS = 0
-MIGRATION = ROOT.parent / "supabase" / "migrations" / "20261215000000_app_schema.sql"
+MIGRATIONS = sorted((ROOT.parent / "supabase" / "migrations").glob("*.sql"))
 PG_PORT = 55432
 PG_NAME = "lumo-unit-pg"
 
@@ -49,7 +49,8 @@ def pg():
         c.execute("create role anon; create role authenticated;")
         c.execute("create schema auth; create table auth.users (id uuid primary key, is_anonymous boolean "
                   "not null default true, email text)")
-        c.execute(MIGRATION.read_text())
+        for migration in MIGRATIONS:
+            c.execute(migration.read_text())
     db.use_dsn(dsn)
     yield dsn
     db.use_dsn(None)

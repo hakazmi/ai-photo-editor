@@ -49,4 +49,44 @@ struct LiveBackend: BackendService {
         struct Body: Encodable { let tier: String, days: Int }
         return try await client.post("v1/dev/tier", Body(tier: tier, days: days))
     }
+
+    // MARK: Account + cloud history
+
+    func sendAppleCode(_ authorizationCode: String) async throws {
+        struct Body: Encodable { let authorizationCode: String }
+        struct Stored: Decodable { let stored: Bool }
+        _ = try await client.post("v1/account/apple", Body(authorizationCode: authorizationCode), as: Stored.self)
+    }
+
+    func accountLinked() async throws {
+        struct Promoted: Decodable { let promoted: Int }
+        _ = try await client.post("v1/account/linked", APIClient.Empty(), as: Promoted.self)
+    }
+
+    func mergeGuest(token: String) async throws {
+        struct Body: Encodable { let guestToken: String }
+        struct Merged: Decodable { let merged: Bool }
+        _ = try await client.post("v1/account/merge", Body(guestToken: token), as: Merged.self)
+    }
+
+    func listCreations(cursor: String?, limit: Int) async throws -> CloudCreationsPage {
+        var path = "v1/creations?limit=\(limit)"
+        if let cursor, let escaped = cursor.addingPercentEncoding(withAllowedCharacters: .alphanumerics) {
+            path += "&cursor=\(escaped)"
+        }
+        return try await client.get(path)
+    }
+
+    func deleteCreation(_ id: String) async throws {
+        struct Deleted: Decodable { let deleted: Bool }
+        _ = try await client.delete("v1/creations/\(id)", as: Deleted.self)
+    }
+
+    func importCreation(uploadKey: String, lookId: String, createdAt: Date, clientId: String) async throws -> CloudCreation {
+        struct Body: Encodable { let uploadKey, lookId, createdAt, clientId: String }
+        struct Imported: Decodable { let creation: CloudCreation }
+        let when = ISO8601DateFormatter().string(from: createdAt)
+        let body = Body(uploadKey: uploadKey, lookId: lookId, createdAt: when, clientId: clientId)
+        return try await client.post("v1/creations/import", body, as: Imported.self).creation
+    }
 }

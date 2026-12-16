@@ -1,47 +1,5 @@
 import SwiftUI
 
-/// "Guest · Saved on this phone only" with sign-in buttons (sign-in arrives with the backend).
-struct GuestCard: View {
-    let onSignIn: (AuthProvider) -> Void
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 14) {
-                Image(systemName: "person")
-                    .font(.system(size: 22, weight: .regular))
-                    .foregroundStyle(LumoColor.textPrimary)
-                    .frame(width: 54, height: 54)
-                    .glassBackground(in: Circle(), strong: true)
-                    .overlay(Circle().strokeBorder(LumoColor.glassStroke, lineWidth: 1))
-                VStack(alignment: .leading, spacing: 3) {
-                    Text("Guest")
-                        .lumoStyle(.sectionTitle)
-                        .foregroundStyle(LumoColor.textPrimary)
-                    Text("Saved on this phone only")
-                        .lumoStyle(.bodyLarge)
-                        .foregroundStyle(LumoColor.textSecondary)
-                }
-            }
-            .accessibilityElement(children: .combine)
-            .accessibilityIdentifier("profile.guest")
-            Text("Sign in to keep your credits, plan and creation history if you change or reset your phone.")
-                .lumoStyle(.bodyLarge)
-                .foregroundStyle(LumoColor.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 14)
-            VStack(spacing: 14) {
-                WhiteButton(title: "Continue with Apple", systemImage: "apple.logo", height: 48) { onSignIn(.apple) }
-                    .accessibilityIdentifier("profile.apple")
-                GlassButton(title: "Continue with Google", height: 48) { onSignIn(.google) }
-                    .accessibilityIdentifier("profile.google")
-            }
-            .padding(.top, 18)
-        }
-        .padding(18)
-        .glassBackground(cornerRadius: LumoRadius.card)
-    }
-}
-
 /// "Credits left today": daily + purchased, the breakdown, the plan, and Get more.
 struct CreditsCard: View {
     let onGetMore: () -> Void

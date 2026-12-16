@@ -150,6 +150,44 @@ actor FakeBackend: BackendService {
     func job(_ id: String) async throws -> JobState { JobState(jobId: id, status: "queued") }
     func deleteAccount() async throws { deleted += 1 }
 
+    // Account + cloud history
+    private(set) var appleCodes: [String] = []
+    private(set) var linkedCalls = 0
+    private(set) var mergedTokens: [String] = []
+    private(set) var importCalls: [String] = []
+    private(set) var deletedCreations: [String] = []
+    private(set) var listCalls = 0
+    /// The cloud history, newest first.
+    var cloud: [CloudCreation] = []
+
+    func addCloud(_ creation: CloudCreation) { cloud.insert(creation, at: 0) }
+    func removeCloud(_ id: String) { cloud.removeAll { $0.id == id } }
+
+    func sendAppleCode(_ authorizationCode: String) async throws { appleCodes.append(authorizationCode) }
+    func accountLinked() async throws { linkedCalls += 1 }
+    func mergeGuest(token: String) async throws { mergedTokens.append(token) }
+    func listCreations(cursor: String?, limit: Int) async throws -> CloudCreationsPage {
+        listCalls += 1
+        let start = cursor.flatMap(Int.init) ?? 0
+        let end = min(cloud.count, start + limit)
+        let page = start < end ? Array(cloud[start..<end]) : []
+        return CloudCreationsPage(creations: page, nextCursor: end < cloud.count ? String(end) : nil)
+    }
+    func deleteCreation(_ id: String) async throws {
+        deletedCreations.append(id)
+        removeCloud(id)
+    }
+    /// Idempotent by client id, like the server.
+    func importCreation(uploadKey: String, lookId: String, createdAt: Date, clientId: String) async throws -> CloudCreation {
+        importCalls.append(clientId)
+        if let existing = cloud.first(where: { $0.clientId == clientId }) { return existing }
+        let creation = CloudCreation(id: "c-\(cloud.count + 1)", lookId: lookId, jobId: nil, clientId: clientId, width: 10,
+                                     height: 10, createdAt: ISO8601DateFormatter().string(from: createdAt),
+                                     url: "https://s3.example/\(clientId).jpg")
+        addCloud(creation)
+        return creation
+    }
+
     func devSetCredits(purchased: Int?, daily: Int?, starterPackUsed: Bool?) async throws -> MeResponse {
         if let purchased { me.purchasedCredits = purchased }
         if let daily { me.dailyCredits = daily }

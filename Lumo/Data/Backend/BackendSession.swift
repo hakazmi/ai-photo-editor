@@ -2,42 +2,63 @@ import Auth
 import Foundation
 import Observation
 
-/// The connection to the Lumo backend, in the environment of every screen.
-/// - Live: a Supabase anonymous guest (session in the Keychain, tokens refreshed by the SDK; no login screen),
-///   `GET /v1/me` into the `CreditStore`, Delete account. Signing in can fail (offline): the app still opens, AI
-///   actions show "Can't connect" with Try again, the Filters / Adjust editor works as before.
-/// - Mock (UI tests, previews, `-useMockBackend`, no backend config): always connected, nothing leaves the phone.
+/// The connection to the Lumo backend and the account, in the environment of every screen.
+/// - Live: a Supabase anonymous guest (session in the Keychain, tokens refreshed by the SDK; no login screen), who
+///   can link Sign in with Apple (`BackendSession+Account.swift`); `GET /v1/me` into the `CreditStore`; cloud
+///   history for signed-in users. Signing in can fail (offline): the app still opens, AI actions show "Can't
+///   connect" with Try again, the Filters / Adjust editor works as before.
+/// - Mock (UI tests, previews, `-useMockBackend`, no backend config): always connected, a `MockIdentity`, nothing
+///   leaves the phone.
 @MainActor
 @Observable
 final class BackendSession {
     enum State: Equatable { case connecting, connected, offline }
 
+    /// Who is using the app.
+    enum Account: Equatable {
+        case guest
+        case apple(name: String?, email: String?)
+
+        var isSignedIn: Bool { self != .guest }
+    }
+
     private(set) var state: State
+    var account: Account = .guest
+    /// A sign-in is running (buttons show progress).
+    var isSigningIn = false
     let isLive: Bool
 
     @ObservationIgnored let backend: BackendService?
-    @ObservationIgnored private let auth: AuthClient?
-    @ObservationIgnored private let credits: CreditStore
+    @ObservationIgnored let identity: IdentityProvider
+    @ObservationIgnored let appleChecker: AppleCredentialChecker
+    @ObservationIgnored let defaults: UserDefaults?
+    @ObservationIgnored let credits: CreditStore
+    /// Creations (cloud cache, import, clearing on sign-out). Set by the app shell.
+    @ObservationIgnored weak var jobs: JobStore?
     /// The credit store this session reconciles.
     var creditStore: CreditStore { credits }
     @ObservationIgnored private var connectTask: Task<Void, Never>?
 
-    /// Mock world.
-    init(mockWith credits: CreditStore) {
-        self.credits = credits
-        backend = nil
-        auth = nil
-        isLive = false
-        state = .connected
+    static let appleUserKey = "account.appleUserId"
+
+    /// Mock world (`-signedIn` starts signed in with a sample Apple account).
+    convenience init(mockWith credits: CreditStore, signedIn: Bool = false) {
+        let user = signedIn ? MockIdentity.sampleAppleUser : IdentityUser(id: "mock-guest", isAnonymous: true)
+        self.init(identity: MockIdentity(user: user), backend: nil, credits: credits, defaults: nil,
+                  appleChecker: MockAppleChecker())
+        account = Self.account(for: user)
     }
 
-    /// Live world: `auth` signs in, `backend` calls the API with its tokens.
-    init(auth: AuthClient, backend: BackendService, credits: CreditStore) {
-        self.auth = auth
+    /// `backend` nil = the mock world (always connected).
+    init(identity: IdentityProvider, backend: BackendService?, credits: CreditStore, defaults: UserDefaults? = .standard,
+         appleChecker: AppleCredentialChecker = LiveAppleCredentialChecker()) {
+        self.identity = identity
         self.backend = backend
         self.credits = credits
-        isLive = true
-        state = .connecting
+        self.defaults = defaults
+        self.appleChecker = appleChecker
+        isLive = backend != nil
+        state = backend == nil ? .connected : .connecting
     }
 
     /// The live session from `AppConfig` (nil when the build has no backend config). `ephemeral` keeps the guest
@@ -49,8 +70,10 @@ final class BackendSession {
                               headers: ["apikey": AppConfig.supabaseAnonKey],
                               localStorage: ephemeral ? MemoryAuthStorage() : KeychainLocalStorage() as any AuthLocalStorage,
                               emitLocalSessionAsInitialSession: true)
-        let client = APIClient(baseURL: api) { try await auth.session.accessToken }
-        return BackendSession(auth: auth, backend: LiveBackend(client: client), credits: credits)
+        let identity = SupabaseIdentity(auth: auth)
+        let client = APIClient(baseURL: api) { try await identity.accessToken() }
+        return BackendSession(identity: identity, backend: LiveBackend(client: client), credits: credits,
+                              defaults: ephemeral ? nil : .standard)
     }
 
     /// AI actions are possible (signed in and the server answered recently).
@@ -58,9 +81,9 @@ final class BackendSession {
 
     // MARK: Connecting
 
-    /// Launch, foreground, Try again: signs in (anonymously, first launch only) and reloads the balance.
+    /// Launch, foreground, Try again: signs in (anonymously, first launch only), checks the Apple credential,
+    /// reloads the balance and (signed in) the cloud history.
     func connect() async {
-        guard isLive else { return }
         if let connectTask { return await connectTask.value }
         let task = Task { await self.performConnect() }
         connectTask = task
@@ -68,17 +91,29 @@ final class BackendSession {
         connectTask = nil
     }
 
-    private func performConnect() async {
-        guard let auth else { return }
-        if state != .connected { state = .connecting }
+    func performConnect() async {
+        if isLive, state != .connected { state = .connecting }
         do {
-            if auth.currentSession == nil { _ = try await auth.signInAnonymously() }
-            _ = try await auth.session   // refreshes an expired token
+            if await identity.currentUser() == nil { try await identity.signInAnonymously() }
+            if isLive { _ = try await identity.accessToken() }   // refreshes an expired token
         } catch {
             state = .offline
             return
         }
+        await updateAccount()
+        if await signOutIfAppleRevoked() { return }
         await refreshCredits()
+        await syncCloud()
+    }
+
+    func updateAccount() async {
+        account = Self.account(for: await identity.currentUser())
+        jobs?.cloud = account.isSignedIn ? backend : nil
+    }
+
+    static func account(for user: IdentityUser?) -> Account {
+        guard let user, !user.isAnonymous else { return .guest }
+        return .apple(name: user.fullName, email: user.email)
     }
 
     /// `GET /v1/me` → the credit store. A failure marks the app offline (pending jobs keep retrying).
@@ -95,20 +130,40 @@ final class BackendSession {
         }
     }
 
-    // MARK: Account
+    /// Signed in: the cloud history into the local cache (best effort; the next connect retries).
+    func syncCloud() async {
+        guard account.isSignedIn, let backend, let jobs else { return }
+        try? await jobs.syncCloud(backend)
+    }
 
-    /// Delete account: the server deletes the user and their stored files; this phone drops every creation and
-    /// pending job, signs out and starts a new guest. Throws when the server couldn't delete (nothing local changes).
+    // MARK: Delete account
+
+    /// Delete account: the server revokes Apple, deletes the user and their stored files; this phone drops every
+    /// creation and pending job, signs out and starts a new guest. Throws when the server couldn't delete (nothing
+    /// local changes).
     func deleteAccount(jobs: JobStore) async throws {
         if let backend {
             try await backend.deleteAccount()
         }
         jobs.removeEverything(remote: false)
-        guard let auth else { return }
-        try? await auth.signOut(scope: .local)
-        state = .connecting
+        await resetToGuest()
+    }
+
+    /// Signs out locally and starts a new anonymous guest.
+    func resetToGuest() async {
+        await identity.signOut()
+        defaults?.removeObject(forKey: Self.appleUserKey)
+        jobs?.cloud = nil
+        account = .guest
+        if isLive { state = .connecting }
         await performConnect()
     }
+}
+
+/// Mock world: Apple never revokes.
+struct MockAppleChecker: AppleCredentialChecker {
+    var revoked = false
+    func isRevoked(userId: String) async -> Bool { revoked }
 }
 
 /// Session storage that forgets everything when the process ends (tests).

@@ -13,8 +13,6 @@ struct ProfileView: View {
     @Environment(BackendSession.self) private var backend
     @Query(sort: \Creation.createdAt, order: .reverse) private var creations: [Creation]
 
-    var auth: AuthService = MockAuthService()
-
     @State private var toast: ToastMessage?
     @State private var page: WebPage?
     @State private var purchaseRoute: PurchaseRoute?
@@ -22,6 +20,7 @@ struct ProfileView: View {
     @State private var isShowingDelete = DebugLaunch.flag("deleteSheet")
     @State private var isShowingDeleteAccount = DebugLaunch.flag("deleteAccountSheet")
     @State private var isDeletingAccount = false
+    @State private var isShowingSignOut = DebugLaunch.flag("signOutSheet")
 
     var body: some View {
         ScrollView {
@@ -37,7 +36,14 @@ struct ProfileView: View {
                 }
                 .padding(.bottom, 6)
 
-                GuestCard { provider in signIn(provider) }
+                switch backend.account {
+                case .guest:
+                    GuestCard { outcome in
+                        if outcome == .signedIn { toast = .signedIn } else if outcome == .failed { toast = .signInFailed }
+                    }
+                case .apple(let name, let email):
+                    SignedInCard(name: name, email: email) { isShowingSignOut = true }
+                }
                 CreditsCard(onGetMore: { purchaseRoute = credits.gateRoute })
                 if !creations.isEmpty {
                     RecentCreationsSection(creations: Array(creations.prefix(3))) {
@@ -85,15 +91,17 @@ struct ProfileView: View {
             DeleteAccountSheet(isDeleting: isDeletingAccount, onDelete: deleteAccount,
                                onCancel: { isShowingDeleteAccount = false })
         }
+        .sheet(isPresented: $isShowingSignOut) {
+            SignOutSheet(onSignOut: signOut, onCancel: { isShowingSignOut = false })
+        }
     }
 
-    private func signIn(_ provider: AuthProvider) {
+    /// Sign out: this phone's copy of the cloud creations and pending jobs go, then a new guest starts.
+    private func signOut() {
+        isShowingSignOut = false
         Task {
-            do {
-                try await auth.signIn(with: provider)
-            } catch {
-                toast = ToastMessage(text: error.localizedDescription, systemImage: "clock")
-            }
+            await backend.signOut()
+            toast = ToastMessage(text: "Signed out", systemImage: "checkmark.circle.fill")
         }
     }
 

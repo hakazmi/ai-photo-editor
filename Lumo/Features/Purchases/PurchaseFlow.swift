@@ -30,14 +30,17 @@ private struct PurchaseFlowModifier: ViewModifier {
     let onClose: (Bool) -> Void
     /// "Or get daily credits with Pro": the paywall opens once the packs sheet is gone.
     @State private var opensPaywallNext = false
+    /// "Keep your credits safe" (a guest just bought credits); opens once the purchase screen is gone.
+    @State private var showsKeepCredits = false
+    @Environment(PurchaseStore.self) private var purchases
 
     func body(content: Content) -> some View {
         content
-            .fullScreenCover(isPresented: binding(for: [.paywall, .starter])) {
+            .fullScreenCover(isPresented: binding(for: [.paywall, .starter]), onDismiss: offerSignIn) {
                 PaywallView(onClose: { purchased in finish(purchased) }, showsStarterImmediately: route == .starter)
             }
             .sheet(isPresented: binding(for: [.packs]), onDismiss: {
-                guard opensPaywallNext else { return }
+                guard opensPaywallNext else { return offerSignIn() }
                 opensPaywallNext = false
                 route = .paywall
             }) {
@@ -46,6 +49,15 @@ private struct PurchaseFlowModifier: ViewModifier {
                     route = nil
                 })
             }
+            .sheet(isPresented: $showsKeepCredits) {
+                KeepCreditsSheet { _ in showsKeepCredits = false }
+            }
+    }
+
+    private func offerSignIn() {
+        guard purchases.signInPromptPending else { return }
+        purchases.signInPromptPending = false
+        showsKeepCredits = true
     }
 
     private func finish(_ purchased: Bool) {

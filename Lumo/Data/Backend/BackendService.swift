@@ -14,6 +14,38 @@ protocol BackendService: Sendable {
     /// Dev endpoints (TestMode): stand in for purchases until payments.
     func devSetCredits(purchased: Int?, daily: Int?, starterPackUsed: Bool?) async throws -> MeResponse
     func devSetTier(_ tier: String, days: Int) async throws -> MeResponse
+
+    // Sign in with Apple + cloud history (signed-in users).
+    /// `POST /v1/account/apple`: Apple's one-time authorization code; the server keeps the refresh token so it can
+    /// revoke it when the account is deleted.
+    func sendAppleCode(_ authorizationCode: String) async throws
+    /// `POST /v1/account/linked`: recent results of this (just linked) account become cloud creations.
+    func accountLinked() async throws
+    /// `POST /v1/account/merge`: moves a guest's credits and jobs into the signed-in account.
+    func mergeGuest(token: String) async throws
+    func listCreations(cursor: String?, limit: Int) async throws -> CloudCreationsPage
+    func deleteCreation(_ id: String) async throws
+    /// `POST /v1/creations/import` (idempotent by `clientId` = the local Creation id).
+    func importCreation(uploadKey: String, lookId: String, createdAt: Date, clientId: String) async throws -> CloudCreation
+}
+
+/// One cloud creation (`GET /v1/creations`). `url` is presigned for an hour: use it right away, never store it.
+struct CloudCreation: Codable, Equatable, Sendable {
+    var id: String
+    var lookId: String
+    var jobId: String?
+    var clientId: String?
+    var width: Int?
+    var height: Int?
+    var createdAt: String
+    var url: String
+
+    var created: Date? { MeResponse.parseDate(createdAt) }
+}
+
+struct CloudCreationsPage: Codable, Equatable, Sendable {
+    var creations: [CloudCreation]
+    var nextCursor: String?
 }
 
 /// `GET /v1/me`.

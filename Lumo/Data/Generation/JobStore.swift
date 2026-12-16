@@ -43,6 +43,10 @@ final class JobStore {
     @ObservationIgnored var processingSince: [UUID: Date] = [:]
     /// Called after a job finishes or fails (the live app reconciles credits with `/v1/me`).
     @ObservationIgnored var onJobFinished: (@MainActor () -> Void)?
+    /// Set while signed in with Apple: Creations mirror the cloud history (`JobStore+Cloud.swift`); nil = guest,
+    /// local-only history.
+    @ObservationIgnored var cloud: BackendService?
+    @ObservationIgnored var cloudSync: Task<Void, Never>?
 
     struct PendingDelete {
         let snapshot: CreationSnapshot
@@ -159,6 +163,7 @@ final class JobStore {
         save()
         await downloadResult(id)
         onJobFinished?()
+        if let cloud { scheduleCloudSync(cloud) }   // the server added it to the cloud history: link it (no duplicate)
     }
 
     /// Fetches the result into after.jpg. A failed download asks the job for a fresh result URL (signed URLs

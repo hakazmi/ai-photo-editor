@@ -15,6 +15,11 @@ final class PurchaseStore {
     @ObservationIgnored private let defaults: UserDefaults?
     /// Live backend: reloads the balance from the server (`/v1/me`) after every purchase and on refresh.
     @ObservationIgnored var reconcile: (@MainActor () async -> Void)?
+    /// True while the account is a guest (set by the app from `BackendSession`).
+    @ObservationIgnored var isGuestAccount: @MainActor () -> Bool = { false }
+    /// A guest just bought credits (a pack or the starter pack): "Keep your credits safe" shows once the purchase
+    /// screen closes. Set once per purchase, cleared when it shows.
+    var signInPromptPending = false
     static let starterOfferKey = "paywall.starterOfferShown"
 
     init(service: PurchaseService, credits: CreditStore, defaults: UserDefaults? = .standard) {
@@ -59,6 +64,7 @@ final class PurchaseStore {
         case .credits(let count, let offeredOnce):
             credits.addPurchased(count)
             if offeredOnce { credits.markStarterBought() }
+            if isGuestAccount() { signInPromptPending = true }
         }
         await reconcile?()
         return true
@@ -79,23 +85,4 @@ final class PurchaseStore {
         defaults?.set(shown, forKey: Self.starterOfferKey)
     }
     #endif
-}
-
-/// Sign in (later: Apple / Google through the backend). The mock always answers "not yet".
-protocol AuthService: Sendable {
-    func signIn(with provider: AuthProvider) async throws
-}
-
-enum AuthProvider: String, Sendable { case apple, google }
-
-enum AuthError: LocalizedError {
-    case notAvailableYet
-
-    var errorDescription: String? { "Sign-in arrives in the next update" }
-}
-
-struct MockAuthService: AuthService {
-    func signIn(with provider: AuthProvider) async throws {
-        throw AuthError.notAvailableYet
-    }
 }

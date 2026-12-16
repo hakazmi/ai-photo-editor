@@ -40,6 +40,8 @@ final class Creation {
     var resultURL: String?
     /// Made once per generation and sent with every submit attempt, so a retry never charges twice.
     var idempotencyKey: String = ""
+    /// The server's creation id once it's in the signed-in user's cloud history (nil for guests / not uploaded).
+    var cloudId: String?
 
     init(id: UUID = UUID(), jobId: String, lookId: String, lookName: String, lookKind: LookType, gender: LookGender,
          createdAt: Date, status: CreationStatus = .queued, stage: String = "", progress: Double = 0,
@@ -91,20 +93,22 @@ struct CreationSnapshot {
     let id: UUID, jobId: String, lookId: String, lookName: String, lookKind: LookType, gender: LookGender
     let createdAt: Date, completedAt: Date?, status: CreationStatus, stage: String, progress: Double
     let beforePath: String?, afterPath: String?, seen: Bool, savedToPhotos: Bool, creditsSpent: Int
-    let failureReason: FailureReason?, resultURL: String?
+    let failureReason: FailureReason?, resultURL: String?, cloudId: String?
 
     init(_ c: Creation) {
         id = c.id; jobId = c.jobId; lookId = c.lookId; lookName = c.lookName; lookKind = c.lookKind; gender = c.gender
         createdAt = c.createdAt; completedAt = c.completedAt; status = c.status; stage = c.stage; progress = c.progress
         beforePath = c.beforePath; afterPath = c.afterPath; seen = c.seen; savedToPhotos = c.savedToPhotos
-        creditsSpent = c.creditsSpent; failureReason = c.failure; resultURL = c.resultURL
+        creditsSpent = c.creditsSpent; failureReason = c.failure; resultURL = c.resultURL; cloudId = c.cloudId
     }
 
     func makeCreation() -> Creation {
-        Creation(id: id, jobId: jobId, lookId: lookId, lookName: lookName, lookKind: lookKind, gender: gender,
+        let creation = Creation(id: id, jobId: jobId, lookId: lookId, lookName: lookName, lookKind: lookKind, gender: gender,
                  createdAt: createdAt, status: status, stage: stage, progress: progress, beforePath: beforePath,
                  afterPath: afterPath, seen: seen, savedToPhotos: savedToPhotos, creditsSpent: creditsSpent,
                  failureReason: failureReason, completedAt: completedAt, resultURL: resultURL)
+        creation.cloudId = cloudId
+        return creation
     }
 }
 

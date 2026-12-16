@@ -151,7 +151,8 @@ Only UI tests: add `-only-testing:LumoUITests`. UI tests find views by accessibi
 `creation.retry`, `creation.save`, `creations.clearAll`, `clear.title|confirm|cancel`, `creations.empty`, `creations.browse`; the Creations tab
 button's value is "<n> new"; Step 8: `onboarding.title|continue|legal`, `paywall.title|close|continue|finePrint|restore`,
 `paywall.plan.plus|gold`, `starter.title|buy|noThanks`, `packs.title|buy|pro`, `packs.<productId>`, `confirm.credits`,
-`profile.close|guest|apple|google|balance|breakdown|plan|getMore|recent|seeAll|privacyNote|version`, `profile.deleteAccount`, `deleteAccount.title|confirm|cancel`, `failure.title|message|retry|getCredits`, `profile.<settings row>`
+`profile.close|guest|apple|account|signedInWith|signOut|balance|breakdown|plan|getMore|recent|seeAll|privacyNote|version`, `profile.deleteAccount`,
+`signOut.title|confirm|cancel`, `keepCredits.title|apple|notNow`, `creations.backupBanner`, `creations.backupBanner.dismiss|signIn`, `deleteAccount.title|confirm|cancel`, `failure.title|message|retry|getCredits`, `profile.<settings row>`
 (`restore`, `manageSubscription`, `support`, `privacy`, `terms`, `deleteData`), `delete.title|confirm|cancel`).
 Don't put an identifier on a screen's root container: it overrides its children's. Keep them when refactoring.
 Grid cards expose `accessibilityValue` "before"/"after".
@@ -257,7 +258,9 @@ Never require a physical device for a step unless the prompt says so.
   `EditorLayoutUITests` prints `PHOTO_AREA` (≥ 56% of the screen on iPhone 17).
 - Purchases flags (any `-screen` launch starts from a fixed ledger: no plan, 12 purchased credits, Starter offer not shown):
   `-plan none|plus|gold` (renews in 6 days), `-credits daily=3,purchased=4` (or `-credits <n>` = n purchased),
-  `-starterBought`, `-purchaseFails`, `-purchaseCancels`, `-resetOnboarding` (first launch again; other `-screen` launches
+  `-starterBought`, `-purchaseFails`, `-purchaseCancels`, `-signedIn` (mock world starts signed in with Apple, "Alex Morgan"),
+  `-mockAppleSignIn` (the Apple button signs in with a mock account; UI tests), `-keepCreditsSheet`, `-signOutSheet`,
+  `-backupBannerDismissed` (any `-screen` launch otherwise shows the Creations backup banner to guests), `-resetOnboarding` (first launch again; other `-screen` launches
   skip onboarding), `-deleteSheet` (Profile with Delete my data open), `-deleteAccountSheet` (Delete account open). Plain launches use the stored ledger.
 - Creations flags: `-seedCreations` (wipes, then seeds), `-resetCreations` (no creations), `-clearSheet` (Clear all sheet open),
   `-failNextJob` (the next mock job fails), `-mockDuration <s>` (mock job length; relaunch tests). UI tests that save to
@@ -273,6 +276,19 @@ Never require a physical device for a step unless the prompt says so.
   Jobs: idempotency key made once per creation; offline submits retry with the same key ("Waiting for connection");
   polling 2s for 20s, then 4s, up to 3 min (then the job stays pending; launch / foreground `resumePending()`).
   AI actions check `backend.whenConnected` ("Can't connect · Try again" toast). Upload JPEG ≤ 2048px, no metadata.
+- Sign in with Apple (B3b, `Lumo/Data/Account/Identity.swift`, `BackendSession+Account.swift`,
+  `Lumo/Features/Account/`): Apple's `SignInWithAppleButton` (white), nonce SHA-256 in the request / raw to Supabase.
+  Guest → `linkIdentityWithIdToken` (same user id) → name into user metadata → `POST /v1/account/apple` (code; the
+  server keeps the refresh token for revocation) → `account/linked` → cloud sync + import → `/v1/me`. Apple ID already
+  owned → `signInWithIdToken` (asks Apple again if the token is stale) → `account/merge` with the guest token.
+  Launch checks `getCredentialState` for `account.appleUserId`; revoked → new guest, cloud cache cleared. Sign out
+  (Profile, sheet) clears the local copy → new guest. `IdentityProvider` = `SupabaseIdentity` / `MockIdentity`.
+  Prompts: "Keep your credits safe" after a guest buys credits (`PurchaseStore.signInPromptPending`, shown by
+  `.purchaseFlow`), Creations backup banner (guests, returns 7 days after dismiss). Entitlement via `project.yml`.
+- Cloud history (`JobStore+Cloud.swift`, signed in only: `JobStore.cloud`): SwiftData is the cache keyed by
+  `Creation.cloudId`; sync matches cloud id → job id → client id (no duplicates), caches after.jpg, drops records
+  deleted elsewhere; presigned URLs never stored. Import: `POST /v1/creations/import`, client_id = local id
+  (lowercased). Delete / Clear all call `DELETE /v1/creations/{id}` (after the Undo window).
 - Live end-to-end test (staging, fake provider; creates and deletes guests): scheme `LumoLive` (target
   `LumoLiveTests`), never in the Lumo scheme:
   `xcodebuild test -project Lumo.xcodeproj -scheme LumoLive -destination 'platform=iOS Simulator,name=iPhone 17' -derivedDataPath build/DerivedData`

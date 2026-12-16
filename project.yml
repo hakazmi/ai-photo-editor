@@ -64,6 +64,12 @@ targets:
         # LUT PNGs must reach the bundle byte-for-byte (no pngcrush premultiplication).
         COMPRESS_PNG_FILES: NO
         STRIP_PNG_TEXT: NO
+    # Sign in with Apple (B3b). XcodeGen writes the file and sets CODE_SIGN_ENTITLEMENTS; no other signing settings.
+    entitlements:
+      path: Lumo/Resources/Lumo.entitlements
+      properties:
+        com.apple.developer.applesignin:
+          - Default
     info:
       path: Lumo/Resources/Info.plist
       properties:
