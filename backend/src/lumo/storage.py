@@ -1,4 +1,5 @@
-"""S3 (one private bucket): inputs/ and results/ expire after 1 day, library/ is kept. Tests swap in a fake."""
+"""S3 (one private bucket): inputs/ (deleted when the job ends; 3-day lifecycle backup) and results/ (3-day lifecycle);
+library/ (cloud library, off) has no rule. Tests swap in a fake."""
 from __future__ import annotations
 
 from . import config
@@ -45,6 +46,11 @@ class S3Storage:
 
     def delete(self, key: str) -> None:
         self.s3.delete_object(Bucket=self.bucket, Key=key)
+
+    def keys(self, prefix: str) -> list[str]:
+        paginator = self.s3.get_paginator("list_objects_v2")
+        return [o["Key"] for page in paginator.paginate(Bucket=self.bucket, Prefix=prefix)
+                for o in page.get("Contents", [])]
 
     def delete_prefix(self, prefix: str) -> int:
         deleted = 0

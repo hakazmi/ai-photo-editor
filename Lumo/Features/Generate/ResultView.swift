@@ -8,6 +8,7 @@ struct ResultView: View {
     @Environment(AppRouter.self) private var router
     @Environment(CreditStore.self) private var credits
     @Environment(BackendSession.self) private var backend
+    @Environment(AIConsent.self) private var consent
     @Environment(JobStore.self) private var jobs
     @Environment(\.openURL) private var openURL
 
@@ -17,6 +18,8 @@ struct ResultView: View {
     @State private var isSaving = false
     @State private var savedTrigger = 0
     @State private var purchaseRoute: PurchaseRoute?
+    /// "Saved in Lumo. Tap Save…": only on the first Result screen ever (marked shown when it appears).
+    @State private var showsSavedHint = !ResultSavedHint.wasShown
     @GestureState private var isComparing = false
 
     var body: some View {
@@ -29,6 +32,14 @@ struct ResultView: View {
                 .padding(.top, 12)
 
             Spacer(minLength: 0)
+
+            if showsSavedHint, !creation.savedToPhotos {
+                ResultSavedHint { withAnimation(.snappy) { showsSavedHint = false } }
+                    .padding(.horizontal, 16)
+                    .padding(.top, 14)
+                    .transition(.opacity)
+                    .onAppear { ResultSavedHint.markShown() }
+            }
 
             HStack(spacing: 12) {
                 WhiteButton(title: creation.savedToPhotos ? "Saved" : "Save",
@@ -169,12 +180,53 @@ struct ResultView: View {
     }
 
     private func regenerate() {
+        guard consent.isGiven else { return consent.whenGiven(regenerate) }
         guard backend.canUseAI else { return backend.whenConnected(toast: $toast, regenerate) }
         guard credits.canAfford else { purchaseRoute = credits.gateRoute; return }
         do {
-            if let id = try jobs.regenerate(creation.id) { router.replaceTop(with: .job(id)) }
+            if let id = try jobs.regenerate(creation.id) {
+                router.replaceTop(with: .job(id))
+            } else {
+                toast = .originalMissing
+            }
         } catch {
             purchaseRoute = credits.gateRoute
         }
+    }
+}
+
+/// One-time hint on the first Result screen: the result is already in Lumo; Save puts it in Photos too.
+struct ResultSavedHint: View {
+    let onDismiss: () -> Void
+
+    static let shownKey = "result.savedHintShown"
+    static var wasShown: Bool { UserDefaults.standard.bool(forKey: shownKey) }
+    static func markShown() { UserDefaults.standard.set(true, forKey: shownKey) }
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "checkmark.circle.fill")
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(LumoColor.success)
+            Text("Saved in Lumo. Tap Save to keep it in Photos too.")
+                .lumoStyle(.subhead)
+                .foregroundStyle(LumoColor.textSecondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("result.savedHint")
+            Button(action: onDismiss) {
+                Image(systemName: "xmark")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(LumoColor.textSecondary)
+                    .frame(width: LumoMetrics.minTapTarget, height: 32)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(PressableButtonStyle())
+            .accessibilityLabel("Dismiss")
+            .accessibilityIdentifier("result.savedHint.dismiss")
+        }
+        .padding(.leading, 14)
+        .padding(.vertical, 6)
+        .glassBackground(in: Capsule(style: .continuous))
     }
 }

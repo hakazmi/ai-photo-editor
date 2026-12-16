@@ -77,6 +77,9 @@ struct AppleSignInButton: View {
 extension ToastMessage {
     static let signInFailed = ToastMessage(text: "Couldn't sign in. Try again.", systemImage: "exclamationmark.circle")
     static let signedIn = ToastMessage(text: "Signed in with Apple", systemImage: "checkmark.circle.fill")
+    /// Regenerate / Try again on a creation whose original photo isn't on this phone (e.g. recovered after a reinstall).
+    static let originalMissing = ToastMessage(text: "The original photo isn't on this phone. Start a new look instead.",
+                                              systemImage: "photo")
 }
 
 /// Shows Apple's sheet without a button (the "ask Apple again" step of the merge path).

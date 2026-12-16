@@ -14,7 +14,7 @@ struct KeepCreditsSheet: View {
                 .lumoStyle(.title)
                 .foregroundStyle(LumoColor.textPrimary)
                 .accessibilityIdentifier("keepCredits.title")
-            Text("Sign in with Apple so your credits, plan and creations stay with you if you change or reset your phone.")
+            Text("Sign in with Apple so your credits and plan stay with you if you change or reset your phone.")
                 .lumoStyle(.body)
                 .foregroundStyle(LumoColor.textSecondary)
                 .multilineTextAlignment(.center)
@@ -42,6 +42,65 @@ struct KeepCreditsSheet: View {
     }
 }
 
+/// Supabase says the session is gone for good and the account has purchased credits (or is an Apple account):
+/// sign in with Apple, or dismiss (only then a new guest starts).
+struct SessionExpiredSheet: View {
+    let onNotNow: () -> Void
+
+    @State private var failed = false
+
+    var body: some View {
+        VStack(spacing: 12) {
+            SheetIcon(systemImage: "person.crop.circle.badge.clock")
+                .padding(.bottom, 6)
+            Text("Your session expired")
+                .lumoStyle(.title)
+                .foregroundStyle(LumoColor.textPrimary)
+                .accessibilityIdentifier("sessionExpired.title")
+            Text("Sign in with Apple to keep your credits.")
+                .lumoStyle(.body)
+                .foregroundStyle(LumoColor.textSecondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.bottom, 8)
+            AppleSignInButton(identifier: "sessionExpired.apple") { outcome in
+                if outcome == .failed { failed = true }
+            }
+            GlassButton(title: "Not now", action: onNotNow)
+                .accessibilityIdentifier("sessionExpired.notNow")
+            if failed {
+                Text("Couldn't sign in. Try again.")
+                    .lumoStyle(.subhead)
+                    .foregroundStyle(LumoColor.destructiveText)
+            }
+        }
+        .padding(.horizontal, LumoSpacing.textMargin)
+        .padding(.top, 34)
+        .frame(maxHeight: .infinity, alignment: .top)
+        .lumoSheet(height: failed ? 400 : 376)
+    }
+}
+
+extension View {
+    /// Presents "Your session expired" while `BackendSession.authNotice == .sessionExpired`. Applied on the root and on
+    /// screens that are themselves sheets (Profile): SwiftUI presents only from the top-most one. Swiping it away
+    /// counts as dismissing (then a new guest starts); signing in clears the notice first.
+    func sessionExpiredPrompt() -> some View {
+        modifier(SessionExpiredPrompt())
+    }
+}
+
+private struct SessionExpiredPrompt: ViewModifier {
+    @Environment(BackendSession.self) private var backend
+
+    func body(content: Content) -> some View {
+        content.sheet(isPresented: Binding(get: { backend.authNotice == .sessionExpired }, set: { _ in }),
+                      onDismiss: { Task { await backend.dismissSessionExpired() } }) {
+            SessionExpiredSheet(onNotNow: { Task { await backend.dismissSessionExpired() } })
+        }
+    }
+}
+
 /// "Sign out?" confirmation from Profile.
 struct SignOutSheet: View {
     let onSignOut: () -> Void
@@ -55,7 +114,7 @@ struct SignOutSheet: View {
                 .lumoStyle(.title)
                 .foregroundStyle(LumoColor.textPrimary)
                 .accessibilityIdentifier("signOut.title")
-            Text("Your creations and credits stay in your account. This phone's copy is removed and you'll continue as a guest. Sign in again to bring everything back.")
+            Text("Your creations stay on this phone. Your credits and plan stay in your Apple account: sign in again to get them back. You'll continue as a guest.")
                 .lumoStyle(.body)
                 .foregroundStyle(LumoColor.textSecondary)
                 .multilineTextAlignment(.center)
@@ -73,69 +132,6 @@ struct SignOutSheet: View {
     }
 }
 
-/// Creations, guests only: "Sign in to back up your creations". Dismissed, it comes back after 7 days.
-struct BackupBanner: View {
-    let onDismiss: () -> Void
-    var onSignedIn: () -> Void = {}
-    var onFailed: () -> Void = {}
-
-    static let dismissedKey = "creations.backupBannerDismissedAt"
-    static let snooze: TimeInterval = 7 * 24 * 3600
-
-    static func isVisible(isGuest: Bool, defaults: UserDefaults = .standard, now: Date = Date()) -> Bool {
-        guard isGuest else { return false }
-        let dismissed = defaults.double(forKey: dismissedKey)
-        return dismissed == 0 || now.timeIntervalSince1970 - dismissed >= snooze
-    }
-
-    static func dismiss(defaults: UserDefaults = .standard, now: Date = Date()) {
-        defaults.set(now.timeIntervalSince1970, forKey: dismissedKey)
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .top, spacing: 12) {
-                Image(systemName: "icloud.and.arrow.up")
-                    .font(.system(size: 17, weight: .medium))
-                    .foregroundStyle(LumoColor.textPrimary)
-                    .frame(width: 36, height: 36)
-                    .background(Circle().fill(LumoColor.glassFillStrong))
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Sign in to back up your creations")
-                        .lumoStyle(.headline)
-                        .foregroundStyle(LumoColor.textPrimary)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Text("Saved on this phone only")
-                        .lumoStyle(.subhead)
-                        .foregroundStyle(LumoColor.textSecondary)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityElement(children: .combine)
-                .accessibilityIdentifier("creations.backupBanner")
-                Button(action: onDismiss) {
-                    Image(systemName: "xmark")
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(LumoColor.textSecondary)
-                        .frame(width: 28, height: 28)
-                        .background(Circle().fill(LumoColor.glassFill))
-                        .frame(width: LumoMetrics.minTapTarget, height: LumoMetrics.minTapTarget)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(PressableButtonStyle())
-                .padding(.top, -8)
-                .padding(.trailing, -8)
-                .accessibilityLabel("Dismiss")
-                .accessibilityIdentifier("creations.backupBanner.dismiss")
-            }
-            AppleSignInButton(identifier: "creations.backupBanner.signIn") { outcome in
-                if outcome == .signedIn { onSignedIn() } else if outcome == .failed { onFailed() }
-            }
-        }
-        .padding(16)
-        .glassBackground(cornerRadius: LumoRadius.card)
-    }
-}
-
 #if DEBUG
 #Preview("Keep credits") {
     Color.black.sheet(isPresented: .constant(true)) { KeepCreditsSheet(onDone: { _ in }) }
@@ -146,10 +142,4 @@ struct BackupBanner: View {
     Color.black.sheet(isPresented: .constant(true)) { SignOutSheet(onSignOut: {}, onCancel: {}) }
 }
 
-#Preview("Backup banner") {
-    BackupBanner(onDismiss: {})
-        .padding()
-        .background(LumoColor.background)
-        .environment(BackendSession(mockWith: CreditStore(defaults: nil)))
-}
 #endif

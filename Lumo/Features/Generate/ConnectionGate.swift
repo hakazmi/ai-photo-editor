@@ -19,6 +19,12 @@ extension BackendSession {
 }
 
 extension ToastMessage {
+    /// Our API refused the session even after a refresh; the session is kept.
+    static func cantVerify(retry: @escaping () -> Void) -> ToastMessage {
+        ToastMessage(text: "Can't verify your account. Try again.", systemImage: "person.crop.circle.badge.exclamationmark",
+                     actionTitle: "Try again", action: retry)
+    }
+
     static func cantConnect(retry: @escaping () -> Void) -> ToastMessage {
         ToastMessage(text: "Can't connect", systemImage: "wifi.exclamationmark", actionTitle: "Try again", action: retry)
     }

@@ -1,7 +1,9 @@
 """HTTP API (/v1, JSON; errors as {"error": {"code", "message"}}). No endpoint lists looks or returns prompts."""
 from __future__ import annotations
 
+import json
 import logging
+import time
 import uuid
 from datetime import timedelta
 from typing import Literal
@@ -46,8 +48,29 @@ async def _unexpected(_: Request, e: Exception):
     return error(500, "internal", "Something went wrong")
 
 
+_last_seen: dict[str, float] = {}   # per warm container: user id → when last_seen_at was last written
+
+
 def current_user(authorization: str | None = Header(default=None)) -> auth.User:
-    return auth.user_from_header(authorization)
+    user = auth.user_from_header(authorization)
+    touch_last_seen(user.id)
+    return user
+
+
+def touch_last_seen(user_id: str) -> None:
+    """Activity for the daily cleanup: profiles.last_seen_at, written at most once an hour per user (the check is
+    in SQL too, so many containers still write rarely). Best effort: never fails the request."""
+    now = time.time()
+    if now - _last_seen.get(user_id, 0) < config.LAST_SEEN_INTERVAL_SECONDS:
+        return
+    _last_seen[user_id] = now
+    try:
+        with db.conn().cursor() as cur:
+            cur.execute("update app.profiles set last_seen_at = now() where user_id = %s "
+                        "and last_seen_at < now() - make_interval(secs => %s)",
+                        (user_id, config.LAST_SEEN_INTERVAL_SECONDS))
+    except Exception:
+        log.warning("last_seen update failed")
 
 
 # ── Core ──────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -65,7 +88,32 @@ def me(user: auth.User = Depends(current_user)):
             "tier_expires_at": p["tier_expires_at"].isoformat() if p["tier_expires_at"] else None,
             "daily_credits": p["daily_credits"], "purchased_credits": p["purchased_credits"],
             "total_credits": p["daily_credits"] + p["purchased_credits"],
-            "starter_pack_eligible": not p["starter_pack_used"]}
+            "starter_pack_eligible": not p["starter_pack_used"],
+            "ai_consent_version": p["ai_consent_version"],
+            "ai_consent_at": p["ai_consent_at"].isoformat() if p["ai_consent_at"] else None}
+
+
+class ConsentIn(BaseModel):
+    version: int = Field(ge=1, le=1000)
+
+
+@app.put("/v1/me/consent")
+def give_consent(body: ConsentIn, user: auth.User = Depends(current_user)):
+    """The app's AI consent screen (Apple 5.1.2(i)): when and which text version the user agreed to."""
+    with db.conn().transaction(), db.conn().cursor() as cur:
+        credits.lock_profile(cur, user.id)
+        cur.execute("update app.profiles set ai_consent_at = now(), ai_consent_version = %s, updated_at = now() "
+                    "where user_id = %s", (body.version, user.id))
+    return me(user)
+
+
+@app.delete("/v1/me/consent")
+def withdraw_consent(user: auth.User = Depends(current_user)):
+    with db.conn().transaction(), db.conn().cursor() as cur:
+        credits.lock_profile(cur, user.id)
+        cur.execute("update app.profiles set ai_consent_at = null, ai_consent_version = null, updated_at = now() "
+                    "where user_id = %s", (user.id,))
+    return me(user)
 
 
 class UploadIn(BaseModel):
@@ -100,12 +148,28 @@ def create_job(body: JobIn, user: auth.User = Depends(current_user)):
                         content={"job_id": str(job["id"]), "status": job["status"], "created": created})
 
 
+# Declared before /v1/jobs/{job_id} so "undelivered" isn't read as a job id.
+@app.get("/v1/jobs/undelivered")
+def undelivered_jobs(user: auth.User = Depends(current_user)):
+    return {"jobs": jobs.undelivered(user)}
+
+
 @app.get("/v1/jobs/{job_id}")
 def get_job(job_id: str, user: auth.User = Depends(current_user)):
     return jobs.view(user, jobs.get(user, job_id))
 
 
-# ── Cloud history (signed-in only) ────────────────────────────────────────────────────────────────────────────
+@app.delete("/v1/jobs/{job_id}/result")
+def delete_job_result(job_id: str, user: auth.User = Depends(current_user)):
+    return jobs.delete_result(user, job_id)
+
+
+@app.delete("/v1/results")
+def delete_results(include_active: bool = False, user: auth.User = Depends(current_user)):
+    return jobs.delete_results(user, include_active)
+
+
+# ── Cloud history (signed-in only; 404 feature_disabled while CLOUD_LIBRARY_ENABLED is false) ────────────────────────────────────────────────────────────────────────────
 
 @app.get("/v1/creations")
 def list_creations(cursor: str | None = None, limit: int = 20, user: auth.User = Depends(current_user)):
@@ -159,6 +223,20 @@ def account_merge(body: MergeIn, user: auth.User = Depends(current_user)):
 @app.delete("/v1/account")
 def account_delete(user: auth.User = Depends(current_user)):
     return account.delete(user)
+
+
+# ── App events (counts only) ─────────────────────────────────────────────────────────────────────────────────
+
+class SessionReplacedIn(BaseModel):
+    reason: Literal["invalid_session", "dismissed_prompt", "apple_after_expiry"]
+
+
+@app.post("/v1/events/session-replaced")
+def session_replaced(body: SessionReplacedIn, user: auth.User = Depends(current_user)):
+    """The app replaced its Supabase session (the old one was permanently invalid). Logged as a count with the reason;
+    no user id, nothing stored. CloudWatch Logs Insights: `filter event = "session_replaced" | stats count() by reason`."""
+    log.info(json.dumps({"event": "session_replaced", "reason": body.reason, "guest": user.is_guest}))
+    return {"ok": True}
 
 
 # ── Dev endpoints (TEST_MODE only; the caller's own profile) ──────────────────────────────────────────────────

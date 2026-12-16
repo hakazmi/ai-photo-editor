@@ -1,4 +1,5 @@
-"""Jobs: create (spend + enqueue, idempotent), read, complete, fail + refund."""
+"""Jobs: create (consent + spend + enqueue, idempotent), read (3-day expiry), undelivered results, fail + refund,
+server-side result deletion. The input photo is deleted as soon as a job ends (done, failed, deleted)."""
 from __future__ import annotations
 
 import logging
@@ -12,6 +13,8 @@ from .storage import storage
 
 log = logging.getLogger("lumo.jobs")
 TEST_OUTCOMES = {"fail", "blocked", "retry"}
+ACTIVE = ("queued", "processing")
+FINISHED = ("done", "failed", "expired", "deleted")
 
 
 def input_prefix(user_id: str) -> str:
@@ -54,6 +57,8 @@ def create(user: User, look_id: str, input_key: str, idempotency_key: str, gende
         again = cur.fetchone()
         if again:   # a concurrent request with the same key won the lock
             return again, False
+        if profile["ai_consent_at"] is None:   # the app asks first (Apple 5.1.2(i)); the server enforces it
+            raise APIError(403, "consent_required", "Agree to how your photo is processed first")
         if config.MAX_ACTIVE_JOBS_PER_USER > 0:
             cur.execute("select count(*) as n from app.jobs where user_id = %s and status in ('queued', 'processing')",
                         (user.id,))
@@ -101,36 +106,118 @@ def get(user: User, job_id: str) -> dict:
 
 
 def view(user: User, job: dict) -> dict:
+    """The job for the app. A done job whose result object is gone (3-day lifecycle) becomes `expired` here
+    (no refund: the result was made)."""
     out = {"job_id": str(job["id"]), "status": job["status"], "look_id": job["look_id"],
            "error_code": job["error_code"], "cost": job["cost"], "refunded": job["refunded"],
            "created_at": _iso(job["created_at"]), "finished_at": _iso(job["finished_at"])}
     if job["status"] == "done" and job["result_key"]:
         key = job["result_key"]
-        if not user.is_guest:
+        if config.CLOUD_LIBRARY_ENABLED and not user.is_guest:
             with db.conn().cursor() as cur:
                 cur.execute("select image_key from app.creations where job_id = %s and user_id = %s "
                             "and deleted_at is null", (job["id"], user.id))
                 row = cur.fetchone()
             if row:
                 key = row["image_key"]
+        if storage().size(key) is None:
+            mark_expired(str(job["id"]))
+            out.update(status="expired", error_code="expired")
+            return out
         out["result_url"] = storage().presign_get(key, config.RESULT_URL_SECONDS)
         out["result_expires_in"] = config.RESULT_URL_SECONDS
     return out
 
 
+def mark_expired(job_id: str) -> None:
+    with db.conn().cursor() as cur:
+        cur.execute("update app.jobs set status = 'expired', error_code = 'expired', updated_at = now() "
+                    "where id = %s and status = 'done'", (job_id,))
+
+
+def undelivered(user: User, limit: int = 50) -> list[dict]:
+    """`GET /v1/jobs/undelivered`: this user's done jobs from the last 3 days whose result still exists, newest
+    first. The app downloads the ones it doesn't have (matched by job id). Nothing is deleted on download."""
+    with db.conn().cursor() as cur:
+        cur.execute("select * from app.jobs where user_id = %s and status = 'done' and result_key is not null "
+                    "and finished_at > now() - make_interval(days => %s) order by finished_at desc limit %s",
+                    (user.id, config.RESULT_RETENTION_DAYS, limit))
+        rows = cur.fetchall()
+    views = [view(user, row) for row in rows]
+    return [v for v in views if v["status"] == "done"]
+
+
+def delete_input(key: str | None) -> None:
+    """Best effort: the input photo goes as soon as the job ends (the 3-day lifecycle rule is the backup)."""
+    if not key:
+        return
+    try:
+        storage().delete(key)
+    except Exception:
+        log.warning("input delete failed (lifecycle rule will remove it)")
+
+
+def delete_results(user: User, include_active: bool = False) -> dict:
+    """`DELETE /v1/results` (Delete my data / Clear all): removes the user's result objects and inputs, and marks
+    finished jobs `deleted` so `/v1/jobs/undelivered` no longer returns them. Running jobs are left alone (their
+    inputs too) unless `include_active` (Delete my data): then they're stopped, marked `deleted` and refunded."""
+    with db.conn().transaction(), db.conn().cursor() as cur:
+        cur.execute("update app.jobs set status = 'deleted', updated_at = now() where user_id = %s and status = 'done'",
+                    (user.id,))
+        marked = cur.rowcount
+        cur.execute("select * from app.jobs where user_id = %s and status in ('queued', 'processing') for update",
+                    (user.id,))
+        active = cur.fetchall()
+        if include_active:
+            for job in active:
+                cur.execute("update app.jobs set status = 'deleted', error_code = 'deleted', finished_at = now(), "
+                            "updated_at = now() where id = %s", (job["id"],))
+                credits.refund_job(cur, job)
+            marked += len(active)
+            keep: set[str] = set()
+        else:
+            keep = {job["input_key"] for job in active}
+    removed = storage().delete_prefix(f"results/{user.id}/")
+    for key in storage().keys(input_prefix(user.id)):
+        if key not in keep:
+            storage().delete(key)
+            removed += 1
+    return {"deleted": True, "jobs_marked": marked, "objects_removed": removed}
+
+
+def delete_result(user: User, job_id: str) -> dict:
+    """`DELETE /v1/jobs/{id}/result` (one creation deleted on the phone): its result object goes if it still
+    exists; a done job becomes `deleted`. Running jobs are refused (409)."""
+    job = get(user, job_id)
+    if job["status"] in ACTIVE:
+        raise APIError(409, "job_running", "This look is still being made")
+    if job["result_key"]:
+        storage().delete(job["result_key"])
+    delete_input(job["input_key"])
+    with db.conn().cursor() as cur:
+        cur.execute("update app.jobs set status = 'deleted', updated_at = now() where id = %s and status = 'done'",
+                    (job_id,))
+    return {"deleted": True}
+
+
 def fail_and_refund(job_id: str, error_code: str) -> bool:
-    """Marks the job failed (unless it is already done) and refunds it once. True when this call failed it."""
+    """Marks the job failed (unless it already ended another way) and refunds it once; deletes the input photo.
+    True when this call failed it."""
     with db.conn().transaction(), db.conn().cursor() as cur:
         cur.execute("select * from app.jobs where id = %s for update", (job_id,))
         job = cur.fetchone()
-        if not job or job["status"] == "done":
+        if not job:
             return False
-        changed = job["status"] != "failed"
-        if changed:
-            cur.execute("update app.jobs set status = 'failed', error_code = %s, finished_at = now(), "
-                        "updated_at = now() where id = %s", (error_code, job_id))
-        credits.refund_job(cur, job)
-        return changed
+        if job["status"] in ("done", "expired", "deleted"):
+            changed = False
+        else:
+            changed = job["status"] != "failed"
+            if changed:
+                cur.execute("update app.jobs set status = 'failed', error_code = %s, finished_at = now(), "
+                            "updated_at = now() where id = %s", (error_code, job_id))
+            credits.refund_job(cur, job)
+    delete_input(job["input_key"])
+    return changed
 
 
 def _by_idempotency(c, user_id: str, key: str) -> dict | None:

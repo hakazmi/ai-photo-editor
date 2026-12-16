@@ -14,6 +14,8 @@ struct RootView: View {
     @State private var purchases: PurchaseStore
     @State private var jobs: JobStore
     @State private var backend: BackendSession
+    /// AI consent (asked before the first photo is sent; the sheet shows while a request is waiting).
+    @State private var consent: AIConsent
     /// First launch: onboarding, then the paywall, then AI Create.
     @State private var isOnboarding = Onboarding.isNeeded()
     /// Paywall / packs shown over everything (onboarding, DEBUG `-screen paywall|starter|packs`).
@@ -56,6 +58,13 @@ struct RootView: View {
         let jobs = JobStore(container: container, credits: credits, service: service)
         session.jobs = jobs
         purchases.isGuestAccount = { [weak session] in session?.account.isSignedIn == false }
+        let consent = AIConsent()
+        #if DEBUG
+        Self.applyDebugConsent(consent)
+        #endif
+        consent.backend = session.backend
+        session.consent = consent
+        jobs.onConsentRequired = { [weak consent] in await consent?.push() ?? false }
         if session.isLive {
             jobs.onJobFinished = { [weak session] in Task { await session?.refreshCredits() } }
         }
@@ -63,6 +72,7 @@ struct RootView: View {
         _purchases = State(initialValue: purchases)
         _jobs = State(initialValue: jobs)
         _backend = State(initialValue: session)
+        _consent = State(initialValue: consent)
     }
 
     /// The last server balance, shown until `/v1/me` answers (kept apart from the mock ledger's keys).
@@ -88,19 +98,30 @@ struct RootView: View {
             KeepCreditsSheet { _ in isShowingKeepCredits = false }
         }
         #endif
+        .sessionExpiredPrompt()   // reads BackendSession from the environment injected just below
         .environment(router)
         .environment(credits)
         .environment(purchases)
         .environment(jobs)
         .environment(backend)
+        .environment(consent)
+        .sheet(item: $consent.request) { _ in
+            AIConsentSheet(onAgree: { consent.agree() }, onNotNow: { consent.notNow() })
+        }
         .task {
             await backend.connect()
+            #if DEBUG
+            // `-simulateSessionExpired`: Supabase reports the refresh token invalid (mock world; UI tests).
+            if DebugLaunch.flag("simulateSessionExpired") { await backend.handleSessionInvalid() }
+            #endif
             await purchases.refresh()
         }
+        .lumoToast(cantVerifyToast, duration: 6)
         .onChange(of: scenePhase) { _, phase in
             guard phase == .active else { return }
             credits.refillIfNeeded()
             jobs.resumePending()
+            Task { await jobs.recoverUndelivered() }
             Task {
                 await backend.connect()
                 await purchases.refresh()
@@ -109,6 +130,15 @@ struct RootView: View {
         .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: RunLoop.main)) { _ in
             credits.refillIfNeeded()   // local midnight
         }
+    }
+
+    /// "Can't verify your account. Try again." (our API refused the token after one refresh; the session stays).
+    private var cantVerifyToast: Binding<ToastMessage?> {
+        Binding(get: {
+            backend.authNotice == .cantVerify ? .cantVerify { Task { await backend.retryAfterCantVerify() } } : nil
+        }, set: { value in
+            if value == nil, backend.authNotice == .cantVerify { backend.authNotice = nil }
+        })
     }
 
     private static var initialPurchaseRoute: PurchaseRoute? {
@@ -133,11 +163,19 @@ struct RootView: View {
         credits.debugSet(plan: plan, daily: given?.daily, purchased: given?.purchased ?? (plan == nil ? 12 : 0), starterBought: starter)
         MockPurchaseService.setAccount(plan: plan, starterBought: starter)
         purchases.debugResetStarterOffer()
-        // Creations backup banner: visible unless `-backupBannerDismissed`.
-        if DebugLaunch.flag("backupBannerDismissed") {
-            BackupBanner.dismiss()
-        } else {
-            UserDefaults.standard.removeObject(forKey: BackupBanner.dismissedKey)
+    }
+
+    /// Any `-screen` launch starts with the AI consent given (UI tests, screenshots) unless `-resetConsent`, or
+    /// `-keepConsent` (use what's stored, like a normal launch); `-consentSheet` opens the consent sheet right away.
+    private static func applyDebugConsent(_ consent: AIConsent) {
+        if DebugLaunch.flag("resetConsent") {
+            consent.withdraw()
+        } else if DebugLaunch.screen != nil, !consent.isGiven, !DebugLaunch.flag("keepConsent") {
+            consent.agree()
+        }
+        if DebugLaunch.flag("consentSheet") {
+            if consent.isGiven { consent.withdraw() }
+            consent.request = AIConsent.Request(action: {})
         }
     }
     #endif

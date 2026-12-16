@@ -52,7 +52,7 @@ sam deploy --template-file .aws-sam/build/template.yaml --stack-name "$STACK" --
   --capabilities CAPABILITY_IAM --no-confirm-changeset --no-fail-on-empty-changeset \
   --profile "$PROFILE" --region "$REGION" \
   --parameter-overrides Stage=dev ImageProviderMode=fake TestMode=true StarterTestCredits=100 \
-      MaxActiveJobsPerUser=0 "SupabaseUrl=$SUPABASE_URL" \
+      MaxActiveJobsPerUser=0 CloudLibraryEnabled=false CleanupDryRun=true "SupabaseUrl=$SUPABASE_URL" \
   --tags project=lumo stage=dev 2>&1 | grep -E 'Successfully|Error|FAILED|No changes|ROLLBACK' || true
 
 aws cloudformation describe-stacks --stack-name "$STACK" --profile "$PROFILE" --region "$REGION" \

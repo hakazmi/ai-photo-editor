@@ -21,6 +21,7 @@ struct ProfileView: View {
     @State private var isShowingDeleteAccount = DebugLaunch.flag("deleteAccountSheet")
     @State private var isDeletingAccount = false
     @State private var isShowingSignOut = DebugLaunch.flag("signOutSheet")
+    @State private var isShowingPrivacy = DebugLaunch.flag("privacySheet")
 
     var body: some View {
         ScrollView {
@@ -52,7 +53,7 @@ struct ProfileView: View {
                     }
                     .padding(.top, 8)
                 }
-                Text("Your photos are processed only to make your result. Results are kept online for \(AppConfig.retentionText) so you can re-download them, then deleted.")
+                Text("Your photo is deleted from our servers right after processing. Results are kept there for \(AppConfig.retentionText) so they reach your phone, then deleted. Created images are saved only on your phone.")
                     .lumoStyle(.subhead)
                     .foregroundStyle(LumoColor.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -91,6 +92,10 @@ struct ProfileView: View {
             DeleteAccountSheet(isDeleting: isDeletingAccount, onDelete: deleteAccount,
                                onCancel: { isShowingDeleteAccount = false })
         }
+        .sessionExpiredPrompt()   // Profile is a sheet: the root can't present over it
+        .sheet(isPresented: $isShowingPrivacy) {
+            AIPrivacySheet(onClose: { isShowingPrivacy = false })
+        }
         .sheet(isPresented: $isShowingSignOut) {
             SignOutSheet(onSignOut: signOut, onCancel: { isShowingSignOut = false })
         }
@@ -110,7 +115,7 @@ struct ProfileView: View {
         case .restore: restore()
         case .manageSubscription: openURL(AppConfig.manageSubscriptionsURL)
         case .support: AppConfig.supportMailURL.map { openURL($0) }
-        case .privacy: page = .privacy
+        case .privacy: isShowingPrivacy = true
         case .terms: page = .terms
         case .deleteData: isShowingDelete = true
         }

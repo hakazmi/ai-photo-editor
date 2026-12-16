@@ -1,6 +1,6 @@
 AWSTemplateFormatVersion: "2010-09-09"
 Transform: AWS::Serverless-2016-10-31
-Description: Lumo backend (staging, testing phase) — API + worker + sweeper, SQS, S3.
+Description: Lumo backend (staging, testing phase) — API + worker + sweeper + daily cleanup, SQS, S3.
 
 Parameters:
   Stage:
@@ -33,6 +33,28 @@ Parameters:
     Type: String
     Default: 4847NA4H66
     Description: Sign in with Apple key ID (client secret kid). The .p8 key is SSM /lumo/<stage>/apple_siwa_private_key.
+  CloudLibraryEnabled:
+    Type: String
+    Default: "false"
+    AllowedValues: ["true", "false"]
+    Description: Signed-in users' cloud library (library/ + app.creations). Off; the code and tables stay.
+  JobRetentionDays:
+    Type: Number
+    Default: 90
+    Description: Daily cleanup deletes job records older than this (credit_ledger rows stay).
+  GuestInactiveDays:
+    Type: Number
+    Default: 90
+    Description: Daily cleanup deletes guests with no activity for this long (never paying users).
+  UserInactiveDays:
+    Type: Number
+    Default: 365
+    Description: Daily cleanup deletes signed-in users with no activity for this long (never paying users).
+  CleanupDryRun:
+    Type: String
+    Default: "true"
+    AllowedValues: ["true", "false"]
+    Description: true = the cleanup logs what it would delete and deletes nothing.
 
 Globals:
   Function:
@@ -53,6 +75,11 @@ Globals:
         APPLE_TEAM_ID: !Ref AppleTeamId
         APPLE_KEY_ID: !Ref AppleKeyId
         APPLE_CLIENT_ID: com.syarix.lumo
+        CLOUD_LIBRARY_ENABLED: !Ref CloudLibraryEnabled
+        JOB_RETENTION_DAYS: !Ref JobRetentionDays
+        GUEST_INACTIVE_DAYS: !Ref GuestInactiveDays
+        USER_INACTIVE_DAYS: !Ref UserInactiveDays
+        CLEANUP_DRY_RUN: !Ref CleanupDryRun
 
 Resources:
   MediaBucket:
@@ -70,9 +97,11 @@ Resources:
         Rules: [{ ObjectOwnership: BucketOwnerEnforced }]
       LifecycleConfiguration:
         Rules:
-          - { Id: inputs-1-day, Status: Enabled, Prefix: inputs/, ExpirationInDays: 1 }
-          - { Id: results-1-day, Status: Enabled, Prefix: results/, ExpirationInDays: 1 }
-          # library/ has no rule: signed-in users' cloud history is kept.
+          # The worker deletes each input as soon as its job ends; this rule is only the backup.
+          - { Id: inputs-3-days, Status: Enabled, Prefix: inputs/, ExpirationInDays: 3 }
+          # Results are kept 3 days so they reach the phone (the app's consent text says so), then go.
+          - { Id: results-3-days, Status: Enabled, Prefix: results/, ExpirationInDays: 3 }
+          # library/ has no rule (cloud library, off by default).
 
   MediaBucketTlsOnly:
     Type: AWS::S3::BucketPolicy
@@ -150,7 +179,7 @@ Resources:
               Action: [ssm:GetParameter]
               Resource: !Sub "arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/lumo/${Stage}/*"
             - Effect: Allow
-              Action: [s3:GetObject, s3:PutObject]
+              Action: [s3:GetObject, s3:PutObject, s3:DeleteObject]
               Resource: !Sub "${MediaBucket.Arn}/*"
             - Effect: Allow
               Action: [s3:ListBucket]
@@ -174,6 +203,36 @@ Resources:
             - Effect: Allow
               Action: [ssm:GetParameter]
               Resource: !Sub "arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/lumo/${Stage}/*"
+            # Failing a stuck job deletes its input photo.
+            - Effect: Allow
+              Action: [s3:DeleteObject]
+              Resource: !Sub "${MediaBucket.Arn}/*"
+
+  CleanupFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .build/app   # prepared by scripts/deploy.sh (src + lookdata, never in git)
+      Handler: lumo.handlers.cleanup
+      MemorySize: 256
+      Timeout: 300
+      LoggingConfig: { LogGroup: !Ref CleanupLogs }
+      Events:
+        Daily:
+          Type: Schedule
+          Properties:
+            Schedule: cron(0 3 * * ? *)   # 03:00 UTC
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: [ssm:GetParameter]
+              Resource: !Sub "arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/lumo/${Stage}/*"
+            # Deleting an inactive account removes its objects (inputs/, results/, library/).
+            - Effect: Allow
+              Action: [s3:GetObject, s3:DeleteObject]
+              Resource: !Sub "${MediaBucket.Arn}/*"
+            - Effect: Allow
+              Action: [s3:ListBucket]
+              Resource: !GetAtt MediaBucket.Arn
 
   ApiLogs:
     Type: AWS::Logs::LogGroup
@@ -184,6 +243,9 @@ Resources:
   SweeperLogs:
     Type: AWS::Logs::LogGroup
     Properties: { LogGroupName: !Sub "/aws/lambda/lumo-${Stage}-sweeper", RetentionInDays: 14 }
+  CleanupLogs:
+    Type: AWS::Logs::LogGroup
+    Properties: { LogGroupName: !Sub "/aws/lambda/lumo-${Stage}-cleanup", RetentionInDays: 14 }
 
 Outputs:
   FunctionUrl:
@@ -200,3 +262,5 @@ Outputs:
     Value: !Ref WorkerFunction
   SweeperFunctionName:
     Value: !Ref SweeperFunction
+  CleanupFunctionName:
+    Value: !Ref CleanupFunction

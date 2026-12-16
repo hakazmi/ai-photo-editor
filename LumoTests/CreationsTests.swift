@@ -11,6 +11,12 @@ actor ScriptedService: GenerationService {
     private(set) var submittedKeys: [String] = []
     /// Errors thrown by the next submit attempts (then it succeeds).
     private var submitErrors: [Error]
+    /// Errors thrown by the next status checks (then the script answers).
+    private var statusErrors: [Error] = []
+    /// Bytes of every submitted photo, in order.
+    private(set) var submittedImages: [Data] = []
+    func setStatusErrors(_ errors: [Error]) { statusErrors = errors }
+    func setSubmitErrors(_ errors: [Error]) { submitErrors = errors }
     private var jobs: [String: String] = [:]
 
     init(_ script: [JobStatus], submitErrors: [Error] = []) {
@@ -20,6 +26,7 @@ actor ScriptedService: GenerationService {
 
     func submit(_ job: JobSubmission) async throws -> String {
         submittedKeys.append(job.idempotencyKey)
+        submittedImages.append(job.image)
         if !submitErrors.isEmpty { throw submitErrors.removeFirst() }
         if let existing = jobs[job.idempotencyKey] { return existing }
         let id = "job-\(jobs.count + 1)"
@@ -28,19 +35,27 @@ actor ScriptedService: GenerationService {
     }
 
     func status(jobId: String) async throws -> JobStatus {
-        script.count > 1 ? script.removeFirst() : script[0]
+        if !statusErrors.isEmpty { throw statusErrors.removeFirst() }
+        return script.count > 1 ? script.removeFirst() : script[0]
     }
 
     func resume(jobId: String, lookId: String, gender: LookGender, startedAt: Date) async {
         resumed.append(jobId)
     }
 
-    func deleteRemoteResults(jobIds: [String]) async throws {}
+    var undeliveredJobs: [UndeliveredJob] = []
+    func setUndelivered(_ jobs: [UndeliveredJob]) { undeliveredJobs = jobs }
+    func undelivered() async throws -> [UndeliveredJob] { undeliveredJobs }
+    private(set) var remoteDeletes: [String] = []
+    func deleteRemoteResults(includingActive: Bool) async throws { remoteDeletes.append(includingActive ? "all+active" : "all") }
+    func deleteRemoteResult(jobId: String) async throws { remoteDeletes.append(jobId) }
 }
 
-/// Download stand-in: fails while `failing`, counts attempts.
+/// Download stand-in: fails while `failing`, returns undecodable bytes for the next `corrupt` downloads, counts
+/// attempts.
 final class FakeDownloads: @unchecked Sendable {
     var failing = false
+    var corrupt = 0
     private(set) var attempts = 0
     let data: Data
 
@@ -58,6 +73,7 @@ final class FakeDownloads: @unchecked Sendable {
         { [self] _ in
             attempts += 1
             if failing { throw URLError(.notConnectedToInternet) }
+            if corrupt > 0 { corrupt -= 1; return Data("not an image".utf8) }
             return data
         }
     }
@@ -92,7 +108,8 @@ final class CreationsTests: XCTestCase {
 
     private func makeStore(_ service: GenerationService) -> JobStore {
         let store = JobStore(container: container, files: files, credits: credits, service: service,
-                             pollInterval: { _ in 0.01 }, download: downloads.downloader, clock: clock)
+                             pollInterval: { _ in 0.01 }, download: downloads.downloader, clock: clock,
+                             defaults: UserDefaults(suiteName: "CreationsTests-\(UUID())"))
         store.retryDelay = { _ in 0.01 }
         return store
     }
@@ -146,7 +163,7 @@ final class CreationsTests: XCTestCase {
         XCTAssertEqual(values.isExcludedFromBackup, true, "Creations folder is excluded from backup")
     }
 
-    func testDownloadFailureRetriesOnLaunchThenStaysHistoryOnlyAfter24h() async throws {
+    func testDownloadFailureRetriesOnLaunchThenStaysHistoryOnlyAfter3Days() async throws {
         downloads.failing = true
         let store = makeStore([.done(resultURL: resultURL)])
         let retried = try store.start(lookId: "night-flash", gender: .women, imageData: photoData)
@@ -155,9 +172,9 @@ final class CreationsTests: XCTestCase {
         XCTAssertNil(store.creation(retried)?.afterPath, "download failed: ready without after.jpg")
         XCTAssertEqual(store.creation(retried)?.status, .ready)
 
-        // Relaunch within 24h: retried and downloaded.
+        // Relaunch within 3 days: retried and downloaded.
         downloads.failing = false
-        store.creation(expired)?.completedAt = now.addingTimeInterval(-25 * 3600)   // this one is past 24h
+        store.creation(expired)?.completedAt = now.addingTimeInterval(-73 * 3600)   // this one is past 3 days
         now = now.addingTimeInterval(3600)
         let attempts = downloads.attempts
         let relaunched = makeStore([.queued])
@@ -167,7 +184,7 @@ final class CreationsTests: XCTestCase {
         XCTAssertEqual(downloads.attempts, attempts + 1, "only the one still valid was retried")
 
         let old = try XCTUnwrap(relaunched.creation(expired))
-        XCTAssertNil(old.afterPath, "past 24h: no retry, history only")
+        XCTAssertNil(old.afterPath, "past 3 days: no retry, history only")
         XCTAssertEqual(old.thumbnail(in: files), .before(try XCTUnwrap(files.url(old.beforePath))))
     }
 
@@ -180,8 +197,12 @@ final class CreationsTests: XCTestCase {
             await wait { store.creation(id)?.status == .failed }
             let creation = try XCTUnwrap(store.creation(id))
             XCTAssertEqual(creation.failure, reason)
-            XCTAssertEqual(creation.creditsSpent, 0)
-            XCTAssertEqual(credits.balance, balance, "refunded after \(reason)")
+            if reason.refundsCredit {
+                XCTAssertEqual(creation.creditsSpent, 0)
+                XCTAssertEqual(credits.balance, balance, "refunded after \(reason)")
+            } else {
+                XCTAssertEqual(credits.balance, balance - 1, "expired: the result was made, no refund")
+            }
         }
     }
 

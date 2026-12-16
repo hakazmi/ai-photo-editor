@@ -5,6 +5,8 @@ import XCTest
 final class StubURLProtocol: URLProtocol {
     struct Reply { var status = 200; var body = Data(); var error: URLError? }
     nonisolated(unsafe) static var reply = Reply()
+    /// Replies used first, in order (then `reply`).
+    nonisolated(unsafe) static var queue: [Reply] = []
     nonisolated(unsafe) static var requests: [URLRequest] = []
 
     static var session: URLSession {
@@ -18,14 +20,23 @@ final class StubURLProtocol: URLProtocol {
 
     override func startLoading() {
         Self.requests.append(request)
-        if let error = Self.reply.error { return client!.urlProtocol(self, didFailWithError: error) }
-        let response = HTTPURLResponse(url: request.url!, statusCode: Self.reply.status, httpVersion: nil, headerFields: nil)!
+        let reply = Self.queue.isEmpty ? Self.reply : Self.queue.removeFirst()
+        if let error = reply.error { return client!.urlProtocol(self, didFailWithError: error) }
+        let response = HTTPURLResponse(url: request.url!, statusCode: reply.status, httpVersion: nil, headerFields: nil)!
         client!.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
-        client!.urlProtocol(self, didLoad: Self.reply.body)
+        client!.urlProtocol(self, didLoad: reply.body)
         client!.urlProtocolDidFinishLoading(self)
     }
 
     override func stopLoading() {}
+}
+
+/// A thread-safe counter for @Sendable closures in tests.
+final class Counter: @unchecked Sendable {
+    private let lock = NSLock()
+    private var count = 0
+    var value: Int { lock.withLock { count } }
+    func increment() { lock.withLock { count += 1 } }
 }
 
 final class APIClientTests: XCTestCase {
@@ -33,10 +44,13 @@ final class APIClientTests: XCTestCase {
 
     override func setUp() {
         StubURLProtocol.requests = []
+        StubURLProtocol.queue = []
     }
 
-    private func client(token: @escaping APIClient.TokenProvider = { "tkn" }) -> LiveBackend {
-        LiveBackend(client: APIClient(baseURL: base, session: StubURLProtocol.session, token: token))
+    private func client(token: @escaping APIClient.TokenProvider = { _ in "tkn" },
+                        onUnauthorized: (@Sendable () async -> Void)? = nil) -> LiveBackend {
+        LiveBackend(client: APIClient(baseURL: base, session: StubURLProtocol.session, onUnauthorized: onUnauthorized,
+                                      token: token))
     }
 
     private func reply(_ status: Int, code: String) {
@@ -53,6 +67,8 @@ final class APIClientTests: XCTestCase {
             (422, "blocked", .blocked),
             (403, "guest_no_cloud", .guestNoCloud),
             (404, "not_found", .notFound),
+            (429, "too_many_active_jobs", .rateLimited(code: "too_many_active_jobs")),
+            (403, "consent_required", .consentRequired),
             (500, "internal", .server(status: 500, code: "internal")),
         ]
         for (status, code, expected) in cases {
@@ -70,14 +86,16 @@ final class APIClientTests: XCTestCase {
 
         struct NoSession: Error {}
         StubURLProtocol.reply = .init()
-        let unsigned = await error { _ = try await client(token: { throw NoSession() }).me() }
+        let unsigned = await error { _ = try await client(token: { _ in throw NoSession() }).me() }
         XCTAssertEqual(unsigned, .network)
         XCTAssertTrue(StubURLProtocol.requests.count == 1, "no request without a token")
     }
 
     func testTransientClassification() {
         XCTAssertTrue(BackendError.server(status: 503, code: "x").isTransient)
-        XCTAssertTrue(BackendError.server(status: 429, code: "x").isTransient)
+        XCTAssertTrue(BackendError.unauthorized.isTransient, "the session is being recovered")
+        XCTAssertFalse(BackendError.rateLimited(code: "too_many_active_jobs").isTransient, "429: tell the user at once")
+        XCTAssertFalse(BackendError.consentRequired.isTransient)
         XCTAssertFalse(BackendError.server(status: 400, code: "bad_input").isTransient)
         XCTAssertFalse(BackendError.insufficientCredits.isTransient)
         XCTAssertFalse(BackendError.blocked.isTransient)
@@ -93,6 +111,62 @@ final class APIClientTests: XCTestCase {
         let body = try XCTUnwrap(request.httpBodyStream.map(Self.read) ?? request.httpBody)
         let json = try XCTUnwrap(JSONSerialization.jsonObject(with: body) as? [String: String])
         XCTAssertEqual(json, ["look_id": "night-flash", "input_key": "in/k.jpg", "idempotency_key": "key-1", "gender": "men"])
+    }
+
+    /// 401: the session is refreshed once and the request retried with the new token.
+    func test401RefreshesOnceAndRetries() async throws {
+        let me = Data(#"{"user_id":"u","is_guest":true,"tier":"none","daily_credits":0,"purchased_credits":3,"total_credits":3,"starter_pack_eligible":true}"#.utf8)
+        StubURLProtocol.queue = [.init(status: 401, body: Data(#"{"error":{"code":"unauthorized","message":"m"}}"#.utf8)),
+                                 .init(status: 200, body: me)]
+        let refreshes = Counter()
+        let result = try await client(token: { force in
+            if force { refreshes.increment(); return "fresh" }
+            return "stale"
+        }).me()
+        XCTAssertEqual(result.totalCredits, 3)
+        XCTAssertEqual(refreshes.value, 1)
+        XCTAssertEqual(StubURLProtocol.requests.map { $0.value(forHTTPHeaderField: "Authorization") },
+                       ["Bearer stale", "Bearer fresh"])
+    }
+
+    /// A second 401 tells the session once ("Can't verify"), throws `.unauthorized`, and never loops.
+    func test401TwiceRecoversOnceWithoutLooping() async {
+        reply(401, code: "unauthorized")
+        let recoveries = Counter()
+        let got = await error { _ = try await self.client(onUnauthorized: { recoveries.increment() }).me() }
+        XCTAssertEqual(got, .unauthorized)
+        XCTAssertEqual(StubURLProtocol.requests.count, 2, "one retry, no loop")
+        XCTAssertEqual(recoveries.value, 1)
+    }
+
+    /// A refresh that fails for a temporary reason (offline, timeout, 5xx) is a network error: nothing is replaced.
+    func test401WithATemporaryRefreshFailureIsANetworkError() async {
+        reply(401, code: "unauthorized")
+        let unauthorized = Counter(), invalid = Counter()
+        let got = await error {
+            _ = try await LiveBackend(client: APIClient(
+                baseURL: self.base, session: StubURLProtocol.session,
+                onUnauthorized: { unauthorized.increment() }, onSessionInvalid: { invalid.increment() },
+                token: { force in if force { throw URLError(.timedOut) }; return "stale" })).me()
+        }
+        XCTAssertEqual(got, .network)
+        XCTAssertEqual(StubURLProtocol.requests.count, 1)
+        XCTAssertEqual(unauthorized.value + invalid.value, 0)
+    }
+
+    /// Only Supabase's "refresh token invalid" reaches `onSessionInvalid`.
+    func test401WithAPermanentlyInvalidSessionCallsTheSessionHook() async {
+        reply(401, code: "unauthorized")
+        let unauthorized = Counter(), invalid = Counter()
+        let got = await error {
+            _ = try await LiveBackend(client: APIClient(
+                baseURL: self.base, session: StubURLProtocol.session,
+                onUnauthorized: { unauthorized.increment() }, onSessionInvalid: { invalid.increment() },
+                token: { force in if force { throw IdentityError.sessionInvalid }; return "stale" })).me()
+        }
+        XCTAssertEqual(got, .sessionInvalid)
+        XCTAssertEqual(invalid.value, 1)
+        XCTAssertEqual(unauthorized.value, 0)
     }
 
     func testMeDecodesThePlan() async throws {
@@ -142,13 +216,43 @@ actor FakeBackend: BackendService {
 
     func set(_ change: (inout MeResponse) -> Void) { change(&me) }
     func me() async throws -> MeResponse { me }
-    func createUpload(contentLength: Int?) async throws -> UploadTicket { UploadTicket(uploadUrl: "https://s3.example/u", method: "PUT", headers: [:], key: "k") }
+    private(set) var uploadsCreated = 0
+    func createUpload(contentLength: Int?) async throws -> UploadTicket {
+        uploadsCreated += 1
+        return UploadTicket(uploadUrl: "https://s3.example/u", method: "PUT", headers: [:], key: "inputs/u/\(uploadsCreated).jpg")
+    }
     func upload(_ data: Data, to ticket: UploadTicket) async throws {}
+    private(set) var jobInputKeys: [String] = []
     func createJob(lookId: String, gender: LookGender, inputKey: String, idempotencyKey: String) async throws -> JobCreated {
-        JobCreated(jobId: "j", status: "queued", created: true)
+        jobInputKeys.append(inputKey)
+        return JobCreated(jobId: "j", status: "queued", created: true)
     }
     func job(_ id: String) async throws -> JobState { JobState(jobId: id, status: "queued") }
     func deleteAccount() async throws { deleted += 1 }
+
+    // Retention + consent
+    var undelivered: [JobState] = []
+    private(set) var resultDeletes: [String] = []
+    private(set) var consentVersion: Int?
+    private(set) var consentCalls: [String] = []
+    func setUndelivered(_ jobs: [JobState]) { undelivered = jobs }
+    func undeliveredJobs() async throws -> [JobState] { undelivered }
+    func deleteResults(includeActive: Bool) async throws { resultDeletes.append(includeActive ? "all+active" : "all") }
+    func deleteJobResult(_ jobId: String) async throws { resultDeletes.append(jobId) }
+    func setConsent(version: Int) async throws -> MeResponse {
+        consentCalls.append("set:\(version)")
+        consentVersion = version
+        me.aiConsentVersion = version
+        return me
+    }
+    private(set) var replacementReports: [String] = []
+    func reportSessionReplaced(reason: String) async throws { replacementReports.append(reason) }
+    func withdrawConsent() async throws -> MeResponse {
+        consentCalls.append("withdraw")
+        consentVersion = nil
+        me.aiConsentVersion = nil
+        return me
+    }
 
     // Account + cloud history
     private(set) var appleCodes: [String] = []

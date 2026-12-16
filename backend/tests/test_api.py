@@ -88,3 +88,16 @@ def test_no_prompt_text_in_any_response(client, env):
               client.post("/v1/jobs", json={"look_id": "test-look", "input_key": upload(s, u),
                                             "idempotency_key": "p"}, headers=h).text]
     assert not any("test prompt" in b for b in bodies)
+
+
+def test_session_replaced_event_logs_a_count_only(client, caplog):
+    import logging
+    u = make_user()
+    with caplog.at_level(logging.INFO, logger="lumo.api"):
+        r = client.post("/v1/events/session-replaced", json={"reason": "invalid_session"}, headers=bearer(client, u))
+    assert r.status_code == 200 and r.json() == {"ok": True}
+    lines = [rec.getMessage() for rec in caplog.records if "session_replaced" in rec.getMessage()]
+    assert lines == ['{"event": "session_replaced", "reason": "invalid_session", "guest": true}']
+    assert u.id not in lines[0], "no user ids in the log"
+    bad = client.post("/v1/events/session-replaced", json={"reason": "anything"}, headers=bearer(client, u))
+    assert bad.status_code == 400

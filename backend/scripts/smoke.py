@@ -114,7 +114,7 @@ def wait_job(token, job_id, timeout=90):
     start = time.monotonic()
     while time.monotonic() - start < timeout:
         status, body = api("GET", f"/v1/jobs/{job_id}", token)
-        if body and body.get("status") in ("done", "failed"):
+        if body and body.get("status") in ("done", "failed", "expired", "deleted"):
             return body, time.monotonic() - start
         time.sleep(0.5)
     return body, time.monotonic() - start
@@ -155,8 +155,14 @@ def main() -> int:
 
     a_id, a_tok = signup_guest()
     m = me(a_tok)
-    step("me: fresh guest has 100 credits, is_guest", m["is_guest"] is True and m["purchased_credits"] == 100
-         and m["total_credits"] == 100, f"total={m['total_credits']}")
+    step("me: fresh guest has 100 credits, is_guest, no AI consent", m["is_guest"] is True
+         and m["purchased_credits"] == 100 and m["total_credits"] == 100 and m["ai_consent_version"] is None,
+         f"total={m['total_credits']}")
+
+    status, body = create_job(a_tok, upload(a_tok, gps_jpeg()))
+    step("job without AI consent → 403 consent_required, nothing spent", status == 403
+         and body["error"]["code"] == "consent_required" and me(a_tok)["purchased_credits"] == 100)
+    api("PUT", "/v1/me/consent", a_tok, {"version": 1})
 
     key = upload(a_tok, gps_jpeg())
     idem = str(uuid.uuid4())
@@ -166,23 +172,31 @@ def main() -> int:
     job_seconds = time.monotonic() - t0
     ok = status == 201 and done["status"] == "done"
     exif_clean = False
+    server_seconds = 0.0
     if ok:
         _, img_bytes = http("GET", done["result_url"])
         img = Image.open(io.BytesIO(img_bytes))
         exif_clean = not img.getexif() and not img.getexif().get_ifd(0x8825)
-        with db.conn().cursor() as cur:   # the stored (re-encoded) input path is what the provider saw
+        with db.conn().cursor() as cur:
             cur.execute("select extract(epoch from finished_at - created_at) s from app.jobs where id = %s",
                         (job["job_id"],))
             server_seconds = float(cur.fetchone()["s"])
     step("upload GPS photo → job done, result has no EXIF/GPS", ok and exif_clean,
          f"created→done {server_seconds:.1f}s server, {job_seconds:.1f}s polled" if ok else str(done)[:120])
+    step("input photo deleted as soon as the job ended", key not in s3_keys(f"inputs/{a_id}/"))
 
-    status2, again = create_job(a_tok, key, idem)
+    status, und = api("GET", "/v1/jobs/undelivered", a_tok)
+    und_ids = [j["job_id"] for j in und.get("jobs", [])] if status == 200 else []
+    step("undelivered returns the finished job (with a fresh URL)", job["job_id"] in und_ids
+         and all(j.get("result_url") for j in und["jobs"]))
+
+    status2, again = create_job(a_tok, upload(a_tok, gps_jpeg()), idem)
     step("same idempotency key → same job, no extra charge", status2 == 200 and again["job_id"] == job["job_id"]
          and me(a_tok)["purchased_credits"] == 99)
 
     status, body = api("GET", "/v1/creations", a_tok)
-    step("creations as guest → 403 guest_no_cloud", status == 403 and body["error"]["code"] == "guest_no_cloud")
+    step("cloud library off → /v1/creations 404 feature_disabled", status == 404
+         and body["error"]["code"] == "feature_disabled")
 
     api("POST", "/v1/dev/credits", a_tok, {"purchased": 0})
     status, body = create_job(a_tok, upload(a_tok, gps_jpeg()))
@@ -191,16 +205,18 @@ def main() -> int:
 
     for outcome, code in (("fail", "provider_failed"), ("blocked", "blocked")):
         before = me(a_tok)["total_credits"]
-        status, j = create_job(a_tok, upload(a_tok, gps_jpeg()), test_outcome=outcome)
+        fkey = upload(a_tok, gps_jpeg())
+        status, j = create_job(a_tok, fkey, test_outcome=outcome)
         res, _ = wait_job(a_tok, j["job_id"])
         after = me(a_tok)["total_credits"]
-        step(f"forced {outcome} → failed '{code}', refunded", res["status"] == "failed" and res["error_code"] == code
-             and res["refunded"] and after == before, f"credits {before}→{after}")
+        step(f"forced {outcome} → failed '{code}', refunded, input deleted", res["status"] == "failed"
+             and res["error_code"] == code and res["refunded"] and after == before
+             and fkey not in s3_keys(f"inputs/{a_id}/"), f"credits {before}→{after}")
 
     m = api("POST", "/v1/dev/tier", a_tok, {"tier": "gold", "days": 7})[1]
     step("dev tier gold → me shows 10 daily credits", me(a_tok)["daily_credits"] == 10 and m["tier"] == "gold")
-    status, j = create_job(a_tok, upload(a_tok, gps_jpeg()))
-    res, _ = wait_job(a_tok, j["job_id"])
+    status, j2 = create_job(a_tok, upload(a_tok, gps_jpeg()))
+    res, _ = wait_job(a_tok, j2["job_id"])
     m = me(a_tok)
     step("job spends a daily credit first", res["status"] == "done" and m["daily_credits"] == 9
          and m["purchased_credits"] == 10, f"daily={m['daily_credits']} purchased={m['purchased_credits']}")
@@ -208,30 +224,37 @@ def main() -> int:
     b_id, b_tok = signup_guest()
     status, body = api("GET", f"/v1/jobs/{job['job_id']}", b_tok)
     step("another user can't read the job (404)", status == 404)
+    status, body = api("POST", "/v1/events/session-replaced", b_tok, {"reason": "invalid_session"})
+    step("session-replaced event is accepted (logged as a count)", status == 200 and body == {"ok": True})
+
+    # 3-day expiry: remove the result object as the lifecycle rule would.
+    session.client("s3").delete_object(Bucket=BUCKET, Key=f"results/{a_id}/{j2['job_id']}.jpg")
+    before = me(a_tok)["total_credits"]
+    status, exp = api("GET", f"/v1/jobs/{j2['job_id']}", a_tok)
+    step("result gone after 3 days → job expired, no refund", status == 200 and exp["status"] == "expired"
+         and "result_url" not in exp and me(a_tok)["total_credits"] == before)
+
+    status, _ = api("DELETE", f"/v1/jobs/{job['job_id']}/result", a_tok)
+    und_ids = [j["job_id"] for j in api("GET", "/v1/jobs/undelivered", a_tok)[1]["jobs"]]
+    step("delete one result → object gone, job not undelivered", status == 200 and job["job_id"] not in und_ids
+         and f"results/{a_id}/{job['job_id']}.jpg" not in s3_keys(f"results/{a_id}/"))
+
+    status, j3 = create_job(a_tok, upload(a_tok, gps_jpeg()))
+    wait_job(a_tok, j3["job_id"])
+    upload(a_tok, gps_jpeg())   # a stray upload
+    status, deleted = api("DELETE", "/v1/results", a_tok)
+    left = len(s3_keys(f"results/{a_id}/")) + len(s3_keys(f"inputs/{a_id}/"))
+    und = api("GET", "/v1/jobs/undelivered", a_tok)[1]["jobs"]
+    step("DELETE /v1/results → results and inputs gone, nothing undelivered", status == 200 and left == 0
+         and und == [], f"left={left} undelivered={len(und)}")
 
     a_tok = make_signed_in(a_id)
     m = me(a_tok)
     step("guest → signed-in (email+password via SQL, password sign-in): same user", m["user_id"] == a_id
          and m["is_guest"] is False and m["purchased_credits"] == 10)
     status, body = api("POST", "/v1/account/linked", a_tok)
-    promoted = body.get("promoted") if body else None
-    status, listed = api("GET", "/v1/creations", a_tok)
-    n_listed = len(listed["creations"]) if status == 200 else -1
-    step("account/linked promotes recent results → creations lists them", promoted == 2 and n_listed == 2,
-         f"promoted={promoted} listed={n_listed}")
-    status, again = api("POST", "/v1/account/linked", a_tok)
-    step("account/linked again → nothing new (idempotent)", again.get("promoted") == 0)
-    status, imp = api("POST", "/v1/creations/import", a_tok, {"upload_key": upload(a_tok, gps_jpeg()),
-                      "look_id": "bg-cleaner", "created_at": "2026-12-01T10:00:00Z", "client_id": "smoke-phone-1"})
-    _, img_bytes = http("GET", imp["creation"]["url"]) if status == 201 else (0, b"")
-    step("import a guest-made image → in library, EXIF stripped", status == 201 and len(api("GET", "/v1/creations",
-         a_tok)[1]["creations"]) == 3 and not Image.open(io.BytesIO(img_bytes)).getexif())
-    victim = imp["creation"]["id"]
-    lib_before = len(s3_keys(f"library/{a_id}/"))
-    status, _ = api("DELETE", f"/v1/creations/{victim}", a_tok)
-    ids = [c["id"] for c in api("GET", "/v1/creations", a_tok)[1]["creations"]]
-    step("delete a creation → gone from list and S3", status == 200 and victim not in ids
-         and len(s3_keys(f"library/{a_id}/")) == lib_before - 1)
+    step("account/linked succeeds and promotes nothing (library off)", status == 200 and body.get("promoted") == 0
+         and not s3_keys(f"library/{a_id}/"))
 
     c_id, c_tok = signup_guest()
     api("POST", "/v1/dev/credits", c_tok, {"purchased": 40})

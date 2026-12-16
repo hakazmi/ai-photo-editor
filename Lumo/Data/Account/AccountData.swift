@@ -16,7 +16,8 @@ enum AccountData {
     static let settingsKeys = [FavouriteFilters.defaultsKey, PurchaseStore.starterOfferKey]
 }
 
-/// "Today · Saved to Photos", "Yesterday · Kept online 1 more day", "Dec 10 · Failed, credit refunded".
+/// "Today · Saved to Photos", "Yesterday · Saved on this phone", "Today · Connect to save · 3 days left",
+/// "Dec 10 · Failed, credit refunded".
 enum CreationStatusLine {
     static func text(for creation: Creation, now: Date = Date(), calendar: Calendar = .current) -> String {
         "\(day(creation.createdAt, now: now, calendar: calendar)) · \(status(creation, now: now, calendar: calendar))"
@@ -33,13 +34,13 @@ enum CreationStatusLine {
     static func status(_ creation: Creation, now: Date, calendar: Calendar) -> String {
         switch creation.status {
         case .queued, .processing: return "In progress"
-        case .failed: return "Failed, credit refunded"
+        case .failed: return creation.failure == .expired ? "Expired" : "Failed, credit refunded"
         case .ready:
             if creation.savedToPhotos { return "Saved to Photos" }
-            let completed = creation.completedAt ?? creation.createdAt
-            let left = AppConfig.resultRetentionDays * 86_400 - Int(now.timeIntervalSince(completed))
-            guard left > 0 else { return "On this phone" }
-            return "Kept online \(AppConfig.days(Int((Double(left) / 86_400).rounded(.up)), qualifier: "more"))"
+            if CreationCard.awaitsDownload(creation, now: now) {
+                return "Connect to save · \(CreationCard.daysLeftText(creation, now: now))"
+            }
+            return "Saved on this phone"
         }
     }
 }

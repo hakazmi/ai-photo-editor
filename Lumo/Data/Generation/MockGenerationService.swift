@@ -24,8 +24,8 @@ actor MockGenerationService: GenerationService {
     private let resultURL: @Sendable (String, LookGender) -> URL?
     private var keys: [String: String] = [:]
     private var entries: [String: Entry] = [:]
-    /// Every `deleteRemoteResults` call, in order (tests).
-    private(set) var deletedRemoteJobIds: [[String]] = []
+    /// Every remote delete, in order (tests): "all", "all+active" or a job id.
+    private(set) var remoteDeletes: [String] = []
 
     init(
         queuedDuration: TimeInterval = 1,
@@ -63,8 +63,12 @@ actor MockGenerationService: GenerationService {
     }
 
     /// No-op: the mock stores nothing online; records the call.
-    func deleteRemoteResults(jobIds: [String]) async throws {
-        deletedRemoteJobIds.append(jobIds)
+    func deleteRemoteResults(includingActive: Bool) async throws {
+        remoteDeletes.append(includingActive ? "all+active" : "all")
+    }
+
+    func deleteRemoteResult(jobId: String) async throws {
+        remoteDeletes.append(jobId)
     }
 
     func status(jobId: String) async throws -> JobStatus {

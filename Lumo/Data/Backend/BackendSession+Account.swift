@@ -10,6 +10,7 @@ extension BackendSession {
     /// phone's creations, `/v1/me`. `askAppleAgain` shows the Apple sheet once more.
     func signInWithApple(_ credential: AppleCredential,
                          askAppleAgain: (() async throws -> AppleCredential)? = nil) async throws {
+        if authNotice == .sessionExpired { return try await signInAfterExpiry(credential) }
         isSigningIn = true
         defer { isSigningIn = false }
         let guestToken = isLive ? try? await identity.accessToken() : nil
@@ -33,23 +34,28 @@ extension BackendSession {
         guard let backend else { return }   // mock world: nothing leaves the phone
         if let code = credential.authorizationCode { try? await backend.sendAppleCode(code) }
         if merged, let guestToken { try? await backend.mergeGuest(token: guestToken) }
-        try? await backend.accountLinked()
-        if let jobs {
+        try? await backend.accountLinked()   // with the library off the server promotes nothing
+        if cloudLibraryEnabled, let jobs {
             try? await jobs.syncCloud(backend)   // maps results the server just promoted (by job id): no duplicates
             await jobs.importLocal(backend)       // the rest of this phone's creations (idempotent by local id)
         }
-        await refreshCredits()
+        await refreshCredits()   // also re-sends the AI consent if the (merged) account lacks it
+        if let jobs { await jobs.recoverUndelivered() }   // results the account made on another phone (3 days)
     }
 
-    /// Profile → Sign out: the local copy of cloud creations and pending jobs go, then a new guest starts.
-    /// Signing in again brings the history back from the cloud.
+    /// Profile → Sign out: creations stay on this phone (they aren't in the cloud). Looks still being made belong to
+    /// the account, so they're dropped here (signing in again recovers finished ones for 3 days). A new guest starts.
     func signOut() async {
-        jobs?.removeEverything(remote: false)
+        if cloudLibraryEnabled {
+            jobs?.removeEverything(remote: false)   // the local copy of the cloud library
+        } else {
+            jobs?.dropInProgress()
+        }
         await resetToGuest()
     }
 
-    /// Launch / foreground: Apple says this Apple ID stopped using the app → back to a new guest, cloud cache cleared.
-    /// Returns true when it signed out.
+    /// Launch / foreground: Apple says this Apple ID stopped using the app → signed out like Sign out (creations
+    /// stay on this phone), new guest. Returns true when it signed out.
     func signOutIfAppleRevoked() async -> Bool {
         guard account.isSignedIn, let appleUser = defaults?.string(forKey: Self.appleUserKey),
               await appleChecker.isRevoked(userId: appleUser) else { return false }

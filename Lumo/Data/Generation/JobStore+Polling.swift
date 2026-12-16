@@ -1,13 +1,21 @@
 import Foundation
 
 /// Submitting and polling: one task per in-progress creation.
-/// 1. Not submitted yet (`jobId` empty): upload + create the job with the creation's idempotency key. Offline or a
-///    5xx waits and tries again with the SAME key (the server never charges twice); 402 fails as `.noCredits`.
-/// 2. Poll the job (2s for 20s, then 4s, up to 3 minutes). Network errors keep polling; when the window ends the
-///    creation stays pending and `resumePending()` (launch, foreground) starts a new window.
+/// 1. Not submitted yet (`jobId` empty): upload + create the job with the creation's idempotency key. Offline, a 5xx
+///    or a 401 that couldn't be fixed retries with backoff and the SAME key for up to `retryWindow` (60 s); then the
+///    creation stays pending ("Can't connect") and `resumePending()` (launch, foreground) tries again: the server
+///    returns the job it may already have made, never charging twice. 402 fails as `.noCredits`, 429 at once as
+///    `.busy`, 403 `consent_required` re-sends the stored consent once.
+/// 2. Poll the job (2s for 20s, then 4s, up to 3 minutes). Failed checks keep polling for up to 60 s, then the
+///    creation stays pending; when the window ends it stays pending too. Undelivered recovery also picks it up.
 extension JobStore {
     static let queuedStage = "In the queue"
+    /// Retrying after a network error / 5xx (the Generating screen says "Waiting for connection…").
     static let offlineStage = "Waiting for connection"
+    /// Gave up retrying for now: still pending, picked up again on launch / foreground.
+    static let pausedStage = "Can't connect"
+    /// How long transient errors are retried before the creation is left pending.
+    static let retryWindow: TimeInterval = 60
 
     /// `image`: the prepared photo for a job not submitted yet (nil reads before.jpg).
     func poll(_ creation: Creation, submit image: Data? = nil) {
@@ -44,9 +52,12 @@ extension JobStore {
         await pollJob(id, jobId: jobId)
     }
 
-    /// Returns the job id, or nil when the creation failed or the task was cancelled.
+    /// Returns the job id, or nil when the creation failed, was left pending, or the task was cancelled.
+    /// Every attempt uploads the photo again (a new `/v1/uploads` + PUT); an old input key is never reused.
     private func submit(_ id: UUID, image: Data?) async -> String? {
         var attempt = 0
+        var failingSince: Date?
+        var resentConsent = false
         while !Task.isCancelled {
             guard let creation = creation(id), creation.isInProgress else { return nil }
             if creation.idempotencyKey.isEmpty {   // made before keys existed
@@ -70,14 +81,31 @@ extension JobStore {
                 switch error as? BackendError ?? .network {
                 case .insufficientCredits: fail(id, .noCredits); return nil
                 case .blocked: fail(id, .unsafeContent); return nil
+                case .rateLimited: fail(id, .busy); return nil
+                case .consentRequired:
+                    // The server lost the consent (e.g. a new guest after sign-out): send the stored one once.
+                    if !resentConsent, let resend = onConsentRequired, await resend() {
+                        resentConsent = true
+                        continue
+                    }
+                    fail(id, .system)
+                    return nil
                 case let other where other.isTransient:
-                    if clock.now().timeIntervalSince(creation.createdAt) > Self.staleAfter {
+                    let now = clock.now()
+                    if now.timeIntervalSince(creation.createdAt) > Self.staleAfter {
                         fail(id, .system)
+                        return nil
+                    }
+                    let since = failingSince ?? now
+                    failingSince = since
+                    if now.timeIntervalSince(since) >= Self.retryWindow {
+                        update(id, .queued, stage: Self.pausedStage, progress: 0.02)   // pending, nothing lost
                         return nil
                     }
                     update(id, .queued, stage: Self.offlineStage, progress: 0.02)
                     attempt += 1
-                    try? await Task.sleep(for: .seconds(retryDelay(attempt)))
+                    let left = Self.retryWindow - now.timeIntervalSince(since)
+                    try? await Task.sleep(for: .seconds(min(retryDelay(attempt), max(left, 0))))
                 default: fail(id, .system); return nil
                 }
             }
@@ -87,6 +115,7 @@ extension JobStore {
 
     private func pollJob(_ id: UUID, jobId: String) async {
         let started = clock.now()
+        var failingSince: Date?
         while !Task.isCancelled {
             let age = clock.now().timeIntervalSince(started)
             guard let interval = pollInterval(age) else {
@@ -101,11 +130,20 @@ extension JobStore {
             let status: JobStatus
             do {
                 status = try await service.status(jobId: jobId)
+                failingSince = nil
             } catch BackendError.notFound, GenerationError.unknownJob {
                 fail(id, .system)
                 return
             } catch {
-                continue   // transient: keep polling
+                // Network / 5xx: keep polling for up to a minute, then leave it pending (resumed later).
+                let now = clock.now()
+                let since = failingSince ?? now
+                failingSince = since
+                if now.timeIntervalSince(since) >= Self.retryWindow, let creation = creation(id) {
+                    update(id, creation.status, stage: Self.pausedStage, progress: creation.progress)
+                    return
+                }
+                continue
             }
             switch status {
             case .queued: update(id, .queued, stage: Self.queuedStage, progress: 0.05)

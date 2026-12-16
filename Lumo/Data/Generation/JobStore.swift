@@ -21,8 +21,8 @@ final class JobStore {
 
     /// After this long without a result, an in-progress creation fails (and is refunded locally).
     static let staleAfter: TimeInterval = 15 * 60
-    /// The backend keeps a result this long; downloads are retried until then.
-    static let resultValidity: TimeInterval = 24 * 3600
+    /// The backend keeps a result this long (results/ lifecycle); downloads are retried until then.
+    static var resultValidity: TimeInterval { TimeInterval(AppConfig.resultRetentionDays) * 86_400 }
 
     let files: CreationFiles
     let context: ModelContext
@@ -47,6 +47,10 @@ final class JobStore {
     /// local-only history.
     @ObservationIgnored var cloud: BackendService?
     @ObservationIgnored var cloudSync: Task<Void, Never>?
+    /// 403 `consent_required` on submit: re-sends the stored AI consent; true when it worked (then the submit retries).
+    @ObservationIgnored var onConsentRequired: (@MainActor () async -> Bool)?
+    /// Remembers job ids deleted on this phone, so undelivered recovery never brings them back.
+    @ObservationIgnored let defaults: UserDefaults?
 
     struct PendingDelete {
         let snapshot: CreationSnapshot
@@ -68,7 +72,9 @@ final class JobStore {
 
     init(container: ModelContainer, files: CreationFiles = .appDefault, credits: CreditStore, service: GenerationService,
          pollInterval: @escaping (TimeInterval) -> TimeInterval? = JobStore.defaultPollInterval,
-         download: @escaping Downloader = JobStore.urlDownload, clock: Clock = Clock()) {
+         download: @escaping Downloader = JobStore.urlDownload, clock: Clock = Clock(),
+         defaults: UserDefaults? = .standard) {
+        self.defaults = defaults
         self.container = container
         context = container.mainContext
         self.files = files
@@ -106,15 +112,26 @@ final class JobStore {
 
     // MARK: Starting
 
-    /// Spends 1 credit (throws `CreditError.insufficient` and creates nothing), saves before.jpg, records a queued
-    /// creation with a new idempotency key and submits it. `imageData` is the prepared upload (≤2048px JPEG, no
-    /// metadata).
+    /// Saves before.jpg (the original stays on the phone for Regenerate / Try again; throws
+    /// `GenerationError.photoNotSaved` and starts nothing if it can't), spends 1 credit (throws
+    /// `CreditError.insufficient`), records a queued creation with a new idempotency key and submits it.
+    /// `imageData` is the prepared upload (≤2048px JPEG, no metadata).
     @discardableResult
     func start(lookId: String, gender: LookGender, imageData: Data) throws -> UUID {
-        let spent = try credits.spend(1)
+        guard credits.canAfford else { throw CreditError.insufficient }   // nothing written
         let id = UUID()
         let look = CatalogStore.shared.look(id: lookId)
-        let beforePath = try? files.write(imageData: imageData, id: id, name: CreationFiles.beforeName)
+        guard let beforePath = try? files.write(imageData: imageData, id: id, name: CreationFiles.beforeName) else {
+            files.removeFolder(id)
+            throw GenerationError.photoNotSaved
+        }
+        let spent: CreditSpend
+        do {
+            spent = try credits.spend(1)
+        } catch {
+            files.removeFolder(id)
+            throw error
+        }
         let creation = Creation(id: id, jobId: "", lookId: lookId, lookName: look?.title ?? lookId,
                                 lookKind: look?.type ?? .template, gender: gender, createdAt: clock.now(), status: .queued,
                                 stage: Self.queuedStage, progress: 0.02, beforePath: beforePath, creditsSpent: 1)
@@ -166,26 +183,40 @@ final class JobStore {
         if let cloud { scheduleCloudSync(cloud) }   // the server added it to the cloud history: link it (no duplicate)
     }
 
-    /// Fetches the result into after.jpg. A failed download asks the job for a fresh result URL (signed URLs
-    /// expire) and tries once more; after that the creation stays ready with no after.jpg and the next launch retries
-    /// while the result is valid.
+    /// Fetches the result into after.jpg. The image must decode before it's saved (`CreationFiles.write(imageData:)`
+    /// decodes and re-encodes it); a failed or undecodable download asks the job for a fresh URL (signed URLs expire)
+    /// and tries once more. If that fails too, the creation stays ready without after.jpg (the "connect to save"
+    /// card) and launch / foreground / undelivered recovery try again; a job the server reports expired fails as
+    /// `.expired` (no refund).
     func downloadResult(_ id: UUID) async {
         guard let creation = creation(id), creation.afterPath == nil,
               let string = creation.resultURL, let url = URL(string: string) else { return }
         let jobId = creation.jobId
-        var data = try? await download(url)
-        if data == nil, !jobId.isEmpty, case .done(let fresh)? = try? await service.status(jobId: jobId), fresh != url {
+        if await store(id, from: url) { return }
+        guard !jobId.isEmpty, let status = try? await service.status(jobId: jobId) else { return }
+        switch status {
+        case .done(let fresh):
             self.creation(id)?.resultURL = fresh.absoluteString
-            data = try? await download(fresh)
+            save()
+            _ = await store(id, from: fresh)
+        case .failed(.expired):
+            fail(id, .expired)
+        default:
+            break
         }
-        guard let data else { return }
+    }
+
+    /// Downloads, decodes and writes after.jpg. False when the download or the decode failed.
+    private func store(_ id: UUID, from url: URL) async -> Bool {
+        guard let data = try? await download(url) else { return false }
         let files = files
         let path = await Task.detached(priority: .utility) {
-            try? files.write(imageData: data, id: id, name: CreationFiles.afterName)
+            try? files.write(imageData: data, id: id, name: CreationFiles.afterName)   // nil when it doesn't decode
         }.value
-        guard let path, let creation = self.creation(id) else { return }
+        guard let path, let creation = creation(id) else { return false }
         creation.afterPath = path
         save()
+        return true
     }
 
     func fail(_ id: UUID, _ reason: FailureReason) {
@@ -196,10 +227,12 @@ final class JobStore {
         creation.failureReason = reason.rawValue
         creation.stage = "Failed"
         creation.completedAt = clock.now()
-        let fromDaily = min(creation.creditsFromDaily, creation.creditsSpent)
-        credits.refund(CreditSpend(daily: fromDaily, purchased: creation.creditsSpent - fromDaily))
-        creation.creditsSpent = 0
-        creation.creditsFromDaily = 0
+        if reason.refundsCredit {
+            let fromDaily = min(creation.creditsFromDaily, creation.creditsSpent)
+            credits.refund(CreditSpend(daily: fromDaily, purchased: creation.creditsSpent - fromDaily))
+            creation.creditsSpent = 0
+            creation.creditsFromDaily = 0
+        }
         save()
         onJobFinished?()
     }

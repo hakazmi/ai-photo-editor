@@ -15,6 +15,8 @@ os.environ.update({
     "STAGE": "dev", "TEST_MODE": "true", "IMAGE_PROVIDER_MODE": "fake", "STARTER_TEST_CREDITS": "100",
     "SUPABASE_URL": "https://testref.supabase.co", "BUCKET": "test-bucket", "QUEUE_URL": "test-queue",
     "LOOKDATA_DIR": str(ROOT / "tests" / "fixtures" / "lookdata"), "MAX_RECEIVE_COUNT": "3",
+    # The library tests run with the cloud library on; tests/test_retention.py checks it off (the deployed default).
+    "CLOUD_LIBRARY_ENABLED": "true", "CLEANUP_DRY_RUN": "true",
 })
 # Unit tests must not reach AWS: the profile is hidden (the staging suite restores it from LUMO_AWS_PROFILE).
 if "AWS_PROFILE" in os.environ:

@@ -23,12 +23,29 @@ actor MockIdentity: IdentityProvider {
     func currentUser() async -> IdentityUser? { user }
 
     func accessToken() async throws -> String {
+        if let tokenError { throw tokenError }
         guard let user else { throw IdentityError.failed }
         return "token-\(user.id)"
     }
 
+    /// Tests: how many refreshes were asked for, and what they (or plain token reads) throw:
+    /// `IdentityError.sessionInvalid` (Supabase: gone for good) or any other error (offline, 5xx).
+    private(set) var refreshes = 0
+    private var refreshError: Error?
+    private var tokenError: Error?
+    func setRefreshError(_ error: Error?) { refreshError = error }
+    func setTokenError(_ error: Error?) { tokenError = error }
+
+    func refreshedAccessToken() async throws -> String {
+        refreshes += 1
+        if let refreshError { throw refreshError }
+        return try await accessToken()
+    }
+
     func signInAnonymously() async throws {
         calls.append("anonymous")
+        tokenError = nil
+        refreshError = nil
         user = IdentityUser(id: "guest-\(UUID().uuidString.prefix(8))", isAnonymous: true)
     }
 
@@ -43,11 +60,17 @@ actor MockIdentity: IdentityProvider {
 
     func signInApple(_ credential: AppleCredential) async throws {
         calls.append("signIn")
+        tokenError = nil
+        refreshError = nil
         if refusesReusedToken {
             refusesReusedToken = false
             throw IdentityError.needsFreshAppleToken
         }
-        guard let owner = appleOwners[credential.userId] else { throw IdentityError.failed }
+        // Like Supabase: an Apple ID with no account yet gets a new (signed-in) user.
+        let owner = appleOwners[credential.userId]
+            ?? IdentityUser(id: "apple-\(credential.userId)", isAnonymous: false, email: credential.email,
+                            fullName: credential.fullName)
+        appleOwners[credential.userId] = owner
         user = owner
     }
 

@@ -1,4 +1,6 @@
-"""Cloud history for signed-in users: library/<user>/ objects + `creations` rows. Guests have none (403)."""
+"""Cloud history for signed-in users: library/<user>/ objects + `creations` rows. Guests have none (403).
+Switched off by CLOUD_LIBRARY_ENABLED=false (the default): the endpoints answer 404 `feature_disabled`, the worker
+writes nothing to library/, and `promote_recent` does nothing. The code and tables stay for later."""
 from __future__ import annotations
 
 import base64
@@ -15,7 +17,13 @@ from .jobs import check_upload
 from .storage import storage
 
 
+def require_enabled() -> None:
+    if not config.CLOUD_LIBRARY_ENABLED:
+        raise APIError(404, "feature_disabled", "The cloud library is off")
+
+
 def require_signed_in(user: User) -> None:
+    require_enabled()
     if user.is_guest:
         raise APIError(403, "guest_no_cloud", "Sign in to keep your creations in the cloud")
 
@@ -128,7 +136,9 @@ def import_creation(user: User, upload_key: str, look_id: str, created_at: str |
 
 def promote_recent(user: User) -> int:
     """After linking Apple/Google: this user's finished jobs (last 24 h) still in results/ get library copies and
-    creation rows. Idempotent (one creation per job)."""
+    creation rows. Idempotent (one creation per job). With the cloud library off it does nothing (returns 0)."""
+    if not config.CLOUD_LIBRARY_ENABLED:
+        return 0
     require_signed_in(user)
     with db.conn().cursor() as cur:
         cur.execute(

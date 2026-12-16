@@ -8,7 +8,7 @@ struct GuestCard: View {
         VStack(alignment: .leading, spacing: 0) {
             AccountHeader(systemImage: "person", title: "Guest", subtitle: "Saved on this phone only")
                 .accessibilityIdentifier("profile.guest")
-            Text("Sign in to keep your credits, plan and creation history if you change or reset your phone.")
+            Text("Sign in to keep your credits and plan if you change or reset your phone.")
                 .lumoStyle(.bodyLarge)
                 .foregroundStyle(LumoColor.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -21,7 +21,8 @@ struct GuestCard: View {
     }
 }
 
-/// Signed in: name (from Apple's first sign-in) and email, "Signed in with Apple", and Sign out.
+/// Signed in: name (from Apple's first sign-in) and email, "Signed in with Apple" (protects credits and plan; the
+/// creations stay on this phone), and Sign out.
 struct SignedInCard: View {
     let name: String?
     let email: String?
@@ -32,9 +33,9 @@ struct SignedInCard: View {
             AccountHeader(systemImage: "apple.logo", title: title, subtitle: subtitle)
                 .accessibilityIdentifier("profile.account")
             HStack(spacing: 8) {
-                Image(systemName: "checkmark.icloud")
+                Image(systemName: "checkmark.shield")
                     .font(.system(size: 14, weight: .medium))
-                Text("Signed in with Apple · creations backed up")
+                Text("Signed in with Apple")
                     .lumoStyle(.subhead)
             }
             .foregroundStyle(LumoColor.textSecondary)

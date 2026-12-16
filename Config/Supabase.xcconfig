@@ -1,5 +1,5 @@
 // Supabase app config (committed). Values come from Config/Supabase.generated.xcconfig, written by
-// scripts/gen-config.sh from .env.<env> (only SUPABASE_URL and SUPABASE_ANON_KEY, both public).
+// scripts/gen-config.sh from .env.<env> (only SUPABASE_URL, SUPABASE_ANON_KEY and LUMO_API_URL, all public).
 // Debug uses SUPABASE_ENV (local.xcconfig, default staging); Release always uses prod.
 // Missing files → empty values → the app keeps its mock services.
 

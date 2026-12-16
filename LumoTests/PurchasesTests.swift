@@ -1,3 +1,4 @@
+import UIKit
 import XCTest
 @testable import Lumo
 
@@ -88,7 +89,10 @@ final class PurchasesTests: XCTestCase {
         let jobs = JobStore(container: container, files: files, credits: credits,
                             service: MockGenerationService(queuedDuration: 0, runningDuration: 0, failure: .system),
                             pollInterval: { _ in 0.01 })
-        let id = try jobs.start(lookId: "night-flash", gender: .women, imageData: Data([0xFF, 0xD8, 0xFF]))
+        let jpeg = UIGraphicsImageRenderer(size: CGSize(width: 8, height: 8)).jpegData(withCompressionQuality: 0.8) {
+            UIColor.orange.setFill(); $0.fill(CGRect(x: 0, y: 0, width: 8, height: 8))
+        }
+        let id = try jobs.start(lookId: "night-flash", gender: .women, imageData: jpeg)
         XCTAssertEqual(jobs.creation(id)?.creditsFromDaily, 1)
         XCTAssertEqual(credits.daily, 0)
         for _ in 0..<200 where jobs.creation(id)?.status != .failed { try await Task.sleep(for: .milliseconds(10)) }
@@ -197,7 +201,10 @@ final class PurchasesTests: XCTestCase {
 
         let ready = Creation(jobId: "j", lookId: "night-flash", lookName: "Night", lookKind: .template, gender: .women,
                              createdAt: now.addingTimeInterval(-3600), status: .ready, completedAt: now.addingTimeInterval(-3600))
-        XCTAssertEqual(CreationStatusLine.text(for: ready, now: now, calendar: calendar), "Today · Kept online 1 more day")
+        XCTAssertEqual(CreationStatusLine.text(for: ready, now: now, calendar: calendar), "Today · Connect to save · 3 days left",
+                       "finished, not on the phone yet")
+        ready.afterPath = "x/after.jpg"
+        XCTAssertEqual(CreationStatusLine.text(for: ready, now: now, calendar: calendar), "Today · Saved on this phone")
         ready.savedToPhotos = true
         XCTAssertEqual(CreationStatusLine.text(for: ready, now: now, calendar: calendar), "Today · Saved to Photos")
         let failed = Creation(jobId: "f", lookId: "night-flash", lookName: "Night", lookKind: .template, gender: .women,
@@ -234,8 +241,8 @@ final class PurchasesTests: XCTestCase {
         XCTAssertEqual(makeCredits().purchased, 20, "persisted ledger untouched")
 
         try await Task.sleep(for: .milliseconds(100))
-        let calls = await service.deletedRemoteJobIds
-        XCTAssertEqual(calls.first?.count, 2, "remote results deleted for every job")
+        let calls = await service.remoteDeletes
+        XCTAssertEqual(calls, ["all+active"], "DELETE /v1/results incl. running jobs")
     }
 
     func testClearAllDeletesRemoteResultsAndKeepsInProgress() async throws {
@@ -251,8 +258,8 @@ final class PurchasesTests: XCTestCase {
         XCTAssertNil(jobs.creation(ready))
         XCTAssertNotNil(jobs.creation(running))
         try await Task.sleep(for: .milliseconds(100))
-        let calls = await service.deletedRemoteJobIds
-        XCTAssertEqual(calls.count, 1)
-        XCTAssertEqual(calls.first, [readyJob], "only the cleared jobs")
+        let calls = await service.remoteDeletes
+        XCTAssertEqual(calls, ["all"], "DELETE /v1/results without running jobs")
+        XCTAssertTrue(jobs.dismissedJobIds.contains(readyJob), "recovery never brings it back")
     }
 }

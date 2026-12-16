@@ -24,10 +24,19 @@ MAX_RECEIVE_COUNT = int(os.environ.get("MAX_RECEIVE_COUNT", "3"))
 APPLE_TEAM_ID = os.environ.get("APPLE_TEAM_ID", "")
 APPLE_KEY_ID = os.environ.get("APPLE_KEY_ID", "")
 APPLE_CLIENT_ID = os.environ.get("APPLE_CLIENT_ID", "com.syarix.lumo")
+# Cloud library (signed-in users' library/ + creations): off. The code, tables and tests stay.
+CLOUD_LIBRARY_ENABLED = os.environ.get("CLOUD_LIBRARY_ENABLED", "false").lower() == "true"
+# Daily cleanup (cleanup.py). Dry run logs counts and deletes nothing.
+JOB_RETENTION_DAYS = int(os.environ.get("JOB_RETENTION_DAYS", "90"))
+GUEST_INACTIVE_DAYS = int(os.environ.get("GUEST_INACTIVE_DAYS", "90"))
+USER_INACTIVE_DAYS = int(os.environ.get("USER_INACTIVE_DAYS", "365"))
+CLEANUP_DRY_RUN = os.environ.get("CLEANUP_DRY_RUN", "true").lower() == "true"
 
 MAX_UPLOAD_BYTES = 8 * 1024 * 1024
 UPLOAD_URL_SECONDS = 300
 RESULT_URL_SECONDS = 3600
+RESULT_RETENTION_DAYS = 3      # results/ lifecycle; matches the app's "kept for 3 days" text
+LAST_SEEN_INTERVAL_SECONDS = 3600   # profiles.last_seen_at is written at most once an hour per user
 MAX_IMPORTS_PER_DAY = 200
 STUCK_AFTER_MINUTES = 15
 

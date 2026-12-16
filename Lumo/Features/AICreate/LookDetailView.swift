@@ -11,6 +11,7 @@ struct LookDetailView: View {
     @Environment(AppRouter.self) private var router
     @Environment(CreditStore.self) private var credits
     @Environment(BackendSession.self) private var backend
+    @Environment(AIConsent.self) private var consent
 
     @State private var pickerItem: PhotosPickerItem?
     @State private var isShowingPicker = false
@@ -160,6 +161,7 @@ struct LookDetailView: View {
     // MARK: Actions
 
     private func choosePhoto() {
+        guard consent.isGiven else { return consent.whenGiven(choosePhoto) }   // before any photo is sent
         guard backend.canUseAI else { return backend.whenConnected(toast: $toast, choosePhoto) }
         guard credits.canAfford else { return gate(then: choosePhoto) }
         // DEBUG `-mockPhoto` uses the look's BEFORE sample, or `-photoPath <absolute path>` (any photo file on this Mac).
@@ -172,6 +174,7 @@ struct LookDetailView: View {
     }
 
     private func takeSelfie() {
+        guard consent.isGiven else { return consent.whenGiven(takeSelfie) }
         guard backend.canUseAI else { return backend.whenConnected(toast: $toast, takeSelfie) }
         guard credits.canAfford else { return gate(then: takeSelfie) }
         isShowingCamera = true

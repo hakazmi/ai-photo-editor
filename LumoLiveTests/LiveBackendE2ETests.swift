@@ -29,6 +29,10 @@ final class LiveBackendE2ETests: XCTestCase {
         XCTAssertEqual(credits.balance, 100, "a fresh guest has 100 credits")
         let firstUser = try await backend.me().userId
 
+        // The AI consent the app records before the first photo (the server refuses jobs without it).
+        let consented = try await backend.setConsent(version: AIConsent.currentVersion)
+        XCTAssertEqual(consented.aiConsentVersion, AIConsent.currentVersion)
+
         // 2. Generate one look (upload → job → poll → download) into a local Creation.
         let root = FileManager.default.temporaryDirectory.appendingPathComponent("LiveE2E-\(UUID().uuidString)/Creations")
         let files = CreationFiles(root: root)

@@ -11,6 +11,7 @@ struct ConfirmPhotoView: View {
     @Environment(AppRouter.self) private var router
     @Environment(CreditStore.self) private var credits
     @Environment(BackendSession.self) private var backend
+    @Environment(AIConsent.self) private var consent
     @Environment(JobStore.self) private var jobs
 
     @State private var faceCheck: FaceCheckResult = .checking
@@ -94,6 +95,7 @@ struct ConfirmPhotoView: View {
     }
 
     private func create() {
+        guard consent.isGiven else { return consent.whenGiven(create) }
         guard backend.canUseAI else { return backend.whenConnected(toast: $toast, create) }
         guard credits.canAfford else { purchaseRoute = credits.gateRoute; return }
         isCreating = true

@@ -15,8 +15,46 @@ struct SupabaseIdentity: IdentityProvider {
     }
 
     func accessToken() async throws -> String {
-        try await auth.session.accessToken
+        let hadSession = auth.currentSession != nil
+        do {
+            return try await auth.session.accessToken
+        } catch {
+            throw Self.classify(error, hadSession: hadSession)
+        }
     }
+
+    func refreshedAccessToken() async throws -> String {
+        let hadSession = auth.currentSession != nil
+        do {
+            return try await auth.refreshSession().accessToken
+        } catch {
+            throw Self.classify(error, hadSession: hadSession)
+        }
+    }
+
+    /// `IdentityError.sessionInvalid` only when Supabase says the refresh token / session is gone for good. The SDK
+    /// clears a session it was told is invalid and then reports `sessionMissing`; that counts only if there WAS a
+    /// session (a first launch that never signed in isn't "invalid"). Network errors, timeouts and 5xx stay as they are.
+    static func classify(_ error: Error, hadSession: Bool) -> Error {
+        guard let auth = error as? AuthError else { return error }
+        switch auth {
+        case .sessionMissing:
+            return hadSession ? IdentityError.sessionInvalid : error
+        case .api(let message, let code, _, let response):
+            if permanentCodes.contains(code) { return IdentityError.sessionInvalid }
+            let lower = message.lowercased()
+            let tokenRefused = lower.contains("invalid refresh token") || lower.contains("invalid_grant")
+                || lower.contains("refresh token not found")
+            if (400..<500).contains(response.statusCode), tokenRefused { return IdentityError.sessionInvalid }
+            return error
+        default:
+            return error
+        }
+    }
+
+    static let permanentCodes: Set<ErrorCode> = [
+        .refreshTokenNotFound, .refreshTokenAlreadyUsed, .sessionNotFound, .sessionExpired, .userNotFound, .userBanned,
+    ]
 
     func signInAnonymously() async throws {
         _ = try await auth.signInAnonymously()

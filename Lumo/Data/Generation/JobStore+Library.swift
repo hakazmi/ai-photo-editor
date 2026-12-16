@@ -11,6 +11,7 @@ extension JobStore {
     func delete(_ id: UUID) -> Bool {
         guard let creation = creation(id), !creation.isInProgress else { return false }
         let snapshot = CreationSnapshot(creation)
+        dismissJobs([creation.jobId])
         let trashed = files.moveToTrash(id)
         context.delete(creation)
         save()
@@ -30,43 +31,51 @@ extension JobStore {
         guard let pending = pendingDeletes.removeValue(forKey: id) else { return }
         pending.task.cancel()
         if let trashed = pending.trashed { files.restoreFromTrash(trashed, id: id) }
+        undismissJob(pending.snapshot.jobId)
         context.insert(pending.snapshot.makeCreation())
         save()
     }
 
-    /// The Undo window ended: the files go for good.
+    /// The Undo window ended: the files go for good, and so does the server's copy of the result (if any).
     func finalizeDelete(_ id: UUID) {
         guard let pending = pendingDeletes.removeValue(forKey: id) else { return }
         if let trashed = pending.trashed { try? FileManager.default.removeItem(at: trashed) }
         if let cloudId = pending.snapshot.cloudId { deleteFromCloud([cloudId]) }
+        let jobId = pending.snapshot.jobId
+        if !jobId.isEmpty {
+            let service = service
+            Task { try? await service.deleteRemoteResult(jobId: jobId) }
+        }
     }
 
-    /// Removes every ready and history creation with its files (no Undo); in-progress ones stay.
+    /// Removes every ready and history creation with its files (no Undo); in-progress ones stay. The server copies
+    /// of finished results go too (`DELETE /v1/results`; running jobs are left alone).
     func clearAll() {
         let cleared = creations.filter { !$0.isInProgress }
+        dismissJobs(cleared.map(\.jobId))
         for creation in cleared {
             files.removeFolder(creation.id)
             context.delete(creation)
         }
         save()
-        deleteRemote(cleared.map(\.jobId))
+        deleteRemote(includingActive: false)
         deleteFromCloud(cleared.compactMap(\.cloudId))
     }
 
-    /// Asks the backend to delete stored results of these jobs (best effort, in the background).
-    func deleteRemote(_ jobIds: [String]) {
-        let ids = jobIds.filter { !$0.isEmpty }
-        guard !ids.isEmpty else { return }
+    /// Asks the backend to delete its copies (results + inputs), best effort, in the background.
+    func deleteRemote(includingActive: Bool) {
         let service = service
-        Task { try? await service.deleteRemoteResults(jobIds: ids) }
+        Task { try? await service.deleteRemoteResults(includingActive: includingActive) }
     }
 
     // MARK: Launch
 
-    /// Run once per launch: tidy files and records, resume pending jobs (submit or poll), retry missing downloads.
+    /// Run once per launch: tidy files and records, resume pending jobs (submit or poll), retry missing downloads,
+    /// then recover results the phone never got (`recoverUndelivered`).
     func resumeAfterLaunch() {
         cleanUp()
         resumePending()
+        Task { await recoverUndelivered() }
         let now = clock.now()
         for creation in creations {
             if creation.status == .ready, creation.afterPath == nil, creation.resultURL != nil,
@@ -104,13 +113,26 @@ extension JobStore {
         pollTasks.removeAll()
         cloudSync?.cancel()
         cloudSync = nil
+        dismissJobs(creations.map(\.jobId))
         if remote {
-            deleteRemote(creations.map(\.jobId))
+            deleteRemote(includingActive: true)
             deleteFromCloud(creations.compactMap(\.cloudId))
         }
         for creation in creations { context.delete(creation) }
         save()
         files.removeAll()
+    }
+
+    /// Sign out: looks still being made belong to the account that started them; stop and drop them (their credit is
+    /// the account's). Finished creations stay.
+    func dropInProgress() {
+        for creation in creations where creation.isInProgress {
+            pollTasks[creation.id]?.cancel()
+            pollTasks[creation.id] = nil
+            files.removeFolder(creation.id)
+            context.delete(creation)
+        }
+        save()
     }
 
     #if DEBUG

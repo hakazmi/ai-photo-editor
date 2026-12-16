@@ -113,7 +113,8 @@ def test_concurrent_spends_cannot_overspend(staging, fakes):
     user, _ = new_user(staging)
     with db.conn().transaction(), db.conn().cursor() as cur:
         credits.lock_profile(cur, user.id)
-        cur.execute("update app.profiles set purchased_credits = 1 where user_id = %s", (user.id,))
+        cur.execute("update app.profiles set purchased_credits = 1, ai_consent_at = now(), ai_consent_version = 1 "
+                    "where user_id = %s", (user.id,))
     keys = [helpers.upload(s, user) for _ in range(2)]
     results = _parallel(2, lambda i: jobs.create(user, "test-look", keys[i], f"conc-{i}"))
     ok = [r for r in results if isinstance(r, tuple)]
@@ -127,6 +128,10 @@ def test_concurrent_spends_cannot_overspend(staging, fakes):
 def test_concurrent_same_idempotency_key_charges_once(staging, fakes):
     s, _ = fakes
     user, _ = new_user(staging)
+    with db.conn().transaction(), db.conn().cursor() as cur:
+        credits.lock_profile(cur, user.id)
+        cur.execute("update app.profiles set ai_consent_at = now(), ai_consent_version = 1 where user_id = %s",
+                    (user.id,))
     key = helpers.upload(s, user)
     results = _parallel(2, lambda i: jobs.create(user, "test-look", key, "same-key"))
     ids = {str(r[0]["id"]) for r in results if isinstance(r, tuple)}

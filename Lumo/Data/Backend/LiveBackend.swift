@@ -35,6 +35,36 @@ struct LiveBackend: BackendService {
         try await client.get("v1/jobs/\(id)")
     }
 
+    func undeliveredJobs() async throws -> [JobState] {
+        struct List: Decodable { let jobs: [JobState] }
+        return try await client.get("v1/jobs/undelivered", as: List.self).jobs
+    }
+
+    func deleteResults(includeActive: Bool) async throws {
+        struct Deleted: Decodable { let deleted: Bool }
+        _ = try await client.delete("v1/results?include_active=\(includeActive)", as: Deleted.self)
+    }
+
+    func deleteJobResult(_ jobId: String) async throws {
+        struct Deleted: Decodable { let deleted: Bool }
+        _ = try await client.delete("v1/jobs/\(jobId)/result", as: Deleted.self)
+    }
+
+    func setConsent(version: Int) async throws -> MeResponse {
+        struct Body: Encodable { let version: Int }
+        return try await client.put("v1/me/consent", Body(version: version))
+    }
+
+    func withdrawConsent() async throws -> MeResponse {
+        try await client.delete("v1/me/consent")
+    }
+
+    func reportSessionReplaced(reason: String) async throws {
+        struct Body: Encodable { let reason: String }
+        struct Logged: Decodable { let ok: Bool }
+        _ = try await client.post("v1/events/session-replaced", Body(reason: reason), as: Logged.self)
+    }
+
     func deleteAccount() async throws {
         struct Deleted: Decodable { let deleted: Bool }
         _ = try await client.delete("v1/account", as: Deleted.self)

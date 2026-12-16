@@ -4,8 +4,12 @@ import UIKit
 /// App-wide constants (links, retention, support). Placeholder URLs until the website exists.
 enum AppConfig {
     static let appName = "lumo"
-    /// How long results stay online for re-download before the backend deletes them.
-    static let resultRetentionDays = 1
+    /// How long the server keeps a result so it reaches the phone (results/ lifecycle), then deletes it.
+    static let resultRetentionDays = 3
+    /// Signed-in users' cloud library (cloud fetch, import after sign-in, cloud delete). Off: Creations are local-only
+    /// for everyone. The code stays (`JobStore+Cloud.swift`); the backend has the same switch.
+    static let cloudLibraryEnabled = false
+    /// Placeholder until the real Privacy Policy is published (the consent screen and Profile → Privacy link here).
     static let privacyURL = URL(string: "https://example.com/privacy")!
     static let termsURL = URL(string: "https://example.com/terms")!
     static let supportEmail = "support@example.com"

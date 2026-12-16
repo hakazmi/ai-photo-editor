@@ -31,6 +31,9 @@ class FakeStorage:
     def delete(self, key):
         self.objects.pop(key, None)
 
+    def keys(self, prefix):
+        return [k for k in self.objects if k.startswith(prefix)]
+
     def delete_prefix(self, prefix):
         keys = [k for k in self.objects if k.startswith(prefix)]
         for k in keys:
@@ -46,12 +49,19 @@ class FakeQueue:
         self.messages.append(body)
 
 
-def make_user(is_guest: bool = True):
+def make_user(is_guest: bool = True, consent: bool = True):
+    """A user in the stub auth.users. `consent` creates the profile (starter credits) with AI consent given, like the
+    app does before the first job; `consent=False` leaves no profile."""
+    from lumo import credits
     from lumo.auth import User
 
     uid = str(uuid.uuid4())
-    with db.conn().cursor() as cur:
+    with db.conn().transaction(), db.conn().cursor() as cur:
         cur.execute("insert into auth.users (id, is_anonymous) values (%s, %s)", (uid, is_guest))
+        if consent:
+            credits.ensure_profile(cur, uid)
+            cur.execute("update app.profiles set ai_consent_at = now(), ai_consent_version = 1 where user_id = %s",
+                        (uid,))
     return User(id=uid, is_guest=is_guest)
 
 

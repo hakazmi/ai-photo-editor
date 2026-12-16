@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// One creation in the Creations list (design `design/Creations.png`): thumbnail, look name and a status line.
-/// In progress: "Creating… usually 10–30 seconds" over a linear iridescent bar. Ready (not seen yet): its own card
+/// In progress: "Making your look…" over a linear iridescent bar. Finished but not on the phone yet (offline, no space,
+/// a bad download): "Ready · connect to save · N days left" (days from the job's finish time; gone once saved). Ready (not seen yet): its own card
 /// with an iridescent ring and Save (to Photos). History: a row inside one grouped card (`grouped`), with "Today · Saved on this phone",
 /// "Result not on this phone" (BEFORE tag), "Photos not on this phone" or "Failed, credit refunded" + Try again.
 /// Thumbnail: after.jpg, else before.jpg with a BEFORE tag, else a glass placeholder with an icon.
@@ -111,7 +112,13 @@ struct CreationCard: View {
     private var subtitle: some View {
         switch creation.status {
         case .queued, .processing:
-            line("Creating… usually 10–30 seconds")
+            line(creation.stage == JobStore.pausedStage ? "Making your look… · waiting for connection" : "Making your look…")
+        case .ready where Self.awaitsDownload(creation, now: jobs.clock.now()):
+            line(Self.unsavedLine(creation, now: jobs.clock.now()))
+                .accessibilityIdentifier("creation.unsaved")
+        case .failed where creation.failure == .expired:
+            line(FailureReason.expired.message)
+                .accessibilityIdentifier("creation.expired")
         case .failed:
             line("\(day) · Failed, credit refunded")
         case .ready:
@@ -128,6 +135,24 @@ struct CreationCard: View {
                 }
             }
         }
+    }
+
+    /// Finished, not on this phone yet, and still on the server (within 3 days of the job's finish).
+    static func awaitsDownload(_ creation: Creation, now: Date) -> Bool {
+        guard creation.status == .ready, creation.afterPath == nil else { return false }
+        return now.timeIntervalSince(creation.completedAt ?? creation.createdAt) < JobStore.resultValidity
+    }
+
+    /// "Ready · connect to save · 2 days left": the result is on the server, not on this phone yet.
+    static func unsavedLine(_ creation: Creation, now: Date) -> String {
+        "Ready · connect to save · \(daysLeftText(creation, now: now))"
+    }
+
+    static func daysLeftText(_ creation: Creation, now: Date) -> String {
+        let finished = creation.completedAt ?? creation.createdAt
+        let left = JobStore.resultValidity - now.timeIntervalSince(finished)
+        let days = min(AppConfig.resultRetentionDays, max(1, Int((left / 86_400).rounded(.up))))
+        return AppConfig.days(days, qualifier: nil) + " left"
     }
 
     private func line(_ text: String) -> some View {

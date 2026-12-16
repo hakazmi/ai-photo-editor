@@ -2,7 +2,8 @@ import UIKit
 import XCTest
 @testable import Lumo
 
-/// B3b: Sign in with Apple (link / merge), revoked credential, sign out, cloud history (import, sync, delete).
+/// B3b/B4: Sign in with Apple (link / merge), revoked credential, sign out, and the cloud library with the switch on
+/// (`library: true`; the code stays) and off (the default: Creations are local-only, sign-out keeps them).
 @MainActor
 final class AccountTests: XCTestCase {
     private let jpeg: Data = UIGraphicsImageRenderer(size: CGSize(width: 8, height: 8)).jpegData(withCompressionQuality: 0.8) {
@@ -25,9 +26,10 @@ final class AccountTests: XCTestCase {
     }
 
     private func makeSession(identity: MockIdentity, backend: FakeBackend, jobs: JobStore,
-                             checker: AppleCredentialChecker = MockAppleChecker()) -> BackendSession {
+                             checker: AppleCredentialChecker = MockAppleChecker(), library: Bool = true) -> BackendSession {
         let session = BackendSession(identity: identity, backend: backend, credits: jobs.credits, defaults: defaults,
                                      appleChecker: checker)
+        session.cloudLibraryEnabled = library
         session.jobs = jobs
         return session
     }
@@ -198,7 +200,26 @@ final class AccountTests: XCTestCase {
 
     // MARK: Session rules
 
-    func testRevokedAppleCredentialSignsOutToANewGuestAndClearsTheCloudCache() async throws {
+    func testRevokedAppleCredentialSignsOutToANewGuestAndKeepsCreations() async throws {
+        let identity = MockIdentity(user: MockIdentity.sampleAppleUser)
+        let backend = FakeBackend()
+        let jobs = makeJobs()
+        jobs.insertForDebug(lookId: "night-flash", gender: .women, status: .ready, before: jpeg, after: jpeg)
+        defaults.set("apple-1", forKey: BackendSession.appleUserKey)
+        let session = makeSession(identity: identity, backend: backend, jobs: jobs,
+                                  checker: MockAppleChecker(revoked: true), library: false)
+
+        await session.connect()
+
+        XCTAssertEqual(session.account, .guest)
+        XCTAssertEqual(jobs.creations.count, 1, "creations stay on this phone (they aren't in the cloud)")
+        XCTAssertNil(jobs.cloud)
+        XCTAssertNil(defaults.string(forKey: BackendSession.appleUserKey))
+        let user = await identity.user
+        XCTAssertEqual(user?.isAnonymous, true, "a new guest")
+    }
+
+    func testRevokedWithLibraryOnClearsTheCloudCache() async throws {
         let identity = MockIdentity(user: MockIdentity.sampleAppleUser)
         let backend = FakeBackend()
         await backend.addCloud(cloudItem("c-1"))
@@ -206,16 +227,9 @@ final class AccountTests: XCTestCase {
         defaults.set("apple-1", forKey: BackendSession.appleUserKey)
         let session = makeSession(identity: identity, backend: backend, jobs: jobs, checker: MockAppleChecker(revoked: true))
         try await jobs.syncCloud(backend)
-        XCTAssertEqual(jobs.creations.count, 1)
-
         await session.connect()
-
         XCTAssertEqual(session.account, .guest)
         XCTAssertTrue(jobs.creations.isEmpty, "cloud cache cleared")
-        XCTAssertNil(jobs.cloud)
-        XCTAssertNil(defaults.string(forKey: BackendSession.appleUserKey))
-        let user = await identity.user
-        XCTAssertEqual(user?.isAnonymous, true, "a new guest")
     }
 
     func testValidAppleCredentialStaysSignedIn() async throws {
@@ -230,7 +244,41 @@ final class AccountTests: XCTestCase {
         XCTAssertEqual(jobs.creations.count, 1, "connect loads the cloud history")
     }
 
-    func testSignOutClearsTheCloudCacheAndSigningInBringsItBack() async throws {
+    func testSignOutKeepsCreationsOnThisPhone() async throws {
+        let owner = IdentityUser(id: "account-1", isAnonymous: false, email: "a@b.c", fullName: "Sam")
+        let identity = MockIdentity(user: owner, appleOwners: ["apple-1": owner])
+        let backend = FakeBackend()
+        let jobs = makeJobs()
+        let kept = jobs.insertForDebug(lookId: "night-flash", gender: .women, status: .ready, before: jpeg, after: jpeg)
+        jobs.insertForDebug(lookId: "night-flash", gender: .women, status: .processing, before: jpeg, after: nil)
+        let session = makeSession(identity: identity, backend: backend, jobs: jobs, library: false)
+        await session.connect()
+        XCTAssertNil(jobs.cloud, "library off: no cloud mode even when signed in")
+        let listed = await backend.listCalls
+        XCTAssertEqual(listed, 0, "no cloud fetch")
+
+        await session.signOut()
+        XCTAssertEqual(session.account, .guest)
+        XCTAssertEqual(jobs.creations.map(\.id), [kept], "finished creations stay; the account's running look is dropped")
+        XCTAssertNotNil(jobs.creation(kept)?.afterPath)
+    }
+
+    func testLibraryOffSignInImportsNothing() async throws {
+        let identity = MockIdentity(user: IdentityUser(id: "guest-1", isAnonymous: true))
+        let backend = FakeBackend()
+        let jobs = makeJobs()
+        jobs.insertForDebug(lookId: "night-flash", gender: .women, status: .ready, before: jpeg, after: jpeg, jobId: "")
+        let session = makeSession(identity: identity, backend: backend, jobs: jobs, library: false)
+        try await session.signInWithApple(credential())
+        let imports = await backend.importCalls, listed = await backend.listCalls, linked = await backend.linkedCalls
+        XCTAssertTrue(session.account.isSignedIn)
+        XCTAssertEqual(imports, [], "no import after sign-in")
+        XCTAssertEqual(listed, 0, "no cloud fetch")
+        XCTAssertEqual(linked, 1, "account/linked still called (the server skips the promote)")
+        XCTAssertEqual(jobs.creations.count, 1)
+    }
+
+    func testSignOutWithLibraryOnClearsTheCloudCacheAndSigningInBringsItBack() async throws {
         let owner = IdentityUser(id: "account-1", isAnonymous: false, email: "a@b.c", fullName: "Sam")
         let identity = MockIdentity(user: owner, appleOwners: ["apple-1": owner])
         let backend = FakeBackend()
@@ -280,12 +328,4 @@ final class AccountTests: XCTestCase {
         XCTAssertFalse(store.signInPromptPending, "signed-in users aren't asked")
     }
 
-    func testBackupBannerComesBackAfterSevenDays() {
-        let now = Date(timeIntervalSince1970: 1_800_000_000)
-        XCTAssertTrue(BackupBanner.isVisible(isGuest: true, defaults: defaults, now: now))
-        XCTAssertFalse(BackupBanner.isVisible(isGuest: false, defaults: defaults, now: now), "guests only")
-        BackupBanner.dismiss(defaults: defaults, now: now)
-        XCTAssertFalse(BackupBanner.isVisible(isGuest: true, defaults: defaults, now: now.addingTimeInterval(6 * 86_400)))
-        XCTAssertTrue(BackupBanner.isVisible(isGuest: true, defaults: defaults, now: now.addingTimeInterval(7 * 86_400)))
-    }
 }

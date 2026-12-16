@@ -11,6 +11,7 @@ struct GeneratingView: View {
     @Environment(JobStore.self) private var jobs
     @Environment(CreditStore.self) private var credits
     @Environment(BackendSession.self) private var backend
+    @Environment(AIConsent.self) private var consent
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var before: UIImage?
     @State private var purchaseRoute: PurchaseRoute?
@@ -65,6 +66,7 @@ struct GeneratingView: View {
 
     /// A new job with the same look and photo (1 credit).
     private func tryAgain() {
+        guard consent.isGiven else { return consent.whenGiven(tryAgain) }
         guard backend.canUseAI else { return backend.whenConnected(toast: $toast, tryAgain) }
         guard credits.canAfford else { purchaseRoute = credits.gateRoute; return }
         if let id = try? jobs.regenerate(creation.id) {
@@ -114,7 +116,7 @@ struct GeneratingView: View {
                 .multilineTextAlignment(.center)
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityIdentifier("generating.title")
-            Text(creation.stage == JobStore.offlineStage ? "Waiting for connection…" : "Usually 10–30 seconds")
+            Text(stageLine)
                 .lumoStyle(.callout)
                 .foregroundStyle(LumoColor.textSecondary)
             IndeterminateBar(isAnimating: !reduceMotion)
@@ -124,12 +126,20 @@ struct GeneratingView: View {
         }
     }
 
+    private var stageLine: String {
+        switch creation.stage {
+        case JobStore.offlineStage: "Waiting for connection…"
+        case JobStore.pausedStage: "Can't connect right now. We'll try again when you're back online."
+        default: "Usually 10–30 seconds"
+        }
+    }
+
     private var infoCard: some View {
         HStack(spacing: 12) {
             Image(systemName: "exclamationmark.circle")
                 .font(.system(size: 16, weight: .semibold))
                 .foregroundStyle(LumoColor.textSecondary)
-            Text("You can leave the app. Your photo will be waiting in Creations.")
+            Text("You can leave the app. Your look will be in Creations. Open Lumo within \(AppConfig.retentionText) to get it.")
                 .lumoStyle(.callout)
                 .foregroundStyle(LumoColor.textSecondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -157,7 +167,7 @@ struct GeneratingView: View {
                 .accessibilityIdentifier("failure.message")
             VStack(spacing: 4) {
                 switch reason {
-                case .system:
+                case .system, .busy, .expired:
                     PrimaryButton(title: "Try again", systemImage: "arrow.counterclockwise") { tryAgain() }
                         .accessibilityIdentifier("failure.retry")
                 case .noCredits:
@@ -196,6 +206,8 @@ private struct FailureIcon: View {
         case .unsafeContent: "hand.raised"
         case .system: "exclamationmark.triangle"
         case .noCredits: "sparkles"
+        case .busy: "hourglass"
+        case .expired: "clock.badge.xmark"
         }
     }
 }

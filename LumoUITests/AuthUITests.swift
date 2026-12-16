@@ -1,8 +1,9 @@
 import XCTest
 
-/// B3b with a mock Apple sign-in (`-mockAppleSignIn`: Apple's sheet can't be automated): Profile guest → signed in →
-/// sign out, "Keep your credits safe" after a guest's credit purchase (once per purchase), and the Creations backup
-/// banner (guests only). With `TEST_RUNNER_LUMO_SHOTS_DIR=<abs path>` the new screens are saved as screenshots.
+/// Sign in with Apple with a mock Apple sign-in (`-mockAppleSignIn`: Apple's sheet can't be automated): Profile guest →
+/// signed in → sign out (creations stay on this phone), "Keep your credits safe" after a guest's credit purchase (once
+/// per purchase), and no backup banner in Creations (the cloud library is off). With `TEST_RUNNER_LUMO_SHOTS_DIR=<abs
+/// path>` the screens are saved as screenshots.
 final class AuthUITests: XCTestCase {
     override func setUp() {
         continueAfterFailure = false
@@ -30,7 +31,7 @@ final class AuthUITests: XCTestCase {
     }
 
     func testGuestSignsInFromProfileThenSignsOut() {
-        let app = launch(["-screen", "profile"])
+        let app = launch(["-screen", "profile", "-seedCreations"])
         XCTAssertTrue(element(app, "profile.guest").waitForExistence(timeout: 10))
         XCTAssertFalse(element(app, "profile.signOut").exists)
         sleep(1)
@@ -40,7 +41,7 @@ final class AuthUITests: XCTestCase {
         let account = element(app, "profile.account")
         XCTAssertTrue(account.waitForExistence(timeout: 5))
         XCTAssertTrue(account.label.contains("Alex Morgan"), account.label)
-        XCTAssertTrue(element(app, "profile.signedInWith").exists)
+        XCTAssertEqual(element(app, "profile.signedInWith").label, "Signed in with Apple")
         XCTAssertFalse(element(app, "profile.guest").exists)
         sleep(2)   // the "Signed in" toast fades
         shot("b3b-profile-signedin")
@@ -52,6 +53,8 @@ final class AuthUITests: XCTestCase {
         element(app, "signOut.confirm").tap()
         XCTAssertTrue(element(app, "profile.guest").waitForExistence(timeout: 5), "back to a new guest")
         XCTAssertFalse(element(app, "profile.account").exists)
+        XCTAssertEqual(app.descendants(matching: .any).matching(identifier: "profile.recent").count, 3,
+                       "creations stay on this phone")
     }
 
     func testSignedInProfileKeepsDeleteAccount() {
@@ -110,30 +113,40 @@ final class AuthUITests: XCTestCase {
         XCTAssertFalse(element(app, "keepCredits.title").exists)
     }
 
-    func testCreationsBackupBannerForGuestsOnly() {
-        var app = launch(["-screen", "creations", "-seedCreations"])
-        let banner = element(app, "creations.backupBanner")
-        XCTAssertTrue(banner.waitForExistence(timeout: 10))
+    /// Supabase reports the refresh token invalid for a guest with purchased credits: asked first, never silently
+    /// replaced; "Not now" starts a new guest.
+    func testSessionExpiredWithCreditsAsksBeforeANewGuest() {
+        let app = launch(["-screen", "profile", "-simulateSessionExpired"])
+        let title = element(app, "sessionExpired.title")
+        XCTAssertTrue(title.waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["Sign in with Apple to keep your credits."].exists)
+        XCTAssertTrue(element(app, "sessionExpired.apple").exists)
         sleep(1)
-        shot("b3b-creations-banner")
-        element(app, "creations.backupBanner.dismiss").tap()
-        waitGone(banner)
-        app.terminate()
-
-        app = launch(["-screen", "creations", "-seedCreations", "-backupBannerDismissed"])
-        XCTAssertTrue(element(app, "creations.section.history").waitForExistence(timeout: 10))
-        XCTAssertFalse(element(app, "creations.backupBanner").exists, "dismissed: hidden for 7 days")
-        app.terminate()
-
-        app = launch(["-screen", "creations", "-seedCreations", "-signedIn"])
-        XCTAssertTrue(element(app, "creations.section.history").waitForExistence(timeout: 10))
-        XCTAssertFalse(element(app, "creations.backupBanner").exists, "signed-in users don't see it")
+        shot("b4-session-expired")
+        element(app, "sessionExpired.notNow").tap()
+        waitGone(title)
+        XCTAssertTrue(element(app, "profile.guest").waitForExistence(timeout: 5))
     }
 
-    func testBannerSignInHidesIt() {
+    func testSessionExpiredSignInWithApple() {
+        let app = launch(["-screen", "profile", "-simulateSessionExpired"])
+        let title = element(app, "sessionExpired.title")
+        XCTAssertTrue(title.waitForExistence(timeout: 10))
+        element(app, "sessionExpired.apple").firstMatch.tap()
+        waitGone(title)
+        XCTAssertTrue(element(app, "profile.account").waitForExistence(timeout: 5), "signed in, not a new guest")
+    }
+
+    func testSessionExpiredWithoutCreditsIsReplacedQuietly() {
+        let app = launch(["-screen", "profile", "-credits", "0", "-simulateSessionExpired"])
+        XCTAssertTrue(element(app, "profile.guest").waitForExistence(timeout: 10))
+        sleep(2)
+        XCTAssertFalse(element(app, "sessionExpired.title").exists, "nothing to lose: no prompt")
+    }
+
+    func testCreationsHasNoBackupBanner() {
         let app = launch(["-screen", "creations", "-seedCreations"])
-        XCTAssertTrue(element(app, "creations.backupBanner").waitForExistence(timeout: 10))
-        element(app, "creations.backupBanner.signIn").firstMatch.tap()
-        waitGone(element(app, "creations.backupBanner"))
+        XCTAssertTrue(element(app, "creations.section.inProgress").waitForExistence(timeout: 10))
+        XCTAssertFalse(element(app, "creations.backupBanner").exists, "the cloud library is off: no backup banner")
     }
 }

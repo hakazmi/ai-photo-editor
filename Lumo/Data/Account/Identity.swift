@@ -44,6 +44,10 @@ enum IdentityError: Error, Equatable {
     case alreadyLinked
     /// The Apple ID token can't be used again: ask Apple for a new one.
     case needsFreshAppleToken
+    /// Supabase itself says the session is gone for good (refresh token not found / already used / invalid grant,
+    /// session or user not found). The ONLY case in which the app may replace the session. Never thrown for network
+    /// errors, timeouts or 5xx.
+    case sessionInvalid
     case failed
 }
 
@@ -51,8 +55,11 @@ enum IdentityError: Error, Equatable {
 /// keeps their credits and history.
 protocol IdentityProvider: Sendable {
     func currentUser() async -> IdentityUser?
-    /// A valid access token (refreshed when needed).
+    /// A valid access token (refreshed when needed). Throws `IdentityError.sessionInvalid` only when Supabase reports
+    /// the session permanently invalid; anything else (offline, 5xx) is a temporary error.
     func accessToken() async throws -> String
+    /// Refreshes the session now and returns the new access token (after a 401). Same error rule as `accessToken`.
+    func refreshedAccessToken() async throws -> String
     func signInAnonymously() async throws
     /// Links Apple to the current (anonymous) user. Throws `IdentityError.alreadyLinked` when the Apple ID is taken.
     func linkApple(_ credential: AppleCredential) async throws

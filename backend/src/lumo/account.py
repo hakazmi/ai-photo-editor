@@ -45,9 +45,10 @@ def merge(user: User, guest_token: str, *, verify=auth.verify) -> dict:
     return {"merged": True, "moved_purchased_credits": moved, "moved_jobs": moved_jobs}
 
 
-def delete(user: User, *, revoke=apple.revoke_for_user) -> dict:
+def delete(user: User, *, revoke=None) -> dict:
     """Revokes the user's Apple token (if any; Apple failing doesn't stop deletion), deletes their S3 objects
     (inputs, results, library), then the auth user (cascades to every app row)."""
+    revoke = revoke or apple.revoke_for_user   # resolved at call time (tests swap it)
     with db.conn().cursor() as cur:
         apple_revoked = revoke(cur, user.id)
     removed = 0

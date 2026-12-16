@@ -2,6 +2,8 @@
 
 Native iOS app, Swift + SwiftUI, iOS 17+, iPhone only, portrait, dark only.
 
+Developer docs (backend architecture, flows, AWS, database, operations, app integration): start at `docs/README.md`.
+
 ## Rules
 - SwiftUI only. No third-party UI libraries (no third-party packages at all unless agreed). Agreed so far:
   supabase-swift (SPM in `project.yml`, product `Auth` only) for the guest session.
@@ -152,7 +154,9 @@ Only UI tests: add `-only-testing:LumoUITests`. UI tests find views by accessibi
 button's value is "<n> new"; Step 8: `onboarding.title|continue|legal`, `paywall.title|close|continue|finePrint|restore`,
 `paywall.plan.plus|gold`, `starter.title|buy|noThanks`, `packs.title|buy|pro`, `packs.<productId>`, `confirm.credits`,
 `profile.close|guest|apple|account|signedInWith|signOut|balance|breakdown|plan|getMore|recent|seeAll|privacyNote|version`, `profile.deleteAccount`,
-`signOut.title|confirm|cancel`, `keepCredits.title|apple|notNow`, `creations.backupBanner`, `creations.backupBanner.dismiss|signIn`, `deleteAccount.title|confirm|cancel`, `failure.title|message|retry|getCredits`, `profile.<settings row>`
+`signOut.title|confirm|cancel`, `keepCredits.title|apple|notNow`, `consent.title|agree|notNow|privacy`,
+`privacy.title|status|withdraw|done`, `sessionExpired.title|apple|notNow`, `result.savedHint`, `result.savedHint.dismiss`, `creation.unsaved`, `creation.expired`,
+`generating.title`, `deleteAccount.title|confirm|cancel`, `failure.title|message|retry|getCredits`, `profile.<settings row>`
 (`restore`, `manageSubscription`, `support`, `privacy`, `terms`, `deleteData`), `delete.title|confirm|cancel`).
 Don't put an identifier on a screen's root container: it overrides its children's. Keep them when refactoring.
 Grid cards expose `accessibilityValue` "before"/"after".
@@ -225,7 +229,8 @@ Never require a physical device for a step unless the prompt says so.
   JPEG 0.9 without metadata, excluded from backup; records store RELATIVE paths; deleted folders wait in Creations-Trash
   during the 5 s Undo). Missing files never crash: cards fall back after → before ("Original") → history only.
 - `Lumo/Data/Generation` – `CreditStore`, `JobStore` (creates/updates `Creation`s: polling, estimated stage + progress,
-  download to after.jpg (retried on launch for 24h), 1 credit per job, refund on failure; `JobStore+Library`: delete /
+  download to after.jpg (must decode; retried for 3 days), 1 credit per job, refund on failure (not for expired); `JobStore+Recovery`:
+  undelivered recovery (`GET /v1/jobs/undelivered` on launch / foreground / sign-in, by job id; deleted ids remembered); `JobStore+Library`: delete /
   Undo, Clear all (keeps in progress), launch clean-up (orphan folders, missing files), resume polling, 15-min timeout),
   `GenerationService` + `MockGenerationService` (until the real backend), `PhotoPreparation` (upright, ≤2048px,
   JPEG 0.85, no metadata), `FaceCheck` (Vision).
@@ -260,9 +265,12 @@ Never require a physical device for a step unless the prompt says so.
   `-plan none|plus|gold` (renews in 6 days), `-credits daily=3,purchased=4` (or `-credits <n>` = n purchased),
   `-starterBought`, `-purchaseFails`, `-purchaseCancels`, `-signedIn` (mock world starts signed in with Apple, "Alex Morgan"),
   `-mockAppleSignIn` (the Apple button signs in with a mock account; UI tests), `-keepCreditsSheet`, `-signOutSheet`,
-  `-backupBannerDismissed` (any `-screen` launch otherwise shows the Creations backup banner to guests), `-resetOnboarding` (first launch again; other `-screen` launches
+  `-resetConsent` (no AI consent; any other `-screen` launch starts with it given), `-consentSheet` (the consent sheet open),
+  `-privacySheet` (Profile with Privacy open), `-keepConsent` (a `-screen` launch uses the stored consent),
+  `-simulateSessionExpired` (Supabase reports the refresh token invalid after connect), `-resetOnboarding` (first launch again; other `-screen` launches
   skip onboarding), `-deleteSheet` (Profile with Delete my data open), `-deleteAccountSheet` (Delete account open). Plain launches use the stored ledger.
-- Creations flags: `-seedCreations` (wipes, then seeds), `-resetCreations` (no creations), `-clearSheet` (Clear all sheet open),
+- Creations flags: `-seedCreations` (wipes, then seeds), `-seedUnsaved` (wipes, then "Making your look…" + "Ready · connect
+  to save · 2 days left"), `-resetCreations` (no creations), `-clearSheet` (Clear all sheet open),
   `-failNextJob` (the next mock job fails), `-mockDuration <s>` (mock job length; relaunch tests). UI tests that save to
   Photos want `xcrun simctl privacy booted grant photos-add com.syarix.lumo` first.
   `TEST_RUNNER_LUMO_SHOTS_DIR=$PWD/screenshots … -only-testing:LumoUITests/CreationsScreenshotTests` writes the
@@ -273,19 +281,31 @@ Never require a physical device for a step unless the prompt says so.
   endpoints until RevenueCat). RootView picks the live world unless `DebugLaunch.usesMockBackend`: `-useMockBackend`,
   any `-screen` launch (add `-liveBackend` to reach staging from a `-screen` launch), or the app hosting unit tests.
   Mock world = local ledger + `MockGenerationService` + `MockPurchaseService` (UI tests, previews).
-  Jobs: idempotency key made once per creation; offline submits retry with the same key ("Waiting for connection");
-  polling 2s for 20s, then 4s, up to 3 min (then the job stays pending; launch / foreground `resumePending()`).
+  Jobs: idempotency key made once per creation; every submit re-uploads the photo; 5xx / network retry with backoff and
+  the same key for 60 s, then pending ("Can't connect"); 429 fails at once (`.busy`); 401 refreshes the session once,
+  then "Can't verify your account. Try again." (session kept; NEVER a new guest for our API's 401/403, network, 5xx).
+  Only Supabase's permanent refresh-token error replaces the session (`BackendSession+Auth.swift`): quietly for a
+  guest with 0 purchased credits, otherwise after the "Your session expired" sheet is dismissed; reported to
+  `POST /v1/events/session-replaced`. Polling 2s for 20s, then 4s, up to 3 min (then the job
+  stays pending; launch / foreground `resumePending()` + undelivered recovery).
   AI actions check `backend.whenConnected` ("Can't connect · Try again" toast). Upload JPEG ≤ 2048px, no metadata.
 - Sign in with Apple (B3b, `Lumo/Data/Account/Identity.swift`, `BackendSession+Account.swift`,
   `Lumo/Features/Account/`): Apple's `SignInWithAppleButton` (white), nonce SHA-256 in the request / raw to Supabase.
   Guest → `linkIdentityWithIdToken` (same user id) → name into user metadata → `POST /v1/account/apple` (code; the
-  server keeps the refresh token for revocation) → `account/linked` → cloud sync + import → `/v1/me`. Apple ID already
+  server keeps the refresh token for revocation) → `account/linked` → `/v1/me` → undelivered recovery. Apple ID already
   owned → `signInWithIdToken` (asks Apple again if the token is stale) → `account/merge` with the guest token.
-  Launch checks `getCredentialState` for `account.appleUserId`; revoked → new guest, cloud cache cleared. Sign out
-  (Profile, sheet) clears the local copy → new guest. `IdentityProvider` = `SupabaseIdentity` / `MockIdentity`.
-  Prompts: "Keep your credits safe" after a guest buys credits (`PurchaseStore.signInPromptPending`, shown by
-  `.purchaseFlow`), Creations backup banner (guests, returns 7 days after dismiss). Entitlement via `project.yml`.
-- Cloud history (`JobStore+Cloud.swift`, signed in only: `JobStore.cloud`): SwiftData is the cache keyed by
+  Sign in with Apple protects credits and plan only. Launch checks `getCredentialState` for `account.appleUserId`;
+  revoked → signed out like Sign out: creations stay on this phone, looks still being made are dropped, new guest.
+  `IdentityProvider` = `SupabaseIdentity` / `MockIdentity`. Prompt: "Keep your credits safe" after a guest buys
+  credits (`PurchaseStore.signInPromptPending`, shown by `.purchaseFlow`). Entitlement via `project.yml`.
+- AI consent (`Lumo/Data/Account/AIConsent.swift`, `Features/Account/AIConsentViews.swift`; Apple 5.1.2(i)): asked once
+  before the first photo is sent (every AI entry point calls `consent.whenGiven`); version + time in UserDefaults and
+  on the server (`PUT/DELETE /v1/me/consent`; jobs without it get 403). Bump `AIConsent.currentVersion` when the text
+  changes. Profile → Privacy shows it and Withdraw consent. Filters / Adjust never ask.
+- Retention (see `docs/flows.md#retention`): inputs deleted when the job ends, results kept 3 days
+  (`AppConfig.resultRetentionDays`), then `expired`; created images live only on the phone.
+- Cloud library: OFF (`AppConfig.cloudLibraryEnabled` / stack `CloudLibraryEnabled` = false). The code stays:
+  `JobStore+Cloud.swift`, signed in only (`JobStore.cloud`): SwiftData is the cache keyed by
   `Creation.cloudId`; sync matches cloud id → job id → client id (no duplicates), caches after.jpg, drops records
   deleted elsewhere; presigned URLs never stored. Import: `POST /v1/creations/import`, client_id = local id
   (lowercased). Delete / Clear all call `DELETE /v1/creations/{id}` (after the Undo window).

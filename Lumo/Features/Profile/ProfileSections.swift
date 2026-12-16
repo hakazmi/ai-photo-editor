@@ -143,7 +143,7 @@ struct SettingsList: View {
             case .restore: "Restore purchases"
             case .manageSubscription: "Manage subscription"
             case .support: "Help & support"
-            case .privacy: "Privacy policy"
+            case .privacy: "Privacy"
             case .terms: "Terms of use"
             case .deleteData: "Delete my data"
             }

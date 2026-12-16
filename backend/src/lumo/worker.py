@@ -1,6 +1,7 @@
 """SQS worker: one job per message (batch size 1). Re-encodes the input (upright, no EXIF/GPS, ≤ 2048 px), calls the
-provider, saves results/<user>/<job>.<ext>, copies to library/ + inserts the creation for signed-in users, marks the
-job done. Permanent errors fail + refund now; retryable ones raise (SQS retries) until the last attempt."""
+provider, saves results/<user>/<job>.<ext> (kept 3 days), marks the job done and deletes the input photo. With the
+cloud library on, signed-in users also get a library/ copy + a creation row. Permanent errors fail + refund now (and
+delete the input); retryable ones raise (SQS retries, the input stays) until the last attempt."""
 from __future__ import annotations
 
 import io
@@ -11,7 +12,7 @@ import time
 from PIL import Image
 
 from . import config, db, images, looks
-from .jobs import fail_and_refund
+from .jobs import FINISHED, delete_input, fail_and_refund
 from .library import insert_creation, is_guest_in_db, library_key
 from .providers import get_provider
 from .providers.base import Blocked, ProviderFailed
@@ -36,8 +37,10 @@ def process(body: dict, receive_count: int = 1) -> str:
     with c.transaction(), c.cursor() as cur:
         cur.execute("select * from app.jobs where id = %s for update", (job_id,))
         job = cur.fetchone()
-        if not job or job["status"] in ("done", "failed"):
+        if not job or job["status"] in FINISHED:
             _log(job_id, job, "-", started, "skipped")
+            if job:
+                delete_input(job["input_key"])
             return "skipped"
         cur.execute("update app.jobs set status = 'processing', attempts = attempts + 1, "
                     "started_at = coalesce(started_at, now()), updated_at = now() where id = %s", (job_id,))
@@ -57,15 +60,17 @@ def process(body: dict, receive_count: int = 1) -> str:
         rw, rh = _size(result.data)
         with c.transaction(), c.cursor() as cur:
             cur.execute("select status from app.jobs where id = %s for update", (job_id,))
-            if cur.fetchone()["status"] in ("done", "failed"):   # the sweeper got there first
+            if cur.fetchone()["status"] in FINISHED:   # the sweeper or a delete got there first
                 outcome = "skipped"
+                storage().delete(result_key)
                 return outcome
-            if not is_guest_in_db(cur, user_id):
+            if config.CLOUD_LIBRARY_ENABLED and not is_guest_in_db(cur, user_id):
                 key = library_key(user_id, f"{job_id}.{result.ext}")
                 storage().copy(result_key, key)
                 insert_creation(cur, user_id, job["look_id"], key, rw, rh, job_id=job_id)
             cur.execute("update app.jobs set status = 'done', result_key = %s, provider = %s, finished_at = now(), "
                         "updated_at = now(), error_code = null where id = %s", (result_key, provider.name, job_id))
+        delete_input(job["input_key"])
         return outcome
     except images.BadImage:
         outcome = _fail(job_id, "bad_input")

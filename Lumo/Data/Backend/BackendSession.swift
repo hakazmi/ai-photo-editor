@@ -22,7 +22,7 @@ final class BackendSession {
         var isSignedIn: Bool { self != .guest }
     }
 
-    private(set) var state: State
+    internal(set) var state: State
     var account: Account = .guest
     /// A sign-in is running (buttons show progress).
     var isSigningIn = false
@@ -33,8 +33,15 @@ final class BackendSession {
     @ObservationIgnored let appleChecker: AppleCredentialChecker
     @ObservationIgnored let defaults: UserDefaults?
     @ObservationIgnored let credits: CreditStore
-    /// Creations (cloud cache, import, clearing on sign-out). Set by the app shell.
+    /// Creations (pending jobs, delete account; the cloud cache when the library is on). Set by the app shell.
     @ObservationIgnored weak var jobs: JobStore?
+    /// The AI consent; re-sent after `/v1/me` when the server lacks it. Set by the app shell.
+    @ObservationIgnored weak var consent: AIConsent?
+    /// The cloud library (`AppConfig.cloudLibraryEnabled`, off): no cloud fetch, no import after sign-in.
+    @ObservationIgnored var cloudLibraryEnabled = AppConfig.cloudLibraryEnabled
+    /// "Can't verify your account" (toast) or "Your session expired" (sheet); see `BackendSession+Auth.swift`.
+    var authNotice: AuthNotice?
+    @ObservationIgnored var isReplacingSession = false
     /// The credit store this session reconciles.
     var creditStore: CreditStore { credits }
     @ObservationIgnored private var connectTask: Task<Void, Never>?
@@ -71,9 +78,15 @@ final class BackendSession {
                               localStorage: ephemeral ? MemoryAuthStorage() : KeychainLocalStorage() as any AuthLocalStorage,
                               emitLocalSessionAsInitialSession: true)
         let identity = SupabaseIdentity(auth: auth)
-        let client = APIClient(baseURL: api) { try await identity.accessToken() }
-        return BackendSession(identity: identity, backend: LiveBackend(client: client), credits: credits,
-                              defaults: ephemeral ? nil : .standard)
+        let hook = AuthRecoveryHook()
+        let client = APIClient(baseURL: api, onUnauthorized: { await hook.unauthorized() },
+                               onSessionInvalid: { await hook.sessionInvalid() }) { refresh in
+            refresh ? try await identity.refreshedAccessToken() : try await identity.accessToken()
+        }
+        let session = BackendSession(identity: identity, backend: LiveBackend(client: client), credits: credits,
+                                     defaults: ephemeral ? nil : .standard)
+        hook.session = session
+        return session
     }
 
     /// AI actions are possible (signed in and the server answered recently).
@@ -96,8 +109,12 @@ final class BackendSession {
         do {
             if await identity.currentUser() == nil { try await identity.signInAnonymously() }
             if isLive { _ = try await identity.accessToken() }   // refreshes an expired token
+        } catch IdentityError.sessionInvalid {
+            await updateAccount()
+            await handleSessionInvalid()   // Supabase: gone for good (never for offline / 5xx)
+            return
         } catch {
-            state = .offline
+            state = .offline   // offline, timeout, 5xx: keep the session, try again later
             return
         }
         await updateAccount()
@@ -108,7 +125,7 @@ final class BackendSession {
 
     func updateAccount() async {
         account = Self.account(for: await identity.currentUser())
-        jobs?.cloud = account.isSignedIn ? backend : nil
+        jobs?.cloud = account.isSignedIn && cloudLibraryEnabled ? backend : nil
     }
 
     static func account(for user: IdentityUser?) -> Account {
@@ -120,8 +137,10 @@ final class BackendSession {
     func refreshCredits() async {
         guard let backend else { return }
         do {
-            credits.apply(try await backend.me())
+            let me = try await backend.me()
+            credits.apply(me)
             state = .connected
+            await consent?.sync(with: me)
         } catch BackendError.network {
             state = .offline
         } catch {
@@ -130,9 +149,9 @@ final class BackendSession {
         }
     }
 
-    /// Signed in: the cloud history into the local cache (best effort; the next connect retries).
+    /// Signed in with the cloud library on: the cloud history into the local cache (best effort).
     func syncCloud() async {
-        guard account.isSignedIn, let backend, let jobs else { return }
+        guard cloudLibraryEnabled, account.isSignedIn, let backend, let jobs else { return }
         try? await jobs.syncCloud(backend)
     }
 
@@ -157,6 +176,19 @@ final class BackendSession {
         account = .guest
         if isLive { state = .connecting }
         await performConnect()
+    }
+}
+
+/// Lets the API client reach the session after it's made (the client is built first).
+final class AuthRecoveryHook: @unchecked Sendable {
+    weak var session: BackendSession?
+
+    func unauthorized() async {
+        await session?.handleUnauthorizedResponse()
+    }
+
+    func sessionInvalid() async {
+        await session?.handleSessionInvalid()
     }
 }
 

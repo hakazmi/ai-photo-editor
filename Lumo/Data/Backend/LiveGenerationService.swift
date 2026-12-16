@@ -1,7 +1,8 @@
 import Foundation
 
 /// Generation through the Lumo backend: `POST /v1/uploads` → PUT the JPEG → `POST /v1/jobs` (idempotent by the
-/// creation's key) → `GET /v1/jobs/{id}`. Results stay online for a day; there is no remote delete yet.
+/// creation's key) → `GET /v1/jobs/{id}`. Results stay on the server for 3 days (nothing is deleted on download);
+/// `GET /v1/jobs/undelivered` recovers them; `DELETE /v1/results` / `/v1/jobs/{id}/result` delete them early.
 struct LiveGenerationService: GenerationService {
     let backend: BackendService
 
@@ -19,8 +20,21 @@ struct LiveGenerationService: GenerationService {
         Self.map(try await backend.job(jobId))
     }
 
-    /// Results expire on the server after a day; nothing to delete from the app yet.
-    func deleteRemoteResults(jobIds: [String]) async throws {}
+    func undelivered() async throws -> [UndeliveredJob] {
+        try await backend.undeliveredJobs().compactMap { state in
+            guard state.status == "done", let url = state.resultUrl.flatMap(URL.init(string:)) else { return nil }
+            return UndeliveredJob(jobId: state.jobId, lookId: state.lookId ?? "", finishedAt: state.finished,
+                                  resultURL: url)
+        }
+    }
+
+    func deleteRemoteResults(includingActive: Bool) async throws {
+        try await backend.deleteResults(includeActive: includingActive)
+    }
+
+    func deleteRemoteResult(jobId: String) async throws {
+        try await backend.deleteJobResult(jobId)
+    }
 
     static func map(_ state: JobState) -> JobStatus {
         switch state.status {
@@ -29,6 +43,7 @@ struct LiveGenerationService: GenerationService {
         case "done":
             guard let url = state.resultUrl.flatMap(URL.init(string:)) else { return .failed(reason: .system) }
             return .done(resultURL: url)
+        case "expired": return .failed(reason: .expired)
         default: return .failed(reason: FailureReason(backendCode: state.errorCode))
         }
     }
