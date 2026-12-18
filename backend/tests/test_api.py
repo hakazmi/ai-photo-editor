@@ -101,3 +101,17 @@ def test_session_replaced_event_logs_a_count_only(client, caplog):
     assert u.id not in lines[0], "no user ids in the log"
     bad = client.post("/v1/events/session-replaced", json={"reason": "anything"}, headers=bearer(client, u))
     assert bad.status_code == 400
+
+
+def test_download_failed_event_logs_status_and_error_type_only(client, caplog):
+    import logging
+    u = make_user()
+    h = bearer(client, u)
+    with caplog.at_level(logging.INFO, logger="lumo.api"):
+        assert client.post("/v1/events/download-failed", json={"status": 403, "error": "http"}, headers=h).json() == {"ok": True}
+        assert client.post("/v1/events/download-failed", json={"error": "network:-1009"}, headers=h).status_code == 200
+    lines = [rec.getMessage() for rec in caplog.records if "download_failed" in rec.getMessage()]
+    assert lines == ['{"event": "download_failed", "status": 403, "error": "http"}',
+                     '{"event": "download_failed", "status": null, "error": "network:-1009"}']
+    for bad in ({"error": "https://bucket/results/x.jpg"}, {"error": "http", "status": 9000}, {"error": ""}):
+        assert client.post("/v1/events/download-failed", json=bad, headers=h).status_code == 400

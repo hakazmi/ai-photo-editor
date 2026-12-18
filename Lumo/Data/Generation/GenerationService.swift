@@ -70,7 +70,7 @@ enum JobStatus: Hashable, Sendable {
 struct JobSubmission: Sendable {
     let lookId: String
     let gender: LookGender
-    /// The prepared JPEG (≤ 2048 px long side, q0.85, no metadata).
+    /// The prepared JPEG (≤ 2048 px long side, q0.92, no metadata).
     let image: Data
     let idempotencyKey: String
 }

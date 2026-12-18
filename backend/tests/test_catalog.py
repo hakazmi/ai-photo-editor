@@ -88,7 +88,7 @@ def test_build_writes_catalog_index_and_clean_references(tmp_path):
     assert cat["schema_version"] == 1 and cat["generated_at"] == "2026-12-16T10:00:00Z"
     ref_look = next(l for l in cat["looks"] if l["id"] == "ref-look")
     assert ref_look["model_id"] == "gemini-nano-banana-3" and ref_look["cost"] == 1
-    assert ref_look["output"] == {"image_size": "1K"}
+    assert "output_size" not in ref_look and "output" not in ref_look, "no override: the stack default applies"
     assert len(ref_look["references"]["women"]) == 1 and len(ref_look["references"]["men"]) == 1
     assert ref_look["references"]["women"] != ref_look["references"]["men"]
     for key in ref_look["references"]["women"] + ref_look["references"]["men"]:
@@ -148,11 +148,11 @@ def test_request_order_photo_then_references_then_prompt(env):
     assert [p.role for p in req.images] == ["photo", "reference"]
     assert req.images[0].data == photo and req.images[1].data == ref
     assert req.prompt == look.prompt("men") and req.model_id == "gemini-nano-banana-3"
-    assert req.aspect_ratio == "3:4" and req.image_size == "1K"
+    assert req.aspect_ratio == "3:4" and req.image_size == "2K"
     body = gemini.body(req)
     parts = body["contents"][0]["parts"]
     assert [("inlineData" in p, "text" in p) for p in parts] == [(True, False), (True, False), (False, True)]
-    assert body["generationConfig"]["imageConfig"] == {"aspectRatio": "3:4", "imageSize": "1K"}
+    assert body["generationConfig"]["imageConfig"] == {"aspectRatio": "3:4", "imageSize": "2K"}
     shape = req.shape()
     assert "test prompt" not in json.dumps(shape) and shape["prompt_length"] == len(look.prompt("men"))
 

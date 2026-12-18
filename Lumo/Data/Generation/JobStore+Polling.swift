@@ -161,9 +161,16 @@ extension JobStore {
 
     func update(_ id: UUID, _ status: CreationStatus, stage: String, progress: Double) {
         guard let creation = creation(id), creation.isInProgress else { return }
+        let best = max(self.progress(of: creation), progress)
+        guard creation.status != status || creation.stage != stage else {
+            // Only the estimate moved: memory only, so the Creations list isn't refetched.
+            if liveProgress[id] != best { liveProgress[id] = best }
+            return
+        }
+        liveProgress[id] = nil
         creation.status = status
         creation.stage = stage
-        creation.progress = max(creation.progress, progress)
+        creation.progress = best
         save()
     }
 

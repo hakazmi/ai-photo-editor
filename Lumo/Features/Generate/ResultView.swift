@@ -21,6 +21,8 @@ struct ResultView: View {
     /// "Saved in Lumo. Tap Save…": only on the first Result screen ever (marked shown when it appears).
     @State private var showsSavedHint = !ResultSavedHint.wasShown
     @GestureState private var isComparing = false
+    /// Pinch / pan / double-tap zoom of the photo (After and Before share it, so compare matches at any zoom).
+    @State private var zoom = ZoomState.identity
 
     var body: some View {
         VStack(spacing: 0) {
@@ -68,9 +70,16 @@ struct ResultView: View {
             if purchased, credits.canAfford { regenerate() }
         }
         .onAppear { jobs.markSeen(creation.id) }
-        .task(id: creation.afterPath) {
-            result = await jobs.loadImage(creation.afterPath, maxPixel: 2048)
+        .task(id: creation.afterPath == nil) {
+            if creation.afterPath == nil, jobs.downloadFailures[creation.id] == nil { jobs.ensureDownload(creation.id) }
         }
+        .task(id: creation.afterPath) {
+            zoom = .identity
+            // Full resolution (a 2K result is 1792×2400), decoded once: zoomed details stay sharp, gestures only
+            // change a transform.
+            result = await jobs.loadImage(creation.afterPath, maxPixel: 4096)
+        }
+        .onDisappear { zoom = .identity }
         .task(id: creation.beforePath) {
             before = await jobs.loadImage(creation.beforePath, maxPixel: 2048)
         }
@@ -78,7 +87,7 @@ struct ResultView: View {
 
     private var topBar: some View {
         ZStack {
-            Text(creation.lookName)
+            Text(creation.displayName)
                 .lumoStyle(.headline)
                 .foregroundStyle(LumoColor.textPrimary)
                 .lineLimit(1)
@@ -98,6 +107,29 @@ struct ResultView: View {
         }
     }
 
+    /// The result file isn't on the phone yet (e.g. opened from an older Ready card): saving / retry.
+    @ViewBuilder
+    private var savingOverlay: some View {
+        let failed = !jobs.downloading.contains(creation.id) && jobs.downloadFailures[creation.id] != nil
+        VStack(spacing: 12) {
+            if failed {
+                Image(systemName: "icloud.slash")
+                    .font(.system(size: 26, weight: .medium))
+                    .foregroundStyle(LumoColor.textSecondary)
+                Text("Couldn't save yet")
+                    .lumoStyle(.headline)
+                    .foregroundStyle(LumoColor.textPrimary)
+                    .accessibilityIdentifier("result.saveFailed")
+            } else {
+                ProgressView().tint(LumoColor.textPrimary).controlSize(.large)
+                Text("Saving your look…")
+                    .lumoStyle(.headline)
+                    .foregroundStyle(LumoColor.textPrimary)
+                    .accessibilityIdentifier("result.saving")
+            }
+        }
+    }
+
     private var imageCard: some View {
         Color.clear
             .frame(maxWidth: .infinity, minHeight: 360, maxHeight: 540)
@@ -107,6 +139,7 @@ struct ResultView: View {
                         Image(uiImage: result).resizable().scaledToFill()
                     } else {
                         LumoColor.glassFill
+                        if creation.afterPath == nil { savingOverlay }
                     }
                     if let before {
                         Image(uiImage: before)
@@ -115,6 +148,8 @@ struct ResultView: View {
                             .opacity(isComparing ? 1 : 0)
                     }
                 }
+                .scaleEffect(zoom.scale)   // one transform for After and Before
+                .offset(zoom.offset)
                 .animation(.easeOut(duration: 0.15), value: isComparing)
                 // scaledToFill draws past the card; clipping hides it but doesn't stop hits, so a photo taller than
                 // the card used to sit invisibly over the top bar and swallow X / Edit. The photo takes no touches.
@@ -122,10 +157,21 @@ struct ResultView: View {
             }
             .clipShape(RoundedRectangle(cornerRadius: LumoRadius.hero, style: .continuous))
             .contentShape(RoundedRectangle(cornerRadius: LumoRadius.hero, style: .continuous))
+            .modifier(ResultZoomGestures(zoom: $zoom, isEnabled: result != nil))   // on the card; overlays stay put
             .floatingShadow()
             .overlay(alignment: .bottomTrailing) { compareButton.padding(12) }
+            .overlay(alignment: .bottom) {
+                if creation.afterPath == nil, !jobs.downloading.contains(creation.id), jobs.downloadFailures[creation.id] != nil {
+                    GlassButton(title: "Try again", systemImage: "arrow.counterclockwise", fullWidth: false, height: 44) {
+                        jobs.retryDownload(creation.id)
+                    }
+                    .fixedSize()
+                    .padding(.bottom, 24)
+                    .accessibilityIdentifier("result.retrySave")
+                }
+            }
             .accessibilityElement(children: .contain)
-            .accessibilityLabel("\(creation.lookName) result")
+            .accessibilityLabel("\(creation.displayName) result")
     }
 
     private var compareButton: some View {
@@ -143,9 +189,9 @@ struct ResultView: View {
 
     @ViewBuilder
     private var shareButton: some View {
-        if let result {
-            let image = Image(uiImage: result)
-            ShareLink(item: image, preview: SharePreview(creation.lookName, image: image)) {
+        if let result, let file = jobs.files.url(creation.afterPath), jobs.files.exists(creation.afterPath) {
+            // The result file itself (its original bytes), not a re-encoded copy of the on-screen image.
+            ShareLink(item: file, preview: SharePreview(creation.displayName, image: Image(uiImage: result))) {
                 GlassButtonLabel(title: "Share", systemImage: "square.and.arrow.up")
             }
             .buttonStyle(PressableButtonStyle())

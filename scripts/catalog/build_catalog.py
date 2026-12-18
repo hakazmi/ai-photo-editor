@@ -23,10 +23,11 @@ SOURCE = ROOT / "ai-photo-editor-prompts"
 KINDS = {"filters": "effect", "templates": "template"}
 IDS_PATH = Path(__file__).with_name("look_ids.json")
 OVERRIDES_PATH = Path(__file__).with_name("reference_overrides.json")
+OUTPUT_SIZES_PATH = Path(__file__).with_name("output_sizes.json")   # optional: look id → "512" | "1K" | "2K" | "4K"
+IMAGE_SIZES = ("512", "1K", "2K", "4K")
 OUT = ROOT / "server" / "catalog-build"
 SCHEMA_VERSION = 1
 COST = 1
-IMAGE_SIZE = "1K"
 MAX_EDGE = 2048
 APP_CATALOG = ROOT / "Lumo" / "Resources" / "Catalog" / "catalog.json"
 SERVER_LOOKS = ROOT / "server" / "looks.json"
@@ -61,6 +62,16 @@ def reference_gender(name: str) -> str:
     if re.search(r"(^|[^a-z])(both|shared|all|unisex)([^a-z]|$)", stem):
         return "shared"
     return "unclear"
+
+
+def output_sizes() -> dict[str, str]:
+    """Per-look output size overrides (most looks use the stack's OutputImageSize, default 2K)."""
+    data = json.loads(OUTPUT_SIZES_PATH.read_text()) if OUTPUT_SIZES_PATH.exists() else {}
+    sizes = {k: v for k, v in data.items() if not k.startswith("_")}
+    bad = {k: v for k, v in sizes.items() if v not in IMAGE_SIZES}
+    if bad:
+        raise SystemExit(f"output_sizes.json: unknown sizes {bad} (allowed: {IMAGE_SIZES})")
+    return sizes
 
 
 def overrides() -> dict[str, str]:
@@ -234,6 +245,7 @@ def build(source: Path | None = None, out: Path | None = None, now: str | None =
                 or not (l["prompts"]["women"]["present"] or l["prompts"]["men"]["present"])]
     if problems:
         raise SystemExit(f"build: fix these looks first (run `report`): {problems}")
+    sizes = output_sizes() if source is None else {}
     out = out or OUT
     if out.exists():
         shutil.rmtree(out)
@@ -254,8 +266,11 @@ def build(source: Path | None = None, out: Path | None = None, now: str | None =
         prompts = {g: ((folder / f).read_text(encoding="utf-8").strip() if (folder / f).exists() else "")
                    for g, f in PROMPT_FILES.items()}
         genders = [g for g in ("women", "men") if prompts[g]]
-        entries.append({"id": l["id"], "kind": l["kind"], "model_id": l["model_id"], "genders": genders,
-                        "prompts": prompts, "references": refs, "cost": COST, "output": {"image_size": IMAGE_SIZE}})
+        entry = {"id": l["id"], "kind": l["kind"], "model_id": l["model_id"], "genders": genders,
+                 "prompts": prompts, "references": refs, "cost": COST}
+        if l["id"] in sizes:
+            entry["output_size"] = sizes[l["id"]]
+        entries.append(entry)
     body = json.dumps(entries, sort_keys=True, ensure_ascii=False).encode()
     generated = now or datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     version = generated.replace("-", "").replace(":", "").replace("T", "-").rstrip("Z") + "-" + \

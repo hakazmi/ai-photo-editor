@@ -101,7 +101,7 @@ extension JobStore {
         guard let data = try? await download(url) else { return }
         let files = files
         let path = await Task.detached(priority: .utility) {
-            try? files.write(imageData: data, id: id, name: CreationFiles.afterName)
+            try? files.writeOriginal(data, id: id, base: CreationFiles.afterBase)
         }.value
         guard let path, let creation = creation(id), creation.afterPath == nil else { return }
         creation.afterPath = path

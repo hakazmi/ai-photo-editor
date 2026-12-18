@@ -34,6 +34,8 @@ struct GeneratingView: View {
             Group {
                 if let reason = creation.failure {
                     failure(reason)
+                } else if creation.status == .ready {
+                    SavingStage(creation: creation)   // done on the server: saving it to the phone
                 } else {
                     progress
                 }
@@ -110,7 +112,7 @@ struct GeneratingView: View {
 
     private var progress: some View {
         VStack(spacing: 8) {
-            Text("Creating your \(creation.lookName)")
+            Text("Creating your \(creation.displayName)")
                 .lumoStyle(.title)
                 .foregroundStyle(LumoColor.textPrimary)
                 .multilineTextAlignment(.center)
@@ -255,7 +257,7 @@ private struct GlowPulse: View {
 }
 
 /// Thin track with an iridescent segment sliding across (static full bar with Reduce Motion).
-private struct IndeterminateBar: View {
+struct IndeterminateBar: View {
     let isAnimating: Bool
 
     var body: some View {

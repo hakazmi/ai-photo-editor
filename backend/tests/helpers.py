@@ -106,7 +106,7 @@ def catalog_looks() -> list[dict]:
     """The test catalog: prompt texts are placeholders ("test prompt ...")."""
     def look(look_id, model="gemini-nano-banana-2.1", cost=1, refs=None, men=True):
         prompts = {"women": f"test prompt women {look_id}", "men": f"test prompt men {look_id}" if men else ""}
-        return {"id": look_id, "kind": "effect", "model_id": model, "cost": cost, "output": {"image_size": "1K"},
+        return {"id": look_id, "kind": "effect", "model_id": model, "cost": cost,
                 "genders": [g for g in ("women", "men") if prompts[g]], "prompts": prompts,
                 "references": refs or {"women": [], "men": []}}
     return [

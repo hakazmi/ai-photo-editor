@@ -83,7 +83,7 @@ def test_body_without_and_with_a_reference(env):
     assert parts[0]["inlineData"]["mimeType"] == "image/jpeg"
     assert base64.b64decode(parts[0]["inlineData"]["data"]) == photo
     assert plain["generationConfig"] == {"responseModalities": ["IMAGE"],
-                                         "imageConfig": {"aspectRatio": "3:4", "imageSize": "1K"}}
+                                         "imageConfig": {"aspectRatio": "3:4", "imageSize": "2K"}}
     with_ref = gemini.body(provider_request.build(ref_look, "men", photo, 1200, 1600, [ref]))
     parts = with_ref["contents"][0]["parts"]
     assert [list(p)[0] for p in parts] == ["inlineData", "inlineData", "text"], "photo, reference, prompt"

@@ -147,7 +147,7 @@ extension JobStore {
         let beforePath = before.flatMap { try? files.write(imageData: $0, id: id, name: CreationFiles.beforeName) }
         let afterPath = after.flatMap { try? files.write(imageData: $0, id: id, name: CreationFiles.afterName) }
         let created = createdAt ?? clock.now()
-        let creation = Creation(id: id, jobId: jobId, lookId: lookId, lookName: lookName ?? look?.title ?? lookId,
+        let creation = Creation(id: id, jobId: jobId, lookId: lookId, lookName: lookName ?? look?.title(for: gender) ?? lookId,
                                 lookKind: look?.type ?? .template, gender: gender, createdAt: created, status: status,
                                 stage: stage, progress: status == .ready ? 1 : progress, beforePath: beforePath,
                                 afterPath: afterPath, seen: seen, savedToPhotos: saved, creditsSpent: status == .failed ? 0 : 1,

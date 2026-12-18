@@ -2,7 +2,8 @@
 
 Image order (matches how the prompts number their images: "image 1" / "first image" is the person's photo,
 "image 2" / "second image" is the reference): the user's photo first, then the look's reference image(s) for that
-gender, then the prompt for that gender. Output: the look's image size (1K) at the supported aspect ratio closest to
+gender, then the prompt for that gender. Output: the look's image size (stack OutputImageSize, default 2K, or the
+look's output_size) at the supported aspect ratio closest to
 the user's photo."""
 from __future__ import annotations
 
@@ -27,7 +28,7 @@ class ProviderRequest:
     model_id: str
     images: tuple                        # ImagePart, in send order
     prompt: str = field(repr=False)
-    image_size: str = "1K"
+    image_size: str = "2K"
     aspect_ratio: str = "1:1"
 
     def shape(self) -> dict:

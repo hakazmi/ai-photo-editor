@@ -43,7 +43,7 @@ class GeminiProvider(ImageProvider):
         except (socket.timeout, TimeoutError, urllib.error.URLError) as e:
             raise Retryable(f"gemini {type(e).__name__}") from None
         result = parse(payload)
-        result.usage = usage(payload, request.model_id)
+        result.usage = usage(payload, request.model_id, request.image_size)
         return result
 
 
@@ -66,6 +66,10 @@ BLOCKED_FINISH = {"SAFETY", "IMAGE_SAFETY", "PROHIBITED_CONTENT", "IMAGE_PROHIBI
                   "RECITATION", "IMAGE_RECITATION", "NO_IMAGE", "IMAGE_OTHER"}
 
 
+# Image output tokens per generated image, by imageSize: used when usageMetadata has no per-modality breakdown.
+IMAGE_OUTPUT_TOKENS: dict[str, int] = {"2K": 1680}
+
+
 def api_model(model_id: str) -> str:
     return API_MODELS.get(model_id, model_id)
 
@@ -82,10 +86,10 @@ def body(request) -> dict:
                                                  "imageSize": request.image_size}}}
 
 
-def usage(payload: dict, model_id: str) -> Usage:
+def usage(payload: dict, model_id: str, image_size: str | None = None) -> Usage:
     """Token counts from `usageMetadata` and the estimated cost: prompt tokens at the input price, thinking and text
-    output at the text price, image output at the image price (`candidatesTokensDetails` by modality; without a
-    breakdown all candidate tokens count as image tokens, the safe side)."""
+    output at the text price, image output at the image price (`candidatesTokensDetails` by modality). Without a
+    breakdown, the image tokens are the known count for `image_size` (2K: 1,680) or else all candidate tokens."""
     meta = payload.get("usageMetadata") or {}
     prompt_tokens = int(meta.get("promptTokenCount") or 0)
     output_tokens = int(meta.get("candidatesTokenCount") or 0)
@@ -94,6 +98,9 @@ def usage(payload: dict, model_id: str) -> Usage:
     if details:
         image_tokens = sum(int(d.get("tokenCount") or 0) for d in details if d.get("modality") == "IMAGE")
         text_tokens = sum(int(d.get("tokenCount") or 0) for d in details if d.get("modality") != "IMAGE")
+    elif image_size in IMAGE_OUTPUT_TOKENS and output_tokens >= IMAGE_OUTPUT_TOKENS[image_size]:
+        image_tokens = IMAGE_OUTPUT_TOKENS[image_size]
+        text_tokens = output_tokens - image_tokens
     else:
         image_tokens, text_tokens = output_tokens, 0
     price_in, price_text, price_image = PRICES_PER_MILLION.get(model_id, (0.0, 0.0, 0.0))

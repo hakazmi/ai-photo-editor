@@ -64,6 +64,12 @@ struct LiveBackend: BackendService {
         try await client.delete("v1/me/consent")
     }
 
+    func reportDownloadFailed(status: Int?, error: String) async throws {
+        struct Body: Encodable { let status: Int?, error: String }
+        struct Logged: Decodable { let ok: Bool }
+        _ = try await client.post("v1/events/download-failed", Body(status: status, error: error), as: Logged.self)
+    }
+
     func reportSessionReplaced(reason: String) async throws {
         struct Body: Encodable { let reason: String }
         struct Logged: Decodable { let ok: Bool }

@@ -49,8 +49,27 @@ final class JobStore {
     @ObservationIgnored var cloudSync: Task<Void, Never>?
     /// 403 `consent_required` on submit: re-sends the stored AI consent; true when it worked (then the submit retries).
     @ObservationIgnored var onConsentRequired: (@MainActor () async -> Bool)?
+    /// Estimated progress of in-progress jobs, in memory only: saving it every 2–4 s re-ran the Creations @Query
+    /// and re-rendered the whole list. SwiftData is written when the status or stage changes (a few times a job).
+    var liveProgress: [UUID: Double] = [:]
+    /// Result downloads running now (one per job at most); the Creations card shows "Saving…" for them.
+    var downloading: Set<UUID> = []
+    /// The last download round that failed (after its retries), per job; cleared when a new round starts.
+    var downloadFailures: [UUID: DownloadFailure] = [:]
+    /// Waits before the retries of one round (the first attempt is immediate); then launch / foreground recovery.
+    @ObservationIgnored var downloadRetryDelays: [TimeInterval] = [2, 5, 15]
+    @ObservationIgnored var sleep: @MainActor (TimeInterval) async -> Void = { try? await Task.sleep(for: .seconds($0)) }
+    /// Whether the phone has a network path now (NWPathMonitor).
+    @ObservationIgnored var isOnline: @MainActor () -> Bool = { NetworkMonitor.shared.isOnline }
+    /// Each failed attempt, for the backend's count (status code / error type only).
+    @ObservationIgnored var onDownloadFailed: (@MainActor (DownloadFailure.Reason) -> Void)?
     /// Remembers job ids deleted on this phone, so undelivered recovery never brings them back.
     @ObservationIgnored let defaults: UserDefaults?
+
+    /// The live estimate while the job runs, else the stored value.
+    func progress(of creation: Creation) -> Double {
+        max(creation.progress, liveProgress[creation.id] ?? 0)
+    }
 
     struct PendingDelete {
         let snapshot: CreationSnapshot
@@ -66,8 +85,17 @@ final class JobStore {
         age < 20 ? 2 : age < pollWindow ? 4 : nil
     }
 
-    nonisolated static let urlDownload: Downloader = { url in
-        try await URLSession.shared.data(from: url).0
+    /// GETs the result; a non-2xx answer is `DownloadError.http(status)`, transport errors stay `URLError`.
+    nonisolated static let urlDownload: Downloader = downloader(session: .shared)
+
+    nonisolated static func downloader(session: URLSession) -> Downloader {
+        { url in
+            let (data, response) = try await session.data(from: url)
+            if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
+                throw DownloadError.http(status: http.statusCode)
+            }
+            return data
+        }
     }
 
     init(container: ModelContainer, files: CreationFiles = .appDefault, credits: CreditStore, service: GenerationService,
@@ -110,6 +138,12 @@ final class JobStore {
         return await Task.detached(priority: .userInitiated) { PhotoPreparation.loadImage(url: url, maxPixel: maxPixel) }.value
     }
 
+    /// A small list thumbnail, from `ThumbnailCache` when it was decoded before.
+    nonisolated func loadThumbnail(_ relative: String?, maxPixel: CGFloat) async -> UIImage? {
+        guard let url = files.url(relative) else { return nil }
+        return await ThumbnailCache.shared.load(url, maxPixel: maxPixel)
+    }
+
     // MARK: Starting
 
     /// Saves before.jpg (the original stays on the phone for Regenerate / Try again; throws
@@ -121,7 +155,8 @@ final class JobStore {
         guard credits.canAfford else { throw CreditError.insufficient }   // nothing written
         let id = UUID()
         let look = CatalogStore.shared.look(id: lookId)
-        guard let beforePath = try? files.write(imageData: imageData, id: id, name: CreationFiles.beforeName) else {
+        // The prepared upload's exact bytes (no second encode).
+        guard let beforePath = try? files.writeOriginal(imageData, id: id, base: "before") else {
             files.removeFolder(id)
             throw GenerationError.photoNotSaved
         }
@@ -132,7 +167,7 @@ final class JobStore {
             files.removeFolder(id)
             throw error
         }
-        let creation = Creation(id: id, jobId: "", lookId: lookId, lookName: look?.title ?? lookId,
+        let creation = Creation(id: id, jobId: "", lookId: lookId, lookName: look?.title(for: gender) ?? lookId,
                                 lookKind: look?.type ?? .template, gender: gender, createdAt: clock.now(), status: .queued,
                                 stage: Self.queuedStage, progress: 0.02, beforePath: beforePath, creditsSpent: 1)
         creation.creditsFromDaily = spent.daily
@@ -170,6 +205,7 @@ final class JobStore {
     func finishReady(_ id: UUID, resultURL: URL) async {
         pollTasks[id] = nil
         processingSince[id] = nil
+        liveProgress[id] = nil
         guard let creation = creation(id) else { return }
         creation.status = .ready
         creation.stage = "Ready"
@@ -183,45 +219,10 @@ final class JobStore {
         if let cloud { scheduleCloudSync(cloud) }   // the server added it to the cloud history: link it (no duplicate)
     }
 
-    /// Fetches the result into after.jpg. The image must decode before it's saved (`CreationFiles.write(imageData:)`
-    /// decodes and re-encodes it); a failed or undecodable download asks the job for a fresh URL (signed URLs expire)
-    /// and tries once more. If that fails too, the creation stays ready without after.jpg (the "connect to save"
-    /// card) and launch / foreground / undelivered recovery try again; a job the server reports expired fails as
-    /// `.expired` (no refund).
-    func downloadResult(_ id: UUID) async {
-        guard let creation = creation(id), creation.afterPath == nil,
-              let string = creation.resultURL, let url = URL(string: string) else { return }
-        let jobId = creation.jobId
-        if await store(id, from: url) { return }
-        guard !jobId.isEmpty, let status = try? await service.status(jobId: jobId) else { return }
-        switch status {
-        case .done(let fresh):
-            self.creation(id)?.resultURL = fresh.absoluteString
-            save()
-            _ = await store(id, from: fresh)
-        case .failed(.expired):
-            fail(id, .expired)
-        default:
-            break
-        }
-    }
-
-    /// Downloads, decodes and writes after.jpg. False when the download or the decode failed.
-    private func store(_ id: UUID, from url: URL) async -> Bool {
-        guard let data = try? await download(url) else { return false }
-        let files = files
-        let path = await Task.detached(priority: .utility) {
-            try? files.write(imageData: data, id: id, name: CreationFiles.afterName)   // nil when it doesn't decode
-        }.value
-        guard let path, let creation = creation(id) else { return false }
-        creation.afterPath = path
-        save()
-        return true
-    }
-
     func fail(_ id: UUID, _ reason: FailureReason) {
         pollTasks[id] = nil
         processingSince[id] = nil
+        liveProgress[id] = nil
         guard let creation = creation(id), creation.status != .failed else { return }
         creation.status = .failed
         creation.failureReason = reason.rawValue

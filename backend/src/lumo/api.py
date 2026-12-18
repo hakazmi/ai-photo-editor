@@ -248,6 +248,20 @@ def session_replaced(body: SessionReplacedIn, user: auth.User = Depends(current_
     return {"ok": True}
 
 
+class DownloadFailedIn(BaseModel):
+    status: int | None = Field(default=None, ge=100, le=599)
+    error: str = Field(min_length=1, max_length=40, pattern=r"^[a-z]+(:-?[0-9]{1,6})?$")
+
+
+@app.post("/v1/events/download-failed")
+def download_failed(body: DownloadFailedIn, user: auth.User = Depends(current_user)):
+    """The app couldn't download a result (one attempt). Logged as a count: the HTTP status and an error type only
+    (e.g. "http" 403, "network:-1009", "undecodable"); no URLs, job or user ids, nothing stored.
+    Logs Insights: `filter event = "download_failed" | stats count() by error, status`."""
+    log.info(json.dumps({"event": "download_failed", "status": body.status, "error": body.error}))
+    return {"ok": True}
+
+
 # ── Dev endpoints (TEST_MODE only; the caller's own profile) ──────────────────────────────────────────────────
 
 def require_test_mode(user: auth.User = Depends(current_user)):

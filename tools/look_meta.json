@@ -205,7 +205,8 @@
       "Travel"
     ],
     "isNew": false,
-    "isFeatured": false
+    "isFeatured": false,
+    "titleMen": "City Boy"
   },
   "coffee-run": {
     "title": "Coffee Run",
@@ -221,7 +222,8 @@
       "Travel"
     ],
     "isNew": false,
-    "isFeatured": false
+    "isFeatured": false,
+    "titleMen": "Country Boy"
   },
   "dive-bar": {
     "title": "Dive Bar",
@@ -247,7 +249,8 @@
       "Travel"
     ],
     "isNew": false,
-    "isFeatured": false
+    "isFeatured": false,
+    "titleMen": "Island Boy"
   },
   "jersey-flash": {
     "title": "Jersey Flash",

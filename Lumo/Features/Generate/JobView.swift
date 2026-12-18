@@ -1,11 +1,15 @@
 import SwiftUI
 
-/// One creation's screen: Generating while queued/processing, then Result (cross-fade + slight scale),
-/// or the Failure state in place of the progress content.
+/// One creation's screen: Generating while queued/processing, then (when this screen watched the generation) its
+/// saving stage until the result file is on the phone, then Result (cross-fade + slight scale); or the Failure state
+/// in place of the progress content. Opened later on a finished creation, it goes straight to Result (which shows
+/// its own "Saving your look…" fallback while the file is missing).
 struct JobView: View {
     let jobId: UUID
 
     @Environment(JobStore.self) private var jobs
+    /// This screen showed the generation (so it also shows the saving stage).
+    @State private var watchedGeneration: Bool?
 
     private enum Phase: Equatable {
         case generating, failed, done
@@ -25,6 +29,7 @@ struct JobView: View {
                     }
                 }
                 .animation(.easeInOut(duration: 0.45), value: phase(of: creation))
+                .onAppear { if watchedGeneration == nil { watchedGeneration = creation.isInProgress } }
             } else {
                 PlaceholderScreen(title: "Creation not found", step: 3)
             }
@@ -37,7 +42,7 @@ struct JobView: View {
         switch creation.status {
         case .queued, .processing: .generating
         case .failed: .failed
-        case .ready: .done
+        case .ready: creation.afterPath == nil && (watchedGeneration ?? creation.isInProgress) ? .generating : .done
         }
     }
 }

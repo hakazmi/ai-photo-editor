@@ -13,6 +13,7 @@ import threading
 import time
 from dataclasses import dataclass, field
 
+from . import config
 from .storage import storage
 
 INDEX_KEY = "catalog/index.json"
@@ -99,9 +100,17 @@ def full() -> dict[str, Look]:
     def load():
         data = _read_json(CATALOG_KEY)
         return {l["id"]: Look(id=l["id"], kind=l["kind"], model_id=l["model_id"], cost=int(l.get("cost", 1)),
-                              image_size=(l.get("output") or {}).get("image_size", "1K"),
+                              image_size=output_size(l),
                               prompts=l["prompts"], references=l.get("references") or {}) for l in data["looks"]}
     return cache.get(CATALOG_KEY, load)
+
+
+def output_size(entry: dict) -> str:
+    """The look's `output_size` override if it's a valid size, else the stack's `OutputImageSize` (default 2K)."""
+    override = entry.get("output_size")
+    if override in config.IMAGE_SIZES:
+        return override
+    return config.OUTPUT_IMAGE_SIZE if config.OUTPUT_IMAGE_SIZE in config.IMAGE_SIZES else "2K"
 
 
 def get(look_id: str) -> Look | None:

@@ -26,13 +26,13 @@ struct CreationCard: View {
         HStack(spacing: 14) {
             thumbnailView
             VStack(alignment: .leading, spacing: 5) {
-                Text(creation.lookName)
+                Text(creation.displayName)
                     .lumoStyle(.headline)
                     .foregroundStyle(LumoColor.textPrimary)
                     .lineLimit(1)
                 subtitle
                 if creation.isInProgress {
-                    ProgressBar(progress: creation.progress)
+                    ProgressBar(progress: jobs.progress(of: creation))
                         .padding(.top, 6)
                 }
             }
@@ -54,10 +54,14 @@ struct CreationCard: View {
         .task(id: "\(creation.afterPath ?? "")|\(creation.beforePath ?? "")") {
             thumbnail = creation.thumbnail(in: jobs.files)
             switch thumbnail {
-            case .after: image = await jobs.loadImage(creation.afterPath, maxPixel: 240)
-            case .before: image = await jobs.loadImage(creation.beforePath, maxPixel: 240)
+            case .after: image = await jobs.loadThumbnail(creation.afterPath, maxPixel: 240)
+            case .before: image = await jobs.loadThumbnail(creation.beforePath, maxPixel: 240)
             case .none: image = nil
             }
+        }
+        .task(id: creation.afterPath == nil) {
+            // A finished result not on the phone and not tried in this session: start saving it (no-op if running).
+            if delivery == .saving, jobs.downloadFailures[creation.id] == nil { jobs.ensureDownload(creation.id) }
         }
     }
 
@@ -75,7 +79,6 @@ struct CreationCard: View {
                 Image(uiImage: image).resizable().scaledToFill()
                     .frame(width: 52, height: 66)
                     .clipped()
-                    .allowsHitTesting(false)
             } else {
                 Color.clear
                     .glassBackground(cornerRadius: 14)
@@ -114,7 +117,7 @@ struct CreationCard: View {
         case .queued, .processing:
             line(creation.stage == JobStore.pausedStage ? "Making your look… · waiting for connection" : "Making your look…")
         case .ready where Self.awaitsDownload(creation, now: jobs.clock.now()):
-            line(Self.unsavedLine(creation, now: jobs.clock.now()))
+            line(Self.deliveryLine(delivery, creation: creation, now: jobs.clock.now()))
                 .accessibilityIdentifier("creation.unsaved")
         case .failed where creation.failure == .expired:
             line(FailureReason.expired.message)
@@ -135,6 +138,37 @@ struct CreationCard: View {
                 }
             }
         }
+    }
+
+    /// How a finished result that isn't on this phone yet is doing.
+    enum Delivery: Equatable {
+        /// A download runs now (or is about to start).
+        case saving
+        /// The last round failed with no network: "Ready · connect to save · N days left".
+        case connectToSave
+        /// The last round failed while online: "Couldn't save · tap to retry".
+        case retry
+    }
+
+    /// nil when there's nothing to deliver (no result yet, already saved, or past 3 days).
+    static func delivery(_ creation: Creation, now: Date, downloading: Bool, failure: DownloadFailure?) -> Delivery? {
+        guard awaitsDownload(creation, now: now) else { return nil }
+        if downloading { return .saving }
+        guard let failure else { return .saving }   // not tried yet: the card starts a round
+        return failure.offline ? .connectToSave : .retry
+    }
+
+    static func deliveryLine(_ delivery: Delivery?, creation: Creation, now: Date) -> String {
+        switch delivery {
+        case .connectToSave: unsavedLine(creation, now: now)
+        case .retry: "Couldn't save · tap to retry"
+        case .saving, nil: "Saving…"
+        }
+    }
+
+    private var delivery: Delivery? {
+        Self.delivery(creation, now: jobs.clock.now(), downloading: jobs.downloading.contains(creation.id),
+                      failure: jobs.downloadFailures[creation.id])
     }
 
     /// Finished, not on this phone yet, and still on the server (within 3 days of the job's finish).

@@ -559,7 +559,8 @@
           "before": "city-girl_men_before",
           "after": "city-girl_men_after"
         }
-      }
+      },
+      "titleMen": "City Boy"
     },
     {
       "id": "coffee-run",
@@ -607,7 +608,8 @@
           "before": "country-girl_men_before",
           "after": "country-girl_men_after"
         }
-      }
+      },
+      "titleMen": "Country Boy"
     },
     {
       "id": "dive-bar",
@@ -681,7 +683,8 @@
           "before": "island-girl_men_before",
           "after": "island-girl_men_after"
         }
-      }
+      },
+      "titleMen": "Island Boy"
     },
     {
       "id": "jersey-flash",

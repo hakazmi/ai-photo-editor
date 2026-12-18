@@ -21,6 +21,11 @@ Parameters:
   MaxActiveJobsPerUser:
     Type: Number
     Default: 0
+  OutputImageSize:
+    Type: String
+    Default: "2K"
+    AllowedValues: ["512", "1K", "2K", "4K"]
+    Description: Gemini imageConfig.imageSize for every look (a catalog look may override it with output_size).
   GlobalDailyJobCap:
     Type: Number
     Default: 150
@@ -73,6 +78,7 @@ Globals:
         STARTER_TEST_CREDITS: !Ref StarterTestCredits
         MAX_ACTIVE_JOBS_PER_USER: !Ref MaxActiveJobsPerUser
         GLOBAL_DAILY_JOB_CAP: !Ref GlobalDailyJobCap
+        OUTPUT_IMAGE_SIZE: !Ref OutputImageSize
         SUPABASE_URL: !Ref SupabaseUrl
         BUCKET: !Ref MediaBucket
         QUEUE_URL: !Ref JobsQueue

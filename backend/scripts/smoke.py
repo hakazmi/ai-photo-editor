@@ -243,9 +243,9 @@ def main() -> int:
         wait_job(a_tok, j["job_id"])
         return api("GET", f"/v1/dev/jobs/{j['job_id']}/request-shape", a_tok)[1]["request_shape"]
     plain = shape_of("bg-cleaner", "women")
-    step("look without references → request has 1 image (the photo), the look's model, 1K",
+    step("look without references → request has 1 image (the photo), the look's model, 2K",
          plain["image_count"] == 1 and plain["images"][0]["role"] == "photo"
-         and plain["model_id"] == local["bg-cleaner"]["model_id"] and plain["image_size"] == "1K"
+         and plain["model_id"] == local["bg-cleaner"]["model_id"] and plain["image_size"] == "2K"
          and plain["aspect_ratio"] == "3:4", f"aspect {plain['aspect_ratio']}")
     refs = local["day-flash"]["references"]["women"]
     women = shape_of("day-flash", "women")
@@ -326,9 +326,10 @@ def main_no_jobs() -> int:
               session.client("cloudformation").describe_stacks(StackName=STACK)["Stacks"][0]["Parameters"]}
     step("stack: gemini mode with the spend caps", params.get("ImageProviderMode") == "gemini"
          and params.get("StarterTestCredits") == "0" and params.get("MaxActiveJobsPerUser") == "3"
-         and params.get("GlobalDailyJobCap") == "150",
+         and params.get("GlobalDailyJobCap") == "150" and params.get("OutputImageSize") == "2K",
          f"mode={params.get('ImageProviderMode')} starter={params.get('StarterTestCredits')} "
-         f"active={params.get('MaxActiveJobsPerUser')} daily={params.get('GlobalDailyJobCap')}")
+         f"active={params.get('MaxActiveJobsPerUser')} daily={params.get('GlobalDailyJobCap')} "
+         f"output={params.get('OutputImageSize')}")
     status, body = api("GET", "/v1/health")
     step("health", status == 200 and body == {"ok": True})
     status, body = api("GET", "/v1/me")

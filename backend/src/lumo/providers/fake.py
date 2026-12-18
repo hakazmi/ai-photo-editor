@@ -32,12 +32,16 @@ class FakeProvider(ImageProvider):
             if test_outcome == "retry":
                 raise Retryable("test hook: retryable failure")
         w, h = (int(x) for x in request.aspect_ratio.split(":"))
-        return ProviderResult(render(request.model_id, w * 100, h * 100), "image/jpeg", "jpg")
+        edge = LONG_EDGE.get(request.image_size, 2048)
+        return ProviderResult(render(request.model_id, w * 100, h * 100, edge), "image/jpeg", "jpg")
 
 
-def render(label: str, width: int, height: int) -> bytes:
-    """A gradient at the given aspect ratio (long edge 1024, like a 1K output) with "TEST" and a label."""
-    scale = 1024 / max(width, height, 1)
+LONG_EDGE = {"512": 512, "1K": 1024, "2K": 2048, "4K": 4096}
+
+
+def render(label: str, width: int, height: int, edge: int = 2048) -> bytes:
+    """A gradient at the given aspect ratio (long edge from the requested size, 2K = 2048) with "TEST" and a label."""
+    scale = edge / max(width, height, 1)
     w, h = max(int(width * scale), 1), max(int(height * scale), 1)
     vertical = Image.linear_gradient("L").resize((w, h))                    # 0 at the top → 255 at the bottom
     horizontal = Image.linear_gradient("L").rotate(90).resize((w, h))       # left ↔ right

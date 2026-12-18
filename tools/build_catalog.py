@@ -9,12 +9,12 @@ Inputs
   Each look folder may contain prompt.txt + before.jpg/after.jpg (women),
   prompt_man.txt + man_before.jpg/man_after.jpg (men), model.txt, and reference files.
   tools/look_meta.json  per look (keyed by the folder slug): optional "id" override, display title,
-                        categories, isNew, isFeatured. Created with defaults if missing.
+                        optional "titleMen" (shown when Men is selected), categories, isNew, isFeatured. Created with defaults if missing.
                         The "id" override keeps ids stable and brand-free even if folder names change.
 
 Outputs
   Lumo/Resources/SampleLooks/<id>_<women|men>_<before|after>.jpg
-      featured looks max 1080px, others max 720px (long side), JPEG q80, EXIF stripped.
+      every look max 1080px (long side; never upscaled), JPEG q80, EXIF stripped.
       Images for ids that no longer exist are deleted.
   Lumo/Resources/Catalog/catalog.json   app catalog: NO prompts, model names or reference files
   server/looks.json                     backend-only: model, prompts, reference file paths
@@ -44,8 +44,7 @@ GENDER_FILES = {
 }
 KNOWN_FILES = {"model.txt"} | {name for files in GENDER_FILES.values() for name in files.values()}
 REFERENCE_EXTS = {".jpg", ".jpeg", ".png", ".heic", ".webp", ".gif", ".mp4", ".mov", ".m4v"}
-MAX_SIDE_FEATURED = 1080
-MAX_SIDE = 720
+MAX_SIDE = 1080  # every look, featured or not
 JPEG_QUALITY = 80
 
 # Display-name overrides: brand names replaced with neutral ones, typos fixed.
@@ -221,8 +220,6 @@ def main() -> int:
         # Both prompts -> both genders. One prompt -> available to both genders.
         genders = ["women", "men"]
 
-        is_featured = bool(meta.get(look["slug"], {}).get("isFeatured", False))
-        max_side = MAX_SIDE_FEATURED if is_featured else MAX_SIDE
         samples = {}
         for gender in genders:
             source_gender = gender if pairs[gender] else next(g for g in GENDER_FILES if pairs[g])
@@ -231,7 +228,7 @@ def main() -> int:
                 name = f"{look_id}_{source_gender}_{side}"
                 destination = SAMPLES_DIR / f"{name}.jpg"
                 if destination.name not in written_samples:
-                    export_sample(files[GENDER_FILES[source_gender][side]], destination, max_side)
+                    export_sample(files[GENDER_FILES[source_gender][side]], destination, MAX_SIDE)
                     written_samples.add(destination.name)
                 names[side] = name
             samples[gender] = names
@@ -251,7 +248,7 @@ def main() -> int:
             info = {"title": default_title(look["name"]), "categories": guess_categories(look["name"], look["slug"]),
                     "isNew": False, "isFeatured": False}
 
-        catalog.append({
+        entry = {
             "id": look_id,
             "title": info["title"],
             "type": look["type"],
@@ -260,7 +257,10 @@ def main() -> int:
             "isNew": bool(info.get("isNew", False)),
             "isFeatured": bool(info.get("isFeatured", False)),
             "samples": samples,
-        })
+        }
+        if info.get("titleMen"):
+            entry["titleMen"] = info["titleMen"]   # optional men's display title (gendered names)
+        catalog.append(entry)
         model_file = folder / "model.txt"
         server.append({
             "id": look_id,
@@ -297,7 +297,7 @@ def main() -> int:
     print(f"looks: {len(catalog)}  (effects {effects}, templates {templates})")
     print(f"featured: {', '.join(l['id'] for l in catalog if l['isFeatured'])}")
     print(f"sample images: {len(list(SAMPLES_DIR.glob('*.jpg')))} files, {size_mb:.1f} MB -> {SAMPLES_DIR.relative_to(ROOT)}"
-          f"  (featured max {MAX_SIDE_FEATURED}px, others {MAX_SIDE}px, q{JPEG_QUALITY})")
+          f"  (max {MAX_SIDE}px, q{JPEG_QUALITY})")
     print(f"stale sample images deleted: {len(stale)}")
     print(f"new: {', '.join(l['id'] for l in catalog if l['isNew']) or 'none'}")
     print("id overrides (folder slug -> id):")

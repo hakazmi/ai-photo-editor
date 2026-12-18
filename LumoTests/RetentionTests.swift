@@ -27,6 +27,7 @@ final class RetentionTests: XCTestCase {
                              service: service, pollInterval: pollInterval, download: downloads.downloader, clock: clock,
                              defaults: defaults)
         store.retryDelay = { _ in 0.01 }
+        store.sleep = { _ in }   // download retries: no real waiting
         return store
     }
 
@@ -127,9 +128,9 @@ final class RetentionTests: XCTestCase {
         XCTAssertEqual(downloads.attempts, 2)
     }
 
-    func testUndecodableTwiceStaysUnsaved() async throws {
+    func testUndecodableEveryTimeStaysUnsaved() async throws {
         let jobs = makeStore(ScriptedService([.done(resultURL: url)]))
-        downloads.corrupt = 2
+        downloads.corrupt = 10   // every attempt of the round (now + 3 retries)
         let id = jobs.insertForDebug(lookId: "night-flash", gender: .women, status: .ready, before: nil, after: nil, jobId: "job-1")
         jobs.creation(id)?.resultURL = url.absoluteString
         await jobs.downloadResult(id)

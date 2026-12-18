@@ -37,6 +37,9 @@ CLEANUP_DRY_RUN = os.environ.get("CLEANUP_DRY_RUN", "true").lower() == "true"
 MAX_UPLOAD_BYTES = 8 * 1024 * 1024
 UPLOAD_URL_SECONDS = 300
 RESULT_URL_SECONDS = 3600
+# Gemini imageConfig.imageSize for every look (a catalog look may override it with `output_size`).
+OUTPUT_IMAGE_SIZE = os.environ.get("OUTPUT_IMAGE_SIZE", "2K")
+IMAGE_SIZES = ("512", "1K", "2K", "4K")
 RESULT_RETENTION_DAYS = 3      # results/ lifecycle; matches the app's "kept for 3 days" text
 LAST_SEEN_INTERVAL_SECONDS = 3600   # profiles.last_seen_at is written at most once an hour per user
 MAX_IMPORTS_PER_DAY = 200

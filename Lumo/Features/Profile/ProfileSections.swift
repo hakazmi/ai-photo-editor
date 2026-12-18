@@ -63,6 +63,7 @@ struct RecentCreationsSection: View {
                     .font(LumoTextStyle.bodyLarge.font)
                     .foregroundStyle(LumoColor.textSecondary)
                     .frame(minHeight: LumoMetrics.minTapTarget)
+                    .contentShape(Rectangle())   // the whole 44pt target, not just the text
                     .accessibilityIdentifier("profile.seeAll")
             }
             VStack(spacing: 0) {
@@ -99,7 +100,7 @@ private struct RecentCreationRow: View {
             .background(LumoColor.glassFill)
             .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
             VStack(alignment: .leading, spacing: 3) {
-                Text(creation.lookName)
+                Text(creation.displayName)
                     .lumoStyle(.headline)
                     .foregroundStyle(LumoColor.textPrimary)
                     .lineLimit(1)

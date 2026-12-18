@@ -71,7 +71,7 @@ struct OnboardingView: View {
                 .ignoresSafeArea(edges: .top)
             }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("\(look.title) example, before and after")
+            .accessibilityLabel("\(look.title(for: .women)) example, before and after")
             .accessibilityAddTraits(.isImage)
         } else {
             Color.clear

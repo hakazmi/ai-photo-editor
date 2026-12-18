@@ -97,8 +97,8 @@ private struct LookGridCell: View {
         LookImageReader(look: look, gender: gender, side: .before, size: size) { before in
             LookImageReader(look: look, gender: gender, side: .after, size: size) { after in
                 ClockedSweepCard(
-                    before: before, after: after, title: look.title,
-                    accessibilityText: look.accessibilityText,
+                    before: before, after: after, title: look.title(for: gender),
+                    accessibilityText: look.accessibilityText(for: gender),
                     accessibilityID: "lookCard.\(look.id)",
                     cellID: cellID, clock: clock, isVisible: isVisible, peek: peek,
                     onSelect: onSelect

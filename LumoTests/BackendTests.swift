@@ -250,6 +250,8 @@ actor FakeBackend: BackendService {
     }
     private(set) var replacementReports: [String] = []
     func reportSessionReplaced(reason: String) async throws { replacementReports.append(reason) }
+    private(set) var downloadReports: [String] = []
+    func reportDownloadFailed(status: Int?, error: String) async throws { downloadReports.append("\(status.map(String.init) ?? "-") \(error)") }
     func withdrawConsent() async throws -> MeResponse {
         consentCalls.append("withdraw")
         consentVersion = nil

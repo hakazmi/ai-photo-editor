@@ -73,6 +73,11 @@ final class Creation {
     }
 
     var gender: LookGender { LookGender(rawValue: genderRaw) ?? .women }
+    /// The title to show: the catalog's title for the gender saved with this creation (so a Men creation of
+    /// "City Girl" shows "City Boy", a Women one keeps "City Girl"); the stored name when the look is gone.
+    var displayName: String {
+        CatalogStore.shared.look(id: lookId)?.title(for: gender) ?? lookName
+    }
     var lookKind: LookType { LookType(rawValue: lookKindRaw) ?? .template }
     var failure: FailureReason? { failureReason.flatMap(FailureReason.init(rawValue:)) }
     var isInProgress: Bool { status.isInProgress }

@@ -32,3 +32,7 @@ __pycache__/
 *.pyc
 .pytest_cache/
 supabase/.temp/
+
+# Incoming / replaced look preview masters (local only)
+previews-incoming/
+previews-backup/

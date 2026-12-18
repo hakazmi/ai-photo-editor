@@ -88,7 +88,7 @@ struct LookDetailView: View {
             LookImageReader(look: look, gender: gender, side: .after, size: size) { after in
                 HeroSweep(before: before, after: after, tagInset: 14, tagEdge: .bottom)
                     .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("\(look.title) example, before and after")
+                    .accessibilityLabel("\(look.title(for: gender)) example, before and after")
                     .accessibilityAddTraits(.isImage)
             }
         }
@@ -109,7 +109,7 @@ struct LookDetailView: View {
             }
             .accessibilityElement(children: .combine)
 
-            Text(look.title)
+            Text(look.title(for: gender))
                 .lumoStyle(.display)
                 .foregroundStyle(LumoColor.textPrimary)
                 .lineLimit(1)

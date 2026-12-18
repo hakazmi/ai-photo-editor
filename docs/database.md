@@ -51,6 +51,7 @@ credit operation (always `select … for update`) and the daily cleanup.
 | `idempotency_key` | `unique (user_id, idempotency_key)` |
 | `request_shape` (jsonb) | what the worker sent the provider: model id, prompt length + hash, images (role, bytes, size), aspect ratio, image size; never prompt text or image bytes |
 | `input_tokens`, `output_tokens`, `thinking_tokens`, `est_cost_usd` | provider usage (FakeProvider: zeros) |
+| `result_width`, `result_height`, `result_bytes` | the stored result as the provider sent it (never re-encoded); migration `20261219000000_result_size.sql` |
 | `refunded` | set once |
 | `created_at`, `updated_at`, `started_at`, `finished_at` | |
 

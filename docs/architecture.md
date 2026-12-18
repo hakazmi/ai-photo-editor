@@ -93,6 +93,7 @@ the deployed stack has now.
 | `TestMode` | `true` | Turns on `/v1/dev/*` and the `test_outcome` hook, **only for user ids in SSM `/lumo/dev/dev_user_ids`** (404 for everyone else). |
 | `StarterTestCredits` | `0` (gemini) / `100` (fake) | Purchased credits every NEW profile gets. |
 | `MaxActiveJobsPerUser` | `3` (gemini) / `0` (fake) | Limit on queued + processing jobs per user; `0` = no limit. |
+| `OutputImageSize` | `2K` | Gemini output size for every look (a catalog look may set `output_size`). Results are stored and saved without re-encoding. |
 | `GlobalDailyJobCap` | `150` | Real (gemini) jobs per UTC day across all users; then 503 `daily_capacity_reached`, nothing spent (≈ $7.50/day worst case). |
 | `AppleTeamId` / `AppleKeyId` | `BS8MMC98Q4` / `4847NA4H66` | Sign in with Apple client secret (not secrets; the key itself is in SSM). |
 | `CloudLibraryEnabled` | `false` | Signed-in users' cloud library (`library/` + `app.creations`, `/v1/creations*`). Off: Creations are local-only; the app has the same switch (`AppConfig.cloudLibraryEnabled`). |

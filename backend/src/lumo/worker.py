@@ -4,12 +4,9 @@ cloud library on, signed-in users also get a library/ copy + a creation row. Per
 delete the input); retryable ones raise (SQS retries, the input stays) until the last attempt."""
 from __future__ import annotations
 
-import io
 import json
 import logging
 import time
-
-from PIL import Image
 
 from . import catalog, config, db, images
 from .jobs import FINISHED, delete_input, fail_and_refund
@@ -52,7 +49,7 @@ def process(body: dict, receive_count: int = 1) -> str:
         if look is None or job["gender"] not in look.genders:
             outcome = _fail(job_id, "look_not_found")
             return outcome
-        clean, width, height = images.reencode(storage().get(job["input_key"]))
+        clean, width, height = images.prepare_input(storage().get(job["input_key"]))
         references = [catalog.reference(key) for key in look.reference_keys(job["gender"])]
         request = provider_request.build(look, job["gender"], clean, width, height, references)
         with c.cursor() as cur:   # the request's shape (no prompt text, no image bytes), for TestMode checks
@@ -61,8 +58,13 @@ def process(body: dict, receive_count: int = 1) -> str:
         result = provider.generate(request, test_outcome=body.get("test_outcome") if config.TEST_MODE else None)
         user_id = str(job["user_id"])
         result_key = f"results/{user_id}/{job_id}.{result.ext}"
-        storage().put(result_key, result.data, result.content_type)
-        rw, rh = _size(result.data)
+        # The provider's bytes as-is (PNG or JPEG): EXIF/comments dropped without re-encoding, provenance kept.
+        data = images.strip_metadata(result.data, keep_provenance=True)
+        rw, rh = images.size_of(data)
+        if rw is None:   # stripping broke it somehow: keep the original bytes untouched
+            data = result.data
+            rw, rh = images.size_of(data)
+        storage().put(result_key, data, result.content_type)
         with c.transaction(), c.cursor() as cur:
             cur.execute("select status from app.jobs where id = %s for update", (job_id,))
             if cur.fetchone()["status"] in FINISHED:   # the sweeper or a delete got there first
@@ -76,9 +78,10 @@ def process(body: dict, receive_count: int = 1) -> str:
             u = result.usage
             cur.execute("update app.jobs set status = 'done', result_key = %s, provider = %s, finished_at = now(), "
                         "updated_at = now(), error_code = null, input_tokens = %s, output_tokens = %s, "
-                        "thinking_tokens = %s, est_cost_usd = %s where id = %s",
+                        "thinking_tokens = %s, est_cost_usd = %s, result_width = %s, result_height = %s, "
+                        "result_bytes = %s where id = %s",
                         (result_key, provider.name, u.input_tokens, u.output_tokens, u.thinking_tokens,
-                         u.est_cost_usd, job_id))
+                         u.est_cost_usd, rw, rh, len(data), job_id))
         delete_input(job["input_key"])
         return outcome
     except images.BadImage:
@@ -104,13 +107,6 @@ def _fail(job_id: str, code: str) -> str:
     fail_and_refund(job_id, code)
     return f"failed:{code}"
 
-
-def _size(data: bytes) -> tuple[int | None, int | None]:
-    try:
-        with Image.open(io.BytesIO(data)) as img:
-            return img.width, img.height
-    except Exception:
-        return None, None
 
 
 def _log(job_id, job, provider, started, outcome) -> None:

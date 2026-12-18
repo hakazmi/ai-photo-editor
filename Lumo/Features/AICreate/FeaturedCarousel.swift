@@ -53,7 +53,7 @@ struct FeaturedCarousel: View {
         .onChange(of: page) { _, _ in
             guard voiceOverEnabled, looks.indices.contains(currentIndex) else { return }
             AccessibilityNotification.Announcement(
-                "Featured \(currentIndex + 1) of \(looks.count): \(looks[currentIndex].title)"
+                "Featured \(currentIndex + 1) of \(looks.count): \(looks[currentIndex].title(for: gender))"
             ).post()
         }
     }
@@ -66,10 +66,10 @@ struct FeaturedCarousel: View {
                     before: before,
                     after: after,
                     eyebrow: look.eyebrow,
-                    title: look.title,
+                    title: look.title(for: gender),
                     isActive: isActive && index == currentIndex,
                     height: Self.cardHeight,
-                    accessibilityText: "\(look.accessibilityText). Featured, page \(index + 1) of \(looks.count)",
+                    accessibilityText: "\(look.accessibilityText(for: gender)). Featured, page \(index + 1) of \(looks.count)",
                     onPressing: { isTouching = $0 }
                 ) {
                     onTry(look)

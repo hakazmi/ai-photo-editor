@@ -24,6 +24,8 @@ protocol BackendService: Sendable {
     func withdrawConsent() async throws -> MeResponse
     /// `POST /v1/events/session-replaced`: the app replaced its session (counted in the backend log, nothing stored).
     func reportSessionReplaced(reason: String) async throws
+    /// `POST /v1/events/download-failed`: one failed result download (status code / error type only).
+    func reportDownloadFailed(status: Int?, error: String) async throws
     func deleteAccount() async throws
     /// Dev endpoints (TestMode): stand in for purchases until payments.
     func devSetCredits(purchased: Int?, daily: Int?, starterPackUsed: Bool?) async throws -> MeResponse

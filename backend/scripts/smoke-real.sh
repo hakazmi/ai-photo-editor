@@ -1,7 +1,8 @@
 #!/bin/bash
 # ONE real Gemini generation (no retries). DO NOT RUN until Haider says "green signal for Gemini".
 # Builds the same ProviderRequest the worker builds (look catalog: model id, the gender's prompt, the gender's
-# reference images; user photo first, then references, then the prompt; 1K at the closest aspect ratio), from the
+# reference images; user photo first, then references, then the prompt; 2K (or the look's output_size) at the closest
+# aspect ratio), from the
 # local catalog build (scripts/catalog/build_catalog.py build → server/catalog-build/, git-ignored).
 # Prints only the HTTP status, timing, token counts and the first 300 characters of any error body — never the key,
 # prompt or image.
@@ -27,14 +28,14 @@ raw = next((l for l in json.loads((root / "catalog.json").read_text())["looks"] 
 if raw is None:
     sys.exit(f"smoke-real: unknown look {look_id}")
 look = catalog.Look(id=raw["id"], kind=raw["kind"], model_id=raw["model_id"], cost=raw["cost"],
-                    image_size=raw["output"]["image_size"], prompts=raw["prompts"], references=raw["references"])
+                    image_size=raw.get("output_size") or "2K", prompts=raw["prompts"], references=raw["references"])
 if gender not in look.genders:
     sys.exit(f"smoke-real: {look_id} has no {gender} prompt")
 if photo:
     data = open(photo, "rb").read()
 else:
     buf = io.BytesIO(); Image.new("RGB", (768, 1024), (180, 150, 130)).save(buf, "JPEG"); data = buf.getvalue()
-clean, width, height = images.reencode(data)
+clean, width, height = images.prepare_input(data)   # as the worker does
 refs = [(root / "references" / pathlib.Path(key).name).read_bytes() for key in look.reference_keys(gender)]
 req = provider_request.build(look, gender, clean, width, height, refs)   # the same request the worker sends
 http = urllib.request.Request(gemini.ENDPOINT.format(model=gemini.api_model(req.model_id)),

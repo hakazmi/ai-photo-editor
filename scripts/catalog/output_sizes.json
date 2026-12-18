@@ -1,0 +1,3 @@
+{
+  "_comment": "Optional per-look Gemini output size (512 | 1K | 2K | 4K). Looks not listed use the stack's OutputImageSize (default 2K)."
+}

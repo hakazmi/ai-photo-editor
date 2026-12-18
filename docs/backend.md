@@ -40,15 +40,15 @@ with the Lambda runtime.
 | `db.py` | One warm Postgres connection per container through the pooler; safe error messages. | `conn`, `connect_kwargs`, `DBConnectError`, `use_dsn` (tests) | Supabase Postgres |
 | `credits.py` | Credit rules (pure functions) and locked DB helpers. | `refreshed`, `with_tier`, `split_spend`, `lock_profile`, `ledger`, `refund_job` | `app.profiles`, `app.credit_ledger` |
 | `jobs.py` | Create (consent + spend + enqueue, idempotent), read (marks `expired` when the result is gone), undelivered list, fail + refund (deletes the input), result deletion. | `create`, `get`, `view`, `mark_expired`, `undelivered`, `delete_results`, `delete_result`, `delete_input`, `fail_and_refund`, `check_upload` | DB, S3, SQS, `looks` |
-| `worker.py` | Processes one SQS message: re-encode, provider, save to `results/`, (library copy only when the library is on), mark done, delete the input. | `handler`, `process` | DB, S3, provider |
+| `worker.py` | Processes one SQS message: prepare the input (`images.prepare_input`), provider, save the provider's bytes to `results/` (lossless metadata removal only; never re-encoded; pixel and byte size recorded on the job), (library copy only when the library is on), mark done, delete the input. | `handler`, `process` | DB, S3, provider |
 | `sweeper.py` | Fails + refunds jobs stuck for 15 min (input deleted). | `sweep`, `handler` | DB, S3 |
 | `cleanup.py` | Daily: old job records, inactive guests / users via `account.delete`; never paying users; dry-run mode. | `run`, `old_jobs`, `inactive_users`, `handler` | DB, S3, Apple (revoke) |
 | `library.py` | Cloud library for signed-in users, behind `CLOUD_LIBRARY_ENABLED` (off: 404 `feature_disabled`, `promote_recent` returns 0). | `require_enabled`, `list_creations`, `delete_creation`, `import_creation`, `promote_recent`, `is_guest_in_db` | `app.creations`, `auth.users`, S3 |
 | `account.py` | Merge a guest into an account; delete an account. | `merge`, `delete` | DB, S3, `apple` |
 | `apple.py` | Sign in with Apple server side: client secret JWT, code exchange, revoke. | `client_secret`, `exchange_code`, `revoke`, `store_code`, `revoke_for_user`; `HTTP` is swapped in tests | Apple, `app.apple_tokens`, SSM |
 | `catalog.py` | Loads the look catalog from S3 `catalog/` and caches it 5 min. API: `index()` / `info()` (ids, kinds, genders, cost from `index.json`). Worker: `get()` (model id, prompts, reference keys from `catalog.json`), `reference()` (image bytes). `Look.__repr__` never prints prompts. | `index`, `info`, `full`, `get`, `reference`, `LookInfo`, `Look`, `cache` | S3 |
-| `providers/request.py` | Builds the ONE provider request: user photo → reference(s) for the gender → the gender's prompt; output 1K at the closest supported aspect ratio; `shape()` (no prompt text, no bytes). | `build`, `closest_ratio`, `ProviderRequest`, `ImagePart` | |
-| `images.py` | Re-encodes any image: EXIF orientation applied, all metadata dropped, long edge ≤ 2048, JPEG q90. | `reencode`, `BadImage` | Pillow |
+| `providers/request.py` | Builds the ONE provider request: user photo → reference(s) for the gender → the gender's prompt; output at the look's size (stack `OutputImageSize` 2K, or catalog `output_size`) at the closest supported aspect ratio; `shape()` (no prompt text, no bytes). | `build`, `closest_ratio`, `ProviderRequest`, `ImagePart` | |
+| `images.py` | User photos: `prepare_input` (an upright JPEG ≤ 2048 px passes through with metadata removed losslessly; else one re-encode at q92). Results: `strip_metadata(keep_provenance=True)` drops EXIF/IPTC/comments (JPEG) or eXIf/tEXt/zTXt/tIME (PNG) at the byte level, keeping pixels, ICC, XMP and C2PA. | `prepare_input`, `strip_metadata`, `reencode`, `size_of`, `BadImage` | Pillow |
 | `storage.py` | S3 wrapper (SigV4 presigned URLs). | `presign_put`, `presign_get`, `size`, `get`, `put`, `copy`, `delete`, `delete_prefix` | S3 |
 | `queue.py` | SQS wrapper. | `send` | SQS |
 | `errors.py` | `APIError(status, code, message)` and helpers. | `not_found`, `bad_request` | |
@@ -189,12 +189,13 @@ classDiagram
   usage. `GET /v1/dev/jobs/{id}/request-shape` (TestMode, owner) shows it.
 - **GeminiProvider** (live on staging since 2026-12-16): `body(request)` = REST camelCase: the images in the request's
   order as `inlineData {mimeType, data}`, then `{text}`; `generationConfig.responseModalities = ["IMAGE"]`,
-  `imageConfig {aspectRatio, imageSize: "1K"}`. 90 s HTTP timeout, key from SSM `gemini_api_key`. `parse` skips
+  `imageConfig {aspectRatio, imageSize}` (2K by default). 90 s HTTP timeout, key from SSM `gemini_api_key`. `parse` skips
   `thought` parts and takes the last real image; `promptFeedback.blockReason`, a safety / no-image `finishReason`
   (`BLOCKED_FINISH`) or no image → `Blocked` (refund, no retry); 429/5xx/timeout → `Retryable` (SQS, max 3 attempts);
   other 4xx → `ProviderFailed`. `API_MODELS` maps `gemini-nano-banana-2.1` / `-3` to the same API names (confirmed with
   list-models). `usage` prices input $1.50, text/thinking output $7.50, image output $30 per 1M tokens
-  (`candidatesTokensDetails` by modality) and saves the estimate on the job.
+  (`candidatesTokensDetails` by modality; without a breakdown a 2K image counts as 1,680 image tokens ≈ $0.05) and
+  saves the estimate on the job.
 - **The guard:** `providers.get_provider` returns `GeminiProvider` only when the deployed `IMAGE_PROVIDER_MODE` is
   `gemini`, and `GeminiProvider.__init__` raises `GeminiDisabled` otherwise. In fake mode nothing can reach Gemini,
   whatever a job or look says. `test_jobs.py` checks this.

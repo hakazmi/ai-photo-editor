@@ -38,6 +38,8 @@ struct LookSamples: Codable, Hashable, Sendable {
 struct Look: Codable, Identifiable, Hashable, Sendable {
     let id: String
     let title: String
+    /// Optional men's display title for gendered names ("City Girl" → "City Boy"); ids never change.
+    var titleMen: String? = nil
     let type: LookType
     let genders: [LookGender]
     let categories: [String]
@@ -56,8 +58,13 @@ struct Look: Codable, Identifiable, Hashable, Sendable {
         samples[gender.rawValue] ?? LookGender.allCases.lazy.compactMap { samples[$0.rawValue] }.first
     }
 
+    /// The title shown for `gender`: the men's title when there is one and Men is selected.
+    func title(for gender: LookGender) -> String {
+        gender == .men ? (titleMen ?? title) : title
+    }
+
     /// "<title>, <Template|Effect>" for VoiceOver.
-    var accessibilityText: String { "\(title), \(type.singularTitle)" }
+    func accessibilityText(for gender: LookGender) -> String { "\(title(for: gender)), \(type.singularTitle)" }
 
     /// "New · <first category>" for new looks, otherwise nil.
     var eyebrow: String? {

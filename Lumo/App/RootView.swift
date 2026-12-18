@@ -65,6 +65,12 @@ struct RootView: View {
         consent.backend = session.backend
         session.consent = consent
         jobs.onConsentRequired = { [weak consent] in await consent?.push() ?? false }
+        if let api = session.backend {
+            jobs.onDownloadFailed = { reason in
+                let report = reason.report
+                Task { try? await api.reportDownloadFailed(status: report.status, error: report.error) }
+            }
+        }
         if session.isLive {
             jobs.onJobFinished = { [weak session] in Task { await session?.refreshCredits() } }
         }

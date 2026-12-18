@@ -135,7 +135,7 @@ struct CreationsView: View {
                         bottom: grouped ? 0 : 5, trailing: LumoSpacing.cardMargin
                     ))
                     .plainRow()
-                    .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                    .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                         if section != .inProgress {
                             Button(role: .destructive) { delete(creation) } label: {
                                 Label("Delete", systemImage: "trash")
@@ -158,6 +158,9 @@ struct CreationsView: View {
             isSaving: saving.contains(creation.id),
             grouped: grouped
         )
+        // The whole row takes taps: with a custom button style only drawn pixels would, and grouped rows draw no
+        // background of their own (it's the row background, outside the button).
+        .contentShape(Rectangle())
         Group {
             if creation.status == .failed {
                 card.accessibilityElement(children: .contain)
@@ -168,6 +171,12 @@ struct CreationsView: View {
                     .onTapGesture { path.append(.job(creation.id)) }
                     .accessibilityElement(children: .contain)
                     .accessibilityAction { path.append(.job(creation.id)) }
+            } else if jobs.downloadFailures[creation.id] != nil, creation.afterPath == nil {
+                // "Couldn't save · tap to retry" / "connect to save": a tap starts a new round here.
+                Button { jobs.retryDownload(creation.id) } label: { card }
+                    .buttonStyle(PressableButtonStyle())
+                    .accessibilityElement(children: .combine)
+                    .accessibilityHint("Tries to save the result again")
             } else {
                 Button { path.append(.job(creation.id)) } label: { card }
                     .buttonStyle(PressableButtonStyle())

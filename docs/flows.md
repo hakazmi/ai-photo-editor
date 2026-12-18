@@ -85,7 +85,7 @@ sequenceDiagram
     participant Q as SQS
     participant W as Worker Lambda
     participant P as Provider (fake)
-    App->>App: consent check; PhotoPreparation: upright, ≤2048 px, JPEG 0.85, no metadata
+    App->>App: consent check; PhotoPreparation: upright, ≤2048 px, JPEG 0.92, no metadata
     App->>App: save the original as before.jpg (nothing starts if it can't), spend 1 credit locally, idempotency key
     App->>API: POST /v1/uploads {content_length}
     API-->>App: presigned PUT inputs/<user>/<uuid>.jpg (5 min)
@@ -97,10 +97,10 @@ sequenceDiagram
     Q->>W: message (batch size 1)
     W->>DB: status = processing, attempts + 1
     W->>S3: get input (+ catalog: model, prompt, references; cached 5 min)
-    W->>W: re-encode (upright, no EXIF/GPS, ≤2048 px)
-    W->>P: one request: photo → reference(s) for the gender → prompt; 1K at the closest aspect ratio
+    W->>W: prepare input (app's upright JPEG passes through, metadata removed losslessly)
+    W->>P: one request: photo → reference(s) for the gender → prompt; 2K at the closest aspect ratio
     P-->>W: result image
-    W->>S3: put results/<user>/<job>.jpg (kept 3 days)
+    W->>S3: put results/<user>/<job>.<png|jpg>: Gemini's bytes, never re-encoded (kept 3 days)
     W->>DB: status = done, result_key
     W->>S3: delete the input photo
     loop every 2 s for 20 s, then 4 s, up to 3 min
@@ -108,7 +108,7 @@ sequenceDiagram
         API-->>App: status (+ result_url, 1 h, when done)
     end
     App->>S3: GET result_url
-    App->>App: decode check → save after.jpg, Creation ready, GET /v1/me (reconcile credits)
+    App->>App: decode check → save the bytes as they are (after.jpg / after.png), Creation ready, GET /v1/me
 ```
 
 Why an idempotency key: the app makes one per creation and sends it on every attempt, so a retry after a timeout
@@ -136,7 +136,7 @@ With the cloud library on (`CloudLibraryEnabled=true`, not today) the worker wou
 | Stuck job | Sweeper: queued/processing with no update for 15 min → `timeout`, refunded, input deleted. |
 | App killed mid-job | The job keeps running on AWS. On the next launch / foreground, `resumePending()` polls the stored job id (or submits again with the same key), and undelivered recovery picks up the result. |
 | Network lost / 5xx | Submit and polling retry with backoff for up to 60 s ("Waiting for connection…"), then the creation stays pending ("Can't connect right now…"). Launch / foreground tries again; a job that was already created is found by its idempotency key or by undelivered recovery. Nothing is lost or charged twice. After 15 min with no job id the creation fails locally (refunded). |
-| Result doesn't decode | Refetch the job for a fresh URL, try once more; if it still fails, the creation stays ready without a file: "Ready · connect to save · N days left". |
+| Result download fails / doesn't decode | One delivery round (`JobStore+Download`): an immediate attempt, then retries after 2 s, 5 s and 15 s; a 403 or bytes that don't decode refetch the job for a fresh URL first. Generating shows "Saving your look…" during the round and Result opens only once the file is saved and decodes. After a failed round: "Couldn't save yet — we'll keep trying" with Try again and a way back to Creations; the card says "Ready · connect to save · N days left" when the phone has no network (`NetworkMonitor`), else "Couldn't save · tap to retry" (a tap starts a new round). Launch, foreground and undelivered recovery start a new round; never two downloads for one job. |
 | Result gone (3 days) | `GET /v1/jobs/{id}` marks the job `expired` (no refund); the app shows "This result expired after 3 days and can't be downloaded." |
 
 Refunds happen once per job (ledger `ref = refund:<job>`), back to the same buckets the credits came from. The app

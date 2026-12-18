@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// "Use this photo?": the chosen photo, an on-device face check, and Create.
-/// Create prepares the upload (upright, ≤ 2048px, JPEG 0.85, no metadata), starts the job
+/// Create prepares the upload (upright, ≤ 2048px, JPEG 0.92, no metadata), starts the job
 /// (1 credit) and replaces this screen with Generating.
 struct ConfirmPhotoView: View {
     let lookId: String

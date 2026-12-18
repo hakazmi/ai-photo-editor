@@ -11,7 +11,7 @@ struct PreparedPhoto: Sendable {
 /// Image helpers for the generate flow (all safe to call off the main thread).
 enum PhotoPreparation {
     static let maxUploadSide: CGFloat = 2048
-    static let jpegQuality: CGFloat = 0.85
+    static let jpegQuality: CGFloat = 0.92
     /// Long side of the in-memory copy kept for display (thumbnails, compare).
     static let previewSide: CGFloat = 1080
 
@@ -28,7 +28,8 @@ enum PhotoPreparation {
         return thumbnail(source, maxPixel: maxPixel)
     }
 
-    /// Normalises orientation, resizes so the long side is ≤ 2048px, encodes JPEG q0.85 without metadata.
+    /// Normalises orientation, resizes so the long side is ≤ 2048px, encodes JPEG q0.92 without metadata (the server
+    /// passes it on without re-encoding).
     static func prepare(_ image: UIImage) -> PreparedPhoto? {
         let upright = redraw(image, maxSide: maxUploadSide)
         guard let cgImage = upright.cgImage, let data = encodeJPEG(cgImage, quality: jpegQuality) else { return nil }
