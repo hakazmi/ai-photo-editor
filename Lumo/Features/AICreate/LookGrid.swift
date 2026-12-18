@@ -1,17 +1,16 @@
 import SwiftUI
 
-/// Two-column grid of looks. Each card rests on AFTER and sweeps to BEFORE and back, driven by one shared `SweepClock`
+/// Two-column grid of look cards (one gender each; All mode interleaves women's and men's cards). Each card rests on AFTER and sweeps to BEFORE and back, driven by one shared `SweepClock`
 /// (wave offset by position among visible cards). Cross-fades when the filter changes.
 struct LookGrid: View {
-    let looks: [Look]
-    let gender: LookGender
+    let cards: [LookCard]
     /// Changes with the filter; a new key cross-fades old results into new ones.
     let filterKey: String
     let clock: SweepClock
     /// Parts of the scroll viewport covered by chrome (pinned bar, floating tab bar);
     /// cards behind them don't count as visible.
     var obscured = EdgeInsets()
-    let onSelect: (Look) -> Void
+    let onSelect: (LookCard) -> Void
 
     static let cardHeight: CGFloat = 232
     private let columns = [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)]
@@ -32,20 +31,19 @@ struct LookGrid: View {
 
     @ViewBuilder
     private var content: some View {
-        if looks.isEmpty {
+        if cards.isEmpty {
             emptyState
         } else {
             LazyVGrid(columns: columns, spacing: 10) {
-                ForEach(Array(looks.enumerated()), id: \.element.id) { index, look in
+                ForEach(Array(cards.enumerated()), id: \.element.id) { index, card in
                     LookGridCell(
-                        look: look,
-                        gender: gender,
-                        cellID: "\(filterKey)/\(look.id)",
+                        card: card,
+                        cellID: "\(filterKey)/\(card.id)",
                         order: index,
                         clock: clock,
                         obscured: obscured
                     ) {
-                        onSelect(look)
+                        onSelect(card)
                     }
                 }
             }
@@ -74,8 +72,7 @@ struct LookGrid: View {
 /// One grid card: loads the gender's sample pair, tracks its own visibility (≥60%),
 /// opens the look on tap and shows BEFORE while pressed and held (fades back to AFTER on release).
 private struct LookGridCell: View {
-    let look: Look
-    let gender: LookGender
+    let card: LookCard
     let cellID: String
     let order: Int
     let clock: SweepClock
@@ -94,12 +91,12 @@ private struct LookGridCell: View {
 
     var body: some View {
         let size = CGSize(width: 190, height: LookGrid.cardHeight)
-        LookImageReader(look: look, gender: gender, side: .before, size: size) { before in
-            LookImageReader(look: look, gender: gender, side: .after, size: size) { after in
+        LookImageReader(look: card.look, gender: card.gender, side: .before, size: size) { before in
+            LookImageReader(look: card.look, gender: card.gender, side: .after, size: size) { after in
                 ClockedSweepCard(
-                    before: before, after: after, title: look.title(for: gender),
-                    accessibilityText: look.accessibilityText(for: gender),
-                    accessibilityID: "lookCard.\(look.id)",
+                    before: before, after: after, title: card.title,
+                    accessibilityText: card.accessibilityText,
+                    accessibilityID: card.accessibilityID,
                     cellID: cellID, clock: clock, isVisible: isVisible, peek: peek,
                     onSelect: onSelect
                 )

@@ -44,6 +44,8 @@ struct PrimaryButton: View {
     var height: CGFloat = LumoMetrics.buttonHeight
     /// Shows a spinner in place of the label (the button keeps its size and stays bright).
     var isLoading: Bool = false
+    /// While loading: a spinner AND this text ("Loading photo… 40%") instead of the spinner alone.
+    var loadingTitle: String? = nil
     let action: () -> Void
 
     @Environment(\.isEnabled) private var isEnabled
@@ -52,7 +54,16 @@ struct PrimaryButton: View {
         Button(action: action) {
             ButtonLabel(title: title, systemImage: systemImage)
                 .opacity(isLoading ? 0 : 1)
-                .overlay { if isLoading { ProgressView().tint(LumoColor.inkOnIridescent) } }
+                .overlay {
+                    if isLoading, let loadingTitle {
+                        HStack(spacing: 8) {
+                            ProgressView().tint(LumoColor.inkOnIridescent)
+                            Text(loadingTitle).lumoStyle(.button).monospacedDigit().lineLimit(1)
+                        }
+                    } else if isLoading {
+                        ProgressView().tint(LumoColor.inkOnIridescent)
+                    }
+                }
                 .foregroundStyle(LumoColor.inkOnIridescent)
                 .buttonFrame(fullWidth: fullWidth, height: height)
                 .background(Capsule(style: .continuous).fill(LumoColor.iridescent))
@@ -61,7 +72,7 @@ struct PrimaryButton: View {
         }
         .buttonStyle(PressableButtonStyle())
         .disabled(isLoading)
-        .accessibilityValue(isLoading ? "Loading" : "")
+        .accessibilityValue(isLoading ? (loadingTitle ?? "Loading") : "")
     }
 }
 

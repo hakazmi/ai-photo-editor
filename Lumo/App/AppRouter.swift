@@ -18,7 +18,8 @@ final class PickedPhoto: Hashable, Identifiable {
 
 /// Screens pushed on the Home, Filters and Creations stacks. The tab bar hides whenever one is pushed.
 enum AppRoute: Hashable {
-    case look(String)
+    /// Look Detail, opened in one gender (the card's; Look Detail can switch it).
+    case look(String, gender: LookGender)
     case confirm(lookId: String, gender: LookGender, photo: PickedPhoto)
     /// Generating → Result / Failure for one job (one screen, so the states cross-fade).
     case job(UUID)
@@ -104,10 +105,10 @@ final class AppRouter {
     }
 
     /// Back to the look's detail screen with the photo picker open ("Try another photo", "Choose another").
-    func pickAnotherPhoto(for lookId: String) {
+    func pickAnotherPhoto(for lookId: String, gender: LookGender) {
         creationsPath = []
         selection = .aiCreate
-        homePath = [.look(lookId)]
+        homePath = [.look(lookId, gender: gender)]
         pendingPickerLook = lookId
     }
 }

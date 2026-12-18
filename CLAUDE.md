@@ -31,7 +31,7 @@ Developer docs (backend architecture, flows, AWS, database, operations, app inte
   `square.split.2x1` button (no HOLD pill; owner's call);
   Look Detail shows categories (the catalog has no descriptions); the Profile credits card keeps the
   "N daily · N purchased" breakdown; Generating keeps its close button; the editor keeps redo; no onboarding page
-  dots (one page only).
+  dots (two steps: the hero page, then "Show me looks for" Women / Men / Both).
 - Creations "Ready to save" cards have Save (`creation.save`): after.jpg → Photos through `CreationPhotoSave` (the same
   rules as Result's Save: spinner, success haptic + "Saved to Photos" toast, Settings toast when access is denied,
   `JobStore.markSaved` sets savedToPhotos AND seen, so the card moves to History and the badge drops).
@@ -161,12 +161,12 @@ Unit tests (`LumoTests`, XCTest) and UI tests (`LumoUITests`, XCUITest) run on t
 xcodebuild test -project Lumo.xcodeproj -scheme Lumo -destination 'platform=iOS Simulator,name=iPhone 17' -derivedDataPath build/DerivedData
 ```
 Only UI tests: add `-only-testing:LumoUITests`. UI tests find views by accessibility identifier
-(`home.carousel`, `home.pinnedBar`, `lookCard.<id>`, `lookDetail.title`, `filters.choosePhoto`, `filter.<id>`,
+(`home.carousel`, `home.pinnedBar`, `lookCard.<id>` (All mode: `lookCard.<id>.<women|men>`), `lookDetail.title|gender`, `gender.<all|women|men>`, `filters.choosePhoto`, `filter.<id>`,
 `result.close|editFilters|save|title`, `editor.save|undo|redo|back|compare|originalLabel|favourites|search|intensity` (`editor.hold` is Filter Lab only), `discard.*`; Adjust: `adjust.<tool>` (value "0" or
 "<label>, changed"), `adjust.resetAll`, `editor.adjustSlider|adjustValue|adjustTitle|adjustTools`; Creations:
 `creations.section.inProgress|ready|history`, `creation.<section>` cards (value "<status>[, saved][, original only|history only]"),
 `creation.retry`, `creation.save`, `creations.clearAll`, `clear.title|confirm|cancel`, `creations.empty`, `creations.browse`; the Creations tab
-button's value is "<n> new"; Step 8: `onboarding.title|continue|legal`, `paywall.title|close|continue|finePrint|restore`,
+button's value is "<n> new"; Step 8: `onboarding.title|continue|legal`, `onboarding.gender.title|women|men|both|continue`, `paywall.title|close|continue|finePrint|restore`,
 `paywall.plan.plus|gold`, `starter.title|buy|noThanks`, `packs.title|buy|pro`, `packs.<productId>`, `confirm.credits`,
 `profile.close|guest|apple|account|signedInWith|signOut|balance|breakdown|plan|getMore|recent|seeAll|privacyNote|version`, `profile.deleteAccount`,
 `signOut.title|confirm|cancel`, `keepCredits.title|apple|notNow`, `consent.title|agree|notNow|privacy`,
@@ -195,7 +195,8 @@ Never require a physical device for a step unless the prompt says so.
 3. Reach screens/states without taps via DEBUG-only launch arguments (`Lumo/Debug/DebugLaunch.swift`):
    `xcrun simctl launch booted com.syarix.lumo -screen <name> [-<key> <value> ...]`
    - Current screens: `aiCreate` (alias `home`), `homeScrolled` (filter bar pinned), `homeEnd` (scrolled to the last row), `effects` (Home on Effects),
-     `lookDetail -look <id>` (default `night-flash`); add `-gender men` to any Home screen for the Men samples; `filters` (tab root;
+     `lookDetail -look <id>` (default `night-flash`); add `-gender men|all` to any Home screen (default women; plain launches restore the saved All | Women | Men choice,
+     `HomeGenderPreference`, All when never chosen); `filters` (tab root;
      with `-mockPhoto` "Choose a photo" opens the editor on a sample), `creations` (add `-mockPhoto` for one running + one ready creation, or `-seedCreations` for every
      section and card state: 1 processing, 2 ready unseen, 6 history incl. before-only, history-only and failed), `profile` (sheet), `designSystem`.
      Generate flow (look via `-look <id>`): `confirmPhoto -mockPhoto`, `generating -mockPhoto`, `result -mockPhoto`,
@@ -284,7 +285,7 @@ Never require a physical device for a step unless the prompt says so.
   `-resetConsent` (no AI consent; any other `-screen` launch starts with it given), `-consentSheet` (the consent sheet open),
   `-privacySheet` (Profile with Privacy open), `-keepConsent` (a `-screen` launch uses the stored consent),
   `-simulateSessionExpired` (Supabase reports the refresh token invalid after connect), `-resetOnboarding` (first launch again; other `-screen` launches
-  skip onboarding), `-deleteSheet` (Profile with Delete my data open), `-deleteAccountSheet` (Delete account open). Plain launches use the stored ledger.
+  skip onboarding), `-onboardingGender` (with `-screen onboarding`: opens on the "Show me looks for" step), `-deleteSheet` (Profile with Delete my data open), `-deleteAccountSheet` (Delete account open). Plain launches use the stored ledger.
 - Creations flags: `-seedCreations` (wipes, then seeds), `-seedUnsaved` (wipes, then "Making your look…" + "Ready · connect
   to save · 2 days left"), `-resetCreations` (no creations), `-clearSheet` (Clear all sheet open),
   `-failNextJob` (the next mock job fails), `-mockDuration <s>` (mock job length; relaunch tests). UI tests that save to
@@ -298,7 +299,7 @@ Never require a physical device for a step unless the prompt says so.
   any `-screen` launch (add `-liveBackend` to reach staging from a `-screen` launch), or the app hosting unit tests.
   Mock world = local ledger + `MockGenerationService` + `MockPurchaseService` (UI tests, previews).
   Jobs: idempotency key made once per creation; every submit re-uploads the photo; 5xx / network retry with backoff and
-  the same key for 60 s, then pending ("Can't connect"); 429 fails at once (`.busy`); 401 refreshes the session once,
+  the same key for 60 s, then pending ("Can't connect"); 429 `too_many_active_jobs` waits on the phone uncharged (`JobStore+Queue`: max 10, oldest submitted with its key when a look finishes, cancellable), other 429s fail at once (`.busy`); 401 refreshes the session once,
   then "Can't verify your account. Try again." (session kept; NEVER a new guest for our API's 401/403, network, 5xx).
   Only Supabase's permanent refresh-token error replaces the session (`BackendSession+Auth.swift`): quietly for a
   guest with 0 purchased credits, otherwise after the "Your session expired" sheet is dismissed; reported to

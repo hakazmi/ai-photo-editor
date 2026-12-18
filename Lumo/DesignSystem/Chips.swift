@@ -121,26 +121,42 @@ struct GlassSegmented<Value: Hashable>: View {
 // MARK: - Gender toggle
 
 enum GenderOption: String, CaseIterable, Identifiable {
-    case women, men
+    case all, women, men
 
     var id: String { rawValue }
     var title: String {
         switch self {
+        case .all: "All"
         case .women: "Women"
         case .men: "Men"
         }
     }
+
+    /// The catalog gender; nil for All (both).
+    var lookGender: LookGender? {
+        switch self {
+        case .all: nil
+        case .women: .women
+        case .men: .men
+        }
+    }
+
+    init(_ gender: LookGender) {
+        self = gender == .men ? .men : .women
+    }
 }
 
-/// Compact 2-option toggle; selected option is a white pill with ink text.
+/// Compact segmented toggle (All | Women | Men on Home, Women | Men on Look Detail); selected option is a white pill
+/// with ink text.
 struct GenderToggle: View {
     @Binding var selection: GenderOption
+    var options: [GenderOption] = GenderOption.allCases
 
     @Namespace private var namespace
 
     var body: some View {
         HStack(spacing: 2) {
-            ForEach(GenderOption.allCases) { option in
+            ForEach(options) { option in
                 let isSelected = option == selection
                 Button {
                     withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) {
@@ -163,6 +179,7 @@ struct GenderToggle: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(isSelected ? .isSelected : [])
+                .accessibilityIdentifier("gender.\(option.rawValue)")
             }
         }
         .padding(3)
@@ -193,6 +210,7 @@ private struct ChipsPreview: View {
                 SegmentOption(value: "hd", title: "HD", subtitle: "2 credits"),
             ], selection: $quality)
             GenderToggle(selection: $gender)
+            GenderToggle(selection: $gender, options: [.women, .men])
         }
         .padding(LumoSpacing.cardMargin)
         .frame(maxWidth: .infinity, maxHeight: .infinity)

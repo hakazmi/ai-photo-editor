@@ -165,16 +165,26 @@ final class RetentionTests: XCTestCase {
 
     // MARK: API errors in the job flow
 
-    func testTooManyActiveJobsFailsAtOnceWithAClearMessage() async {
+    func testTooManyActiveJobsWaitsUncharged() async {
         let service = ScriptedService([.queued], submitErrors: [BackendError.rateLimited(code: "too_many_active_jobs")])
+        let jobs = makeStore(service)
+        let id = try? jobs.start(lookId: "night-flash", gender: .women, imageData: downloads.data)
+        await wait { jobs.creation(id!)?.isWaitingForSlot == true }
+        XCTAssertEqual(jobs.creation(id!)?.status, .queued, "waits for a free slot instead of failing")
+        XCTAssertNil(jobs.creation(id!)?.failure)
+        let attempts = await service.submittedKeys.count
+        XCTAssertEqual(attempts, 1, "no long retry")
+        XCTAssertEqual(credits.balance, 12, "nothing charged while it waits")
+    }
+
+    func testOtherRateLimitsFailAtOnceWithAClearMessage() async {
+        let service = ScriptedService([.queued], submitErrors: [BackendError.rateLimited(code: "rate_limited")])
         let jobs = makeStore(service)
         let id = try? jobs.start(lookId: "night-flash", gender: .women, imageData: downloads.data)
         await wait { jobs.creation(id!)?.status == .failed }
         XCTAssertEqual(jobs.creation(id!)?.failure, .busy)
         XCTAssertEqual(FailureReason.busy.message, "You have too many looks in progress. Try again in a moment.")
-        let attempts = await service.submittedKeys.count
-        XCTAssertEqual(attempts, 1, "no long retry")
-        XCTAssertEqual(credits.balance, 12, "nothing was spent on the server: refunded")
+        XCTAssertEqual(credits.balance, 12, "refunded")
     }
 
     func testServerErrorsRetryForAMinuteThenStayPendingWithoutLosingTheJob() async throws {

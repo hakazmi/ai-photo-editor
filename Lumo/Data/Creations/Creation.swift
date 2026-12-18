@@ -42,6 +42,12 @@ final class Creation {
     var idempotencyKey: String = ""
     /// The server's creation id once it's in the signed-in user's cloud history (nil for guests / not uploaded).
     var cloudId: String?
+    /// The server refused it for now (429 `too_many_active_jobs`): it waits on this phone, uncharged, until a running
+    /// look finishes (`JobStore+Queue.swift`). Status stays `.queued`, `jobId` empty.
+    var isWaitingForSlot: Bool = false
+    /// When the current submission started (a waiting creation is submitted long after `createdAt`); the stale
+    /// timeouts count from here. nil = `createdAt`.
+    var submitStartedAt: Date?
 
     init(id: UUID = UUID(), jobId: String, lookId: String, lookName: String, lookKind: LookType, gender: LookGender,
          createdAt: Date, status: CreationStatus = .queued, stage: String = "", progress: Double = 0,

@@ -37,6 +37,8 @@ final class PurchasesUITests: XCTestCase {
         let app = launch(["-resetOnboarding"])
         XCTAssertTrue(element(app, "onboarding.title").waitForExistence(timeout: 10))
         element(app, "onboarding.continue").tap()
+        XCTAssertTrue(element(app, "onboarding.gender.title").waitForExistence(timeout: 5))
+        element(app, "onboarding.gender.continue").tap()
         XCTAssertTrue(element(app, "paywall.title").waitForExistence(timeout: 5))
         let close = element(app, "paywall.close")
         waitFor(close, "hittable == true", timeout: 6)   // appears after 2 s
@@ -52,6 +54,8 @@ final class PurchasesUITests: XCTestCase {
         var app = launch(["-resetOnboarding"])
         XCTAssertTrue(element(app, "onboarding.continue").waitForExistence(timeout: 10))
         element(app, "onboarding.continue").tap()
+        XCTAssertTrue(element(app, "onboarding.gender.title").waitForExistence(timeout: 5))
+        element(app, "onboarding.gender.continue").tap()
         XCTAssertTrue(element(app, "paywall.title").waitForExistence(timeout: 5))
         app.terminate()
         app = launch([])

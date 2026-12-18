@@ -39,7 +39,7 @@ struct AICreateView: View {
             home
                 .toolbar(.hidden, for: .navigationBar)
                 .navigationDestination(for: AppRoute.self) { route in
-                    AppDestination(route: route, gender: model.lookGender)
+                    AppDestination(route: route)
                 }
         }
         .tint(LumoColor.textPrimary)
@@ -65,8 +65,8 @@ struct AICreateView: View {
                         .padding(.top, 14)
                         .opacity(isPinned ? 0 : 1)
 
-                    FeaturedCarousel(looks: model.featuredLooks, gender: model.lookGender, isActive: !isPinned, onTry: open)
-                        .id("\(model.selectedType)-\(model.lookGender)")
+                    FeaturedCarousel(looks: model.featuredCards, isActive: !isPinned, onTry: open)
+                        .id("\(model.selectedType)-\(model.selectedGender)")
                         .transition(.opacity)
                         .padding(.top, 18)
                         .padding(.bottom, -FilterBar.overlap)
@@ -76,8 +76,7 @@ struct AICreateView: View {
 
                     Section {
                         LookGrid(
-                            looks: model.visibleLooks,
-                            gender: model.lookGender,
+                            cards: model.visibleCards,
                             filterKey: model.filterKey,
                             clock: gridClock,
                             obscured: EdgeInsets(
@@ -155,8 +154,9 @@ struct AICreateView: View {
         .padding(.top, 6)
     }
 
-    private func open(_ look: Look) {
-        path.append(.look(look.id))
+    /// Look Detail in the card's gender.
+    private func open(_ card: LookCard) {
+        path.append(.look(card.look.id, gender: card.gender))
     }
 }
 

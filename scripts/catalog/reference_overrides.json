@@ -1,5 +1,5 @@
 {
   "_comment": "Reference image gender when the file name doesn't say (decided by Haider, B5). Keys: <kind dir>/<folder>/<file>. Values: women | men | shared. Never rename the folders or files.",
-  "filters/DAY FLASH/referance image.jpg": "shared",
+  "filters/DAY FLASH/reference image.jpg": "shared",
   "filters/SOFT SUNLIGHT/reference image.jpg": "shared"
 }

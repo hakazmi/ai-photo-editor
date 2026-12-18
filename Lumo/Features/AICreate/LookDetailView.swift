@@ -5,8 +5,14 @@ import SwiftUI
 /// to pick a photo. Out of credits → the credit gate (paywall or packs), then on to the photo after a purchase.
 struct LookDetailView: View {
     let lookId: String
-    /// Which sample pair to show (and the gender the job is created for).
-    var gender: LookGender = .women
+    /// Which sample pair and title to show, and the gender the job is created for. Starts as the tapped card's
+    /// gender; the Women/Men switch changes it.
+    @State private var gender: LookGender
+
+    init(lookId: String, gender: LookGender = .women) {
+        self.lookId = lookId
+        _gender = State(initialValue: gender)
+    }
 
     @Environment(AppRouter.self) private var router
     @Environment(CreditStore.self) private var credits
@@ -19,7 +25,8 @@ struct LookDetailView: View {
     @State private var purchaseRoute: PurchaseRoute?
     /// What to continue with after a purchase from the credit gate.
     @State private var afterPurchase: (() -> Void)?
-    @State private var isLoadingPhoto = false
+    /// Loads the picked photo (progress, Cancel, 60 s timeout; never leaves the button stuck).
+    @State private var photoImport = PhotoImport()
     @State private var toast: ToastMessage?
 
     /// Room needed under the card for the info and the buttons.
@@ -35,20 +42,22 @@ struct LookDetailView: View {
         }
         .background(LumoColor.background.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
-        .photosPicker(isPresented: $isShowingPicker, selection: $pickerItem, matching: .images, photoLibrary: .shared())
+        // `.compatible`: ProRAW and unusual formats arrive as a JPEG/HEIC rendering, edits applied.
+        .photosPicker(isPresented: $isShowingPicker, selection: $pickerItem, matching: .images,
+                      preferredItemEncoding: .compatible, photoLibrary: .shared())
         .onChange(of: pickerItem) { _, item in
             guard let item else { return }
             pickerItem = nil
-            isLoadingPhoto = true
-            Task {
-                let image = await PickedPhotoLoader.load(item)
-                isLoadingPhoto = false
-                if let image { openConfirm(with: image) }
-            }
+            photoImport.start(item, decode: PickedPhotoLoader.decodeForUpload,
+                              onLoaded: { openConfirm(with: $0) },
+                              onFailed: { toast = PhotoImport.failedToast })
         }
+        .onDisappear { photoImport.cancel() }
         .fullScreenCover(isPresented: $isShowingCamera) {
-            CameraPicker { openConfirm(with: $0) }
-                .ignoresSafeArea()
+            CameraPicker { image in
+                if let image { openConfirm(with: image) } else { toast = PhotoImport.failedToast }
+            }
+            .ignoresSafeArea()
         }
         .lumoToast($toast)
         .purchaseFlow($purchaseRoute) { purchased in
@@ -92,6 +101,8 @@ struct LookDetailView: View {
                     .accessibilityAddTraits(.isImage)
             }
         }
+        .id(gender)
+        .transition(.opacity)
         .frame(height: height)
         .clipShape(RoundedRectangle(cornerRadius: LumoRadius.detail, style: .continuous))
         .overlay(alignment: .topLeading) {
@@ -104,10 +115,18 @@ struct LookDetailView: View {
     private func info(_ look: Look) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 8) {
-                InfoChip(title: look.type.singularTitle)
-                InfoChip(title: "1 credit")
+                HStack(spacing: 8) {
+                    InfoChip(title: look.type.singularTitle)
+                    InfoChip(title: "1 credit")
+                }
+                .accessibilityElement(children: .combine)
+                Spacer(minLength: 8)
+                if look.isAvailable(for: .women) && look.isAvailable(for: .men) {
+                    GenderToggle(selection: genderOption, options: [.women, .men])
+                        .accessibilityElement(children: .contain)
+                        .accessibilityIdentifier("lookDetail.gender")
+                }
             }
-            .accessibilityElement(children: .combine)
 
             Text(look.title(for: gender))
                 .lumoStyle(.display)
@@ -144,18 +163,33 @@ struct LookDetailView: View {
     }
 
     private var actions: some View {
-        HStack(spacing: 12) {
-            if CameraPicker.isAvailable {
-                GlassIconButton(systemImage: "camera", accessibilityLabel: "Take a selfie", size: LumoMetrics.cameraButton) {
-                    takeSelfie()
+        VStack(spacing: 6) {
+            HStack(spacing: 12) {
+                if CameraPicker.isAvailable {
+                    GlassIconButton(systemImage: "camera", accessibilityLabel: "Take a selfie", size: LumoMetrics.cameraButton) {
+                        takeSelfie()
+                    }
                 }
+                PrimaryButton(title: "Choose a photo", isLoading: photoImport.isLoading,
+                              loadingTitle: photoImport.loadingTitle) {
+                    choosePhoto()
+                }
+                .accessibilityIdentifier("lookDetail.choosePhoto")
             }
-            PrimaryButton(title: "Choose a photo") {
-                choosePhoto()
-            }
-            .disabled(isLoadingPhoto)
-            .accessibilityIdentifier("lookDetail.choosePhoto")
+            PhotoImportSlowNote(photoImport: photoImport)
         }
+        .animation(.easeInOut(duration: 0.2), value: photoImport.isSlow)
+    }
+
+    /// The switch's binding: changes the preview, the title and the gender sent with the job.
+    private var genderOption: Binding<GenderOption> {
+        Binding(
+            get: { GenderOption(gender) },
+            set: { option in
+                guard let new = option.lookGender, new != gender else { return }
+                withAnimation(.easeInOut(duration: 0.25)) { gender = new }
+            }
+        )
     }
 
     // MARK: Actions

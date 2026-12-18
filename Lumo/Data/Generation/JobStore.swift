@@ -63,6 +63,10 @@ final class JobStore {
     @ObservationIgnored var isOnline: @MainActor () -> Bool = { NetworkMonitor.shared.isOnline }
     /// Each failed attempt, for the backend's count (status code / error type only).
     @ObservationIgnored var onDownloadFailed: (@MainActor (DownloadFailure.Reason) -> Void)?
+    /// The waiting creation being submitted now (`JobStore+Queue.swift`); one at a time.
+    @ObservationIgnored var promoting: UUID?
+    /// A slot freed while `promoting` was in flight: submit the next waiting look once it's settled.
+    @ObservationIgnored var promoteRequested = false
     /// Remembers job ids deleted on this phone, so undelivered recovery never brings them back.
     @ObservationIgnored let defaults: UserDefaults?
 
@@ -148,11 +152,14 @@ final class JobStore {
 
     /// Saves before.jpg (the original stays on the phone for Regenerate / Try again; throws
     /// `GenerationError.photoNotSaved` and starts nothing if it can't), spends 1 credit (throws
-    /// `CreditError.insufficient`), records a queued creation with a new idempotency key and submits it.
-    /// `imageData` is the prepared upload (≤2048px JPEG, no metadata).
+    /// `CreditError.insufficient`), records a queued creation with a new idempotency key and submits it. While other
+    /// looks wait for a free slot it joins the end of that queue instead (uncharged; `GenerationError.queueFull` when
+    /// `maxWaiting` already wait). `imageData` is the prepared upload (≤2048px JPEG, no metadata).
     @discardableResult
     func start(lookId: String, gender: LookGender, imageData: Data) throws -> UUID {
         guard credits.canAfford else { throw CreditError.insufficient }   // nothing written
+        let joinsQueue = waitingCount > 0
+        if joinsQueue, waitingCount >= Self.maxWaiting { throw GenerationError.queueFull }
         let id = UUID()
         let look = CatalogStore.shared.look(id: lookId)
         // The prepared upload's exact bytes (no second encode).
@@ -174,7 +181,11 @@ final class JobStore {
         creation.idempotencyKey = UUID().uuidString
         context.insert(creation)
         save()
-        poll(creation, submit: imageData)
+        if joinsQueue {
+            _ = park(id)   // the slots are taken: wait behind the others, credit given back until it's submitted
+        } else {
+            poll(creation, submit: imageData)
+        }
         return id
     }
 
@@ -214,6 +225,7 @@ final class JobStore {
         creation.resultURL = resultURL.absoluteString
         creation.seen = false
         save()
+        promoteWaiting()   // a slot is free on the server
         await downloadResult(id)
         onJobFinished?()
         if let cloud { scheduleCloudSync(cloud) }   // the server added it to the cloud history: link it (no duplicate)
@@ -224,6 +236,8 @@ final class JobStore {
         processingSince[id] = nil
         liveProgress[id] = nil
         guard let creation = creation(id), creation.status != .failed else { return }
+        let wasRunning = !creation.jobId.isEmpty
+        creation.isWaitingForSlot = false
         creation.status = .failed
         creation.failureReason = reason.rawValue
         creation.stage = "Failed"
@@ -235,6 +249,7 @@ final class JobStore {
             creation.creditsFromDaily = 0
         }
         save()
+        if wasRunning { promoteWaiting() }   // it held a slot on the server
         onJobFinished?()
     }
 

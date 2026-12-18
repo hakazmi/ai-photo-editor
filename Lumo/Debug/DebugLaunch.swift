@@ -108,12 +108,13 @@ enum DebugLaunch {
 
     /// Home navigation path to start with (flow screens that need a job are set up by `DebugSeed`).
     static var initialHomePath: [AppRoute] {
-        screen == .lookDetail ? [.look(lookOrDefault)] : []
+        screen == .lookDetail ? [.look(lookOrDefault, gender: initialGender.lookGender ?? .women)] : []
     }
 
-    /// Women / Men selection to start with: `-gender men`.
+    /// Home gender filter for `-screen` launches: `-gender all|women|men` (default women; plain launches use the saved
+    /// choice instead).
     static var initialGender: GenderOption {
-        value(for: "gender") == "men" ? .men : .women
+        value(for: "gender").flatMap(GenderOption.init(rawValue:)) ?? .women
     }
 
     /// Templates / Effects selection to start with.

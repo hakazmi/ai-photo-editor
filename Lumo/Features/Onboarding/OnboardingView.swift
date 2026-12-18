@@ -1,11 +1,20 @@
 import SwiftUI
 
-/// First launch: a before/after hero, "Become any aesthetic", Continue → the paywall. Shown once.
+/// First launch: a before/after hero, "Become any aesthetic", Continue → "Show me looks for" (Women / Men / Both) →
+/// Continue → the paywall. Shown once. The answer is Home's starting gender filter (Both = All).
 struct OnboardingView: View {
-    let onContinue: () -> Void
+    let onContinue: (GenderOption) -> Void
 
+    private enum Step { case intro, gender }
+
+    /// DEBUG `-onboardingGender` (with `-screen onboarding`) opens on the gender step.
+    @State private var step = DebugLaunch.flag("onboardingGender") ? Step.gender : .intro
+    @State private var choice = GenderOption.all
     @State private var page: WebPage?
     private let look = CatalogStore.shared.looks.first(where: \.isFeatured) ?? CatalogStore.shared.looks.first
+
+    /// The hero follows the answer: the men's pair for Men, else the women's.
+    private var heroGender: LookGender { choice == .men ? .men : .women }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -20,34 +29,76 @@ struct OnboardingView: View {
                         .padding(.top, 8)
                 }
 
-            VStack(alignment: .leading, spacing: 12) {
-                Text("Become any aesthetic")
-                    .lumoStyle(.display)
-                    .foregroundStyle(LumoColor.textPrimary)
-                    .minimumScaleFactor(0.8)
-                    .lineLimit(2)
-                    .accessibilityAddTraits(.isHeader)
-                    .accessibilityIdentifier("onboarding.title")
-                Text("Pick a look, add a selfie and get a photo worth posting in seconds.")
-                    .lumoStyle(.bodyLarge)
-                    .foregroundStyle(LumoColor.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
+            Group {
+                switch step {
+                case .intro: intro
+                case .gender: genderStep
+                }
             }
-            .padding(.horizontal, LumoSpacing.textMargin + 4)
-            .padding(.top, -8)
-
-            PrimaryButton(title: "Continue", action: onContinue)
-                .padding(.horizontal, LumoSpacing.textMargin + 4)
-                .padding(.top, 26)
-                .accessibilityIdentifier("onboarding.continue")
-
-            legal
-                .frame(maxWidth: .infinity)
-                .padding(.top, 14)
-                .padding(.bottom, 8)
+            .transition(.opacity)
         }
         .background(LumoColor.background.ignoresSafeArea())
         .safariSheet($page)
+        .sensoryFeedback(.selection, trigger: choice)
+    }
+
+    @ViewBuilder
+    private var intro: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Become any aesthetic")
+                .lumoStyle(.display)
+                .foregroundStyle(LumoColor.textPrimary)
+                .minimumScaleFactor(0.8)
+                .lineLimit(2)
+                .accessibilityAddTraits(.isHeader)
+                .accessibilityIdentifier("onboarding.title")
+            Text("Pick a look, add a selfie and get a photo worth posting in seconds.")
+                .lumoStyle(.bodyLarge)
+                .foregroundStyle(LumoColor.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.horizontal, LumoSpacing.textMargin + 4)
+        .padding(.top, -8)
+
+        PrimaryButton(title: "Continue") {
+            withAnimation(.easeInOut(duration: 0.3)) { step = .gender }
+        }
+        .padding(.horizontal, LumoSpacing.textMargin + 4)
+        .padding(.top, 26)
+        .accessibilityIdentifier("onboarding.continue")
+
+        legal
+            .frame(maxWidth: .infinity)
+            .padding(.top, 14)
+            .padding(.bottom, 8)
+    }
+
+    /// "Show me looks for": Women / Men / Both as choice rows (radio + selection ring), Both preselected.
+    @ViewBuilder
+    private var genderStep: some View {
+        Text("Show me looks for")
+            .lumoStyle(.display)
+            .foregroundStyle(LumoColor.textPrimary)
+            .minimumScaleFactor(0.8)
+            .lineLimit(1)
+            .padding(.horizontal, LumoSpacing.textMargin + 4)
+            .padding(.top, -8)
+            .accessibilityAddTraits(.isHeader)
+            .accessibilityIdentifier("onboarding.gender.title")
+
+        VStack(spacing: 10) {
+            GenderChoiceRow(title: "Women", id: "women", isSelected: choice == .women) { choice = .women }
+            GenderChoiceRow(title: "Men", id: "men", isSelected: choice == .men) { choice = .men }
+            GenderChoiceRow(title: "Both", id: "both", isSelected: choice == .all) { choice = .all }
+        }
+        .padding(.horizontal, LumoSpacing.textMargin + 4)
+        .padding(.top, 18)
+
+        PrimaryButton(title: "Continue") { onContinue(choice) }
+            .padding(.horizontal, LumoSpacing.textMargin + 4)
+            .padding(.top, 22)
+            .padding(.bottom, 8)
+            .accessibilityIdentifier("onboarding.gender.continue")
     }
 
     /// Full-bleed before/after photo from the top of the screen, fading into the background at the bottom.
@@ -56,8 +107,8 @@ struct OnboardingView: View {
         if let look {
             GeometryReader { proxy in
                 let size = CGSize(width: proxy.size.width, height: proxy.size.height + proxy.safeAreaInsets.top)
-                LookImageReader(look: look, gender: .women, side: .before, size: size) { before in
-                    LookImageReader(look: look, gender: .women, side: .after, size: size) { after in
+                LookImageReader(look: look, gender: heroGender, side: .before, size: size) { before in
+                    LookImageReader(look: look, gender: heroGender, side: .after, size: size) { after in
                         HeroSweep(before: before, after: after, isActive: !DebugLaunch.reduceMotion,
                                   tagInset: 14, tagEdge: .bottom, tagExtraBottom: size.height * 0.2)
                     }
@@ -70,8 +121,11 @@ struct OnboardingView: View {
                 }
                 .ignoresSafeArea(edges: .top)
             }
+            .id(heroGender)
+            .transition(.opacity)
+            .animation(.easeInOut(duration: 0.3), value: heroGender)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("\(look.title(for: .women)) example, before and after")
+            .accessibilityLabel("\(look.title(for: heroGender)) example, before and after")
             .accessibilityAddTraits(.isImage)
         } else {
             Color.clear
@@ -102,6 +156,35 @@ struct OnboardingView: View {
     }
 }
 
+/// One answer of "Show me looks for": radio, title; glass row with the iridescent ring when selected.
+private struct GenderChoiceRow: View {
+    let title: String
+    let id: String
+    let isSelected: Bool
+    let onSelect: () -> Void
+
+    var body: some View {
+        Button(action: onSelect) {
+            HStack(spacing: 12) {
+                RadioMark(isSelected: isSelected)
+                Text(title).lumoStyle(.headline)
+                Spacer(minLength: 0)
+            }
+            .foregroundStyle(LumoColor.textPrimary)
+            .padding(.horizontal, 16)
+            .frame(maxWidth: .infinity, minHeight: 54)
+            .glassBackground(cornerRadius: LumoRadius.plan, strong: isSelected)
+            .selectionRing(isSelected, cornerRadius: LumoRadius.plan)
+            .contentShape(RoundedRectangle(cornerRadius: LumoRadius.plan, style: .continuous))
+        }
+        .buttonStyle(PressableButtonStyle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(title)
+        .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
+        .accessibilityIdentifier("onboarding.gender.\(id)")
+    }
+}
+
 /// The once-only onboarding flag.
 enum Onboarding {
     static let doneKey = "onboarding.done"
@@ -124,6 +207,6 @@ enum Onboarding {
 
 #if DEBUG
 #Preview {
-    OnboardingView {}
+    OnboardingView { _ in }
 }
 #endif

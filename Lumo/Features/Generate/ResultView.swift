@@ -235,6 +235,8 @@ struct ResultView: View {
             } else {
                 toast = .originalMissing
             }
+        } catch GenerationError.queueFull {
+            toast = .tooManyInProgress
         } catch {
             purchaseRoute = credits.gateRoute
         }

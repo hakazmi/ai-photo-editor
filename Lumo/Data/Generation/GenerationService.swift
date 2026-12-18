@@ -35,6 +35,18 @@ enum FailureReason: String, Codable, CaseIterable, Hashable, Sendable {
         }
     }
 
+    /// The Creations card's line after the day: the specific reason, and the refund when a credit was taken.
+    var cardLine: String {
+        switch self {
+        case .noFace: "No face found · credit refunded"
+        case .unsafeContent: "Blocked by safety filter · credit refunded"
+        case .system: "Failed · credit refunded"
+        case .noCredits: "Not enough credits"
+        case .busy: "Too many looks in progress"
+        case .expired: message
+        }
+    }
+
     /// Whether the credit is given back (locally; the server's balance wins on the next `/v1/me`).
     var refundsCredit: Bool { self != .expired }
 
@@ -111,4 +123,6 @@ enum GenerationError: Error, Equatable {
     case unknownJob
     /// The original photo couldn't be saved on the phone: nothing is started (Regenerate needs it).
     case photoNotSaved
+    /// `JobStore.maxWaiting` looks already wait for a free slot: nothing is started.
+    case queueFull
 }

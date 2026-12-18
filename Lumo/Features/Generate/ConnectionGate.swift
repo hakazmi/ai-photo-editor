@@ -19,6 +19,9 @@ extension BackendSession {
 }
 
 extension ToastMessage {
+    /// `JobStore.maxWaiting` looks already wait for a free slot: the new one isn't added.
+    static let tooManyInProgress = ToastMessage(text: FailureReason.busy.message, systemImage: "hourglass")
+
     /// The server can't make this look for that gender (its prompt is missing).
     static func genderUnavailable(_ gender: LookGender) -> ToastMessage {
         ToastMessage(text: "This look isn't available for \(gender == .men ? "men" : "women") yet.", systemImage: "person.2.slash")

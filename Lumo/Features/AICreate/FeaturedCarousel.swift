@@ -3,11 +3,11 @@ import SwiftUI
 /// Horizontally paging featured looks with before/after reveal cards,
 /// a custom page indicator and 6s auto-advance (paused while touching or when inactive).
 struct FeaturedCarousel: View {
-    let looks: [Look]
-    let gender: LookGender
+    /// One gender's featured looks, or both genders alternating (All mode).
+    let looks: [LookCard]
     /// False when the carousel is scrolled away; pauses card animations and auto-advance.
     let isActive: Bool
-    let onTry: (Look) -> Void
+    let onTry: (LookCard) -> Void
 
     static let cardHeight: CGFloat = 340
 
@@ -53,26 +53,26 @@ struct FeaturedCarousel: View {
         .onChange(of: page) { _, _ in
             guard voiceOverEnabled, looks.indices.contains(currentIndex) else { return }
             AccessibilityNotification.Announcement(
-                "Featured \(currentIndex + 1) of \(looks.count): \(looks[currentIndex].title(for: gender))"
+                "Featured \(currentIndex + 1) of \(looks.count): \(looks[currentIndex].title)"
             ).post()
         }
     }
 
-    private func card(_ look: Look, index: Int) -> some View {
+    private func card(_ item: LookCard, index: Int) -> some View {
         let size = CGSize(width: 380, height: Self.cardHeight)
-        return LookImageReader(look: look, gender: gender, side: .before, size: size) { before in
-            LookImageReader(look: look, gender: gender, side: .after, size: size) { after in
+        return LookImageReader(look: item.look, gender: item.gender, side: .before, size: size) { before in
+            LookImageReader(look: item.look, gender: item.gender, side: .after, size: size) { after in
                 BeforeAfterRevealCard(
                     before: before,
                     after: after,
-                    eyebrow: look.eyebrow,
-                    title: look.title(for: gender),
+                    eyebrow: item.look.eyebrow,
+                    title: item.title,
                     isActive: isActive && index == currentIndex,
                     height: Self.cardHeight,
-                    accessibilityText: "\(look.accessibilityText(for: gender)). Featured, page \(index + 1) of \(looks.count)",
+                    accessibilityText: "\(item.accessibilityText). Featured, page \(index + 1) of \(looks.count)",
                     onPressing: { isTouching = $0 }
                 ) {
-                    onTry(look)
+                    onTry(item)
                 }
             }
         }

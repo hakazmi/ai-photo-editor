@@ -36,6 +36,8 @@ struct GeneratingView: View {
                     failure(reason)
                 } else if creation.status == .ready {
                     SavingStage(creation: creation)   // done on the server: saving it to the phone
+                } else if creation.isWaitingForSlot {
+                    WaitingStage(creation: creation)  // all running slots taken: waits here, uncharged
                 } else {
                     progress
                 }
@@ -71,9 +73,15 @@ struct GeneratingView: View {
         guard consent.isGiven else { return consent.whenGiven(tryAgain) }
         guard backend.canUseAI else { return backend.whenConnected(toast: $toast, tryAgain) }
         guard credits.canAfford else { purchaseRoute = credits.gateRoute; return }
-        if let id = try? jobs.regenerate(creation.id) {
-            router.replaceTop(with: .job(id))
-        } else {
+        do {
+            if let id = try jobs.regenerate(creation.id) {
+                router.replaceTop(with: .job(id))
+            } else {
+                purchaseRoute = credits.gateRoute
+            }
+        } catch GenerationError.queueFull {
+            toast = .tooManyInProgress
+        } catch {
             purchaseRoute = credits.gateRoute
         }
     }
@@ -177,7 +185,7 @@ struct GeneratingView: View {
                         .accessibilityIdentifier("failure.getCredits")
                 case .noFace, .unsafeContent:
                     PrimaryButton(title: "Try another photo", systemImage: "photo.on.rectangle") {
-                        router.pickAnotherPhoto(for: creation.lookId)
+                        router.pickAnotherPhoto(for: creation.lookId, gender: creation.gender)
                     }
                 }
                 TextLinkButton(title: "Back to looks") { router.backToLooks() }

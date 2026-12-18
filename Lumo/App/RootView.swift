@@ -4,6 +4,11 @@ import SwiftUI
 /// App shell: the selected tab's screen full-screen, with the floating tab bar on top.
 struct RootView: View {
     @State private var aiCreateModel: AICreateModel = {
+        // Plain launches restore the saved gender filter (All when never chosen); DEBUG `-screen` launches start from
+        // `-gender` and don't save.
+        guard DebugLaunch.screen != nil else {
+            return AICreateModel(looks: CatalogStore.shared.looks, preference: HomeGenderPreference())
+        }
         let model = AICreateModel(looks: CatalogStore.shared.looks)
         model.selectedType = DebugLaunch.initialLookType
         model.selectedGender = DebugLaunch.initialGender
@@ -87,7 +92,9 @@ struct RootView: View {
     var body: some View {
         Group {
             if isOnboarding {
-                OnboardingView {
+                OnboardingView { choice in
+                    HomeGenderPreference().save(choice)
+                    aiCreateModel.selectedGender = choice
                     Onboarding.markDone()
                     purchaseRoute = .paywall
                 }

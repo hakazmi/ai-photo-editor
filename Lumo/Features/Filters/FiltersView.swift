@@ -9,7 +9,8 @@ struct FiltersView: View {
     @State private var isShowingPicker = false
     @State private var isShowingCamera = false
     @State private var pickerItem: PhotosPickerItem?
-    @State private var isLoading = false
+    /// Loads the picked photo (progress, Cancel, 60 s timeout; shared with Look Detail).
+    @State private var photoImport = PhotoImport()
     @State private var toast: ToastMessage?
 
     var body: some View {
@@ -18,20 +19,28 @@ struct FiltersView: View {
                 .background(LumoColor.background.ignoresSafeArea())
                 .toolbar(.hidden, for: .navigationBar)
                 .navigationDestination(for: AppRoute.self) { route in
-                    AppDestination(route: route, gender: .women)
+                    AppDestination(route: route)
                 }
         }
         .tint(LumoColor.textPrimary)
-        .photosPicker(isPresented: $isShowingPicker, selection: $pickerItem, matching: .images, photoLibrary: .shared())
+        // `.compatible`: ProRAW and unusual formats arrive as a JPEG/HEIC rendering, edits applied.
+        .photosPicker(isPresented: $isShowingPicker, selection: $pickerItem, matching: .images,
+                      preferredItemEncoding: .compatible, photoLibrary: .shared())
         .onChange(of: pickerItem) { _, item in
             guard let item else { return }
             pickerItem = nil
-            Task { await open(item) }
+            photoImport.start(item, decode: PickedPhotoLoader.decodeForEditor,
+                              onLoaded: { path.append(.editor($0)) },
+                              onFailed: { toast = PhotoImport.failedToast })
         }
         .fullScreenCover(isPresented: $isShowingCamera) {
             CameraPicker { image in
-                if let data = image.jpegData(compressionQuality: 0.95), let photo = FilterPhoto(data: data) {
-                    path.append(.editor(photo))
+                guard let image else { toast = PhotoImport.failedToast; return }
+                Task {
+                    let photo = await Task.detached(priority: .userInitiated) {
+                        image.jpegData(compressionQuality: 0.95).flatMap { FilterPhoto(data: $0) }
+                    }.value
+                    if let photo { path.append(.editor(photo)) } else { toast = PhotoImport.failedToast }
                 }
             }
             .ignoresSafeArea()
@@ -55,6 +64,7 @@ struct FiltersView: View {
         .padding(.horizontal, LumoSpacing.textMargin)
         .padding(.top, 12)
         .padding(.bottom, LumoMetrics.tabBarHeight + 40)
+        .onDisappear { photoImport.cancel() }
     }
 
     private var card: some View {
@@ -76,11 +86,12 @@ struct FiltersView: View {
                 .foregroundStyle(LumoColor.textSecondary)
                 .multilineTextAlignment(.center)
                 .padding(.bottom, 10)
-            PrimaryButton(title: isLoading ? "Opening…" : "Choose a photo", systemImage: "photo.on.rectangle") {
+            PrimaryButton(title: "Choose a photo", systemImage: "photo.on.rectangle", isLoading: photoImport.isLoading,
+                          loadingTitle: photoImport.loadingTitle) {
                 choosePhoto()
             }
-            .disabled(isLoading)
             .accessibilityIdentifier("filters.choosePhoto")
+            PhotoImportSlowNote(photoImport: photoImport)
             if CameraPicker.isAvailable {
                 GlassButton(title: "Take a photo", systemImage: "camera") { isShowingCamera = true }
                     .accessibilityIdentifier("filters.takePhoto")
@@ -102,22 +113,12 @@ struct FiltersView: View {
         }
     }
 
-    /// Opens the picked item's original bytes (decoded lazily by the engine, never at full size up front).
-    private func open(_ item: PhotosPickerItem) async {
-        isLoading = true
-        defer { isLoading = false }
-        guard let data = try? await item.loadTransferable(type: Data.self), let photo = FilterPhoto(data: data) else {
-            toast = ToastMessage(text: "Couldn't open that photo", systemImage: "exclamationmark.triangle")
-            return
-        }
-        path.append(.editor(photo))
-    }
 
     /// A SampleLooks BEFORE image (`-look` / `-gender` pick which), for `-mockPhoto` and `-screen editor`.
     static func samplePhoto() -> FilterPhoto? {
         // DEBUG `-photoPath <absolute path>`: any photo file on this Mac (simulator only; nothing is bundled).
         if let path = DebugLaunch.value(for: "photoPath"), !path.isEmpty { return FilterPhoto(url: URL(fileURLWithPath: path)) }
-        let gender = AICreateModel.lookGender(for: DebugLaunch.initialGender)
+        let gender = DebugLaunch.initialGender.lookGender ?? .women
         guard let look = CatalogStore.shared.look(id: DebugLaunch.look ?? "golden-hour") ?? CatalogStore.shared.looks.first,
               let url = Bundle.main.url(forResource: LookImageLoader.imageName(look, gender, .before), withExtension: "jpg")
         else { return nil }

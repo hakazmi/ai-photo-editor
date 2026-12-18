@@ -29,12 +29,12 @@ enum DebugSeed {
         switch screen {
         case .confirmPhoto:
             guard let photo = PhotoPreparation.sampleImage(lookId: lookId, gender: gender, side: .before) else { return }
-            router.homePath = [.look(lookId), .confirm(lookId: lookId, gender: gender, photo: PickedPhoto(image: photo))]
+            router.homePath = [.look(lookId, gender: gender), .confirm(lookId: lookId, gender: gender, photo: PickedPhoto(image: photo))]
         case .generating:
             guard let prepared = preparedSample(lookId, gender),
                   let id = try? jobs.start(lookId: lookId, gender: gender, imageData: prepared.data)
             else { return }
-            router.homePath = [.look(lookId), .job(id)]
+            router.homePath = [.look(lookId, gender: gender), .job(id)]
         case .editor:
             if let photo = FiltersView.samplePhoto() { router.filtersPath = [.editor(photo)] }
         case .result, .failure, .resultEditor:
@@ -47,7 +47,7 @@ enum DebugSeed {
                 id = jobs.insertForDebug(lookId: lookId, gender: gender, status: .ready, before: prepared.data,
                                          after: afterData(lookId, gender))
             }
-            router.homePath = [.look(lookId), .job(id)]
+            router.homePath = [.look(lookId, gender: gender), .job(id)]
             if screen == .resultEditor, let url = jobs.files.url(jobs.creation(id)?.afterPath), let photo = FilterPhoto(url: url) {
                 router.homePath.append(.editor(photo))
             }

@@ -63,7 +63,7 @@ struct ConfirmPhotoView: View {
                     PrimaryButton(title: createTitle, systemImage: "sparkles") { create() }
                         .disabled(isCreating)
                         .accessibilityIdentifier("confirm.create")
-                    TextLinkButton(title: "Choose another") { router.pickAnotherPhoto(for: lookId) }
+                    TextLinkButton(title: "Choose another") { router.pickAnotherPhoto(for: lookId, gender: gender) }
                 }
             }
             .padding(.horizontal, 16)
@@ -103,10 +103,15 @@ struct ConfirmPhotoView: View {
         Task {
             let prepared = await Task.detached(priority: .userInitiated) { PhotoPreparation.prepare(image) }.value
             defer { isCreating = false }
-            guard let prepared else { return }
+            guard let prepared else {
+                toast = ToastMessage(text: "Couldn't prepare this photo. Try another one.", systemImage: "exclamationmark.triangle")
+                return
+            }
             do {
                 let id = try jobs.start(lookId: lookId, gender: gender, imageData: prepared.data)
                 router.replaceTop(with: .job(id))
+            } catch GenerationError.queueFull {
+                toast = .tooManyInProgress
             } catch {
                 purchaseRoute = credits.gateRoute
             }

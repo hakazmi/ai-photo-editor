@@ -114,6 +114,9 @@ struct CreationCard: View {
     @ViewBuilder
     private var subtitle: some View {
         switch creation.status {
+        case .queued where creation.isWaitingForSlot:
+            line("Waiting… starts when one finishes")
+                .accessibilityIdentifier("creation.waiting")
         case .queued, .processing:
             line(creation.stage == JobStore.pausedStage ? "Making your look… · waiting for connection" : "Making your look…")
         case .ready where Self.awaitsDownload(creation, now: jobs.clock.now()):
@@ -123,7 +126,7 @@ struct CreationCard: View {
             line(FailureReason.expired.message)
                 .accessibilityIdentifier("creation.expired")
         case .failed:
-            line("\(day) · Failed, credit refunded")
+            line("\(day) · \((creation.failure ?? .system).cardLine)")
         case .ready:
             if !grouped {
                 let finished = RelativeDate.short(creation.completedAt ?? creation.createdAt, now: jobs.clock.now())

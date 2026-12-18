@@ -4,8 +4,9 @@ import Foundation
 /// 1. Not submitted yet (`jobId` empty): upload + create the job with the creation's idempotency key. Offline, a 5xx
 ///    or a 401 that couldn't be fixed retries with backoff and the SAME key for up to `retryWindow` (60 s); then the
 ///    creation stays pending ("Can't connect") and `resumePending()` (launch, foreground) tries again: the server
-///    returns the job it may already have made, never charging twice. 402 fails as `.noCredits`, 429 at once as
-///    `.busy`, 403 `consent_required` re-sends the stored consent once.
+///    returns the job it may already have made, never charging twice. 402 fails as `.noCredits`; 429
+///    `too_many_active_jobs` parks it until a slot is free (`JobStore+Queue.swift`), other 429s fail as `.busy`;
+///    403 `consent_required` re-sends the stored consent once.
 /// 2. Poll the job (2s for 20s, then 4s, up to 3 minutes). Failed checks keep polling for up to 60 s, then the
 ///    creation stays pending; when the window ends it stays pending too. Undelivered recovery also picks it up.
 extension JobStore {
@@ -20,7 +21,7 @@ extension JobStore {
     /// `image`: the prepared photo for a job not submitted yet (nil reads before.jpg).
     func poll(_ creation: Creation, submit image: Data? = nil) {
         let id = creation.id
-        guard pollTasks[id] == nil, creation.isInProgress else { return }
+        guard pollTasks[id] == nil, creation.isInProgress, !creation.isWaitingForSlot else { return }
         pollTasks[id] = Task { [weak self] in
             await self?.run(id, image: image)
             self?.pollTasks[id] = nil
@@ -28,24 +29,41 @@ extension JobStore {
     }
 
     /// Starts polling every in-progress creation that has no task (launch, return to the foreground). Jobs never
-    /// submitted that are older than `staleAfter` fail (and are refunded).
+    /// submitted that are older than `staleAfter` fail (and are refunded). Waiting ones stay waiting; the oldest is
+    /// submitted when a slot looks free.
     func resumePending() {
         let now = clock.now()
-        for creation in creations where creation.isInProgress && pollTasks[creation.id] == nil {
-            if creation.jobId.isEmpty, now.timeIntervalSince(creation.createdAt) > Self.staleAfter {
+        for creation in creations where creation.isInProgress && !creation.isWaitingForSlot && pollTasks[creation.id] == nil {
+            if creation.jobId.isEmpty, now.timeIntervalSince(submitStart(creation)) > Self.staleAfter {
                 fail(creation.id, .system)
             } else {
                 poll(creation)
             }
         }
+        promoteWaitingIfSlotFree()
     }
+
+    /// Where the stale timeouts count from: the current submission's start (a waiting look's promotion), else creation.
+    func submitStart(_ creation: Creation) -> Date { creation.submitStartedAt ?? creation.createdAt }
 
     private func run(_ id: UUID, image: Data?) async {
         guard let creation = creation(id) else { return }
         var jobId = creation.jobId
         if jobId.isEmpty {
-            guard let submitted = await submit(id, image: image) else { return }
+            let promoted = promoting == id
+            guard let submitted = await submit(id, image: image) else {
+                if promoting == id {
+                    promoting = nil
+                    // Parked again (server full): an earlier request is stale. Failed for another reason: go on.
+                    if self.creation(id)?.isWaitingForSlot == true { promoteRequested = false } else { promoteNextAfterPromotion() }
+                }
+                return
+            }
             jobId = submitted
+            if promoted {
+                promoting = nil
+                promoteNextAfterPromotion()
+            }
         } else {
             await service.resume(jobId: jobId, lookId: creation.lookId, gender: creation.gender, startedAt: creation.createdAt)
         }
@@ -81,6 +99,9 @@ extension JobStore {
                 switch error as? BackendError ?? .network {
                 case .insufficientCredits: fail(id, .noCredits); return nil
                 case .blocked: fail(id, .unsafeContent); return nil
+                case .rateLimited(let code) where code == Self.slotsFullCode:
+                    if !park(id) { fail(id, .busy) }   // waits (uncharged) for a free slot, unless the queue is full
+                    return nil
                 case .rateLimited: fail(id, .busy); return nil
                 case .consentRequired:
                     // The server lost the consent (e.g. a new guest after sign-out): send the stored one once.
@@ -92,7 +113,7 @@ extension JobStore {
                     return nil
                 case let other where other.isTransient:
                     let now = clock.now()
-                    if now.timeIntervalSince(creation.createdAt) > Self.staleAfter {
+                    if now.timeIntervalSince(submitStart(creation)) > Self.staleAfter {
                         fail(id, .system)
                         return nil
                     }
@@ -120,7 +141,7 @@ extension JobStore {
             let age = clock.now().timeIntervalSince(started)
             guard let interval = pollInterval(age) else {
                 // Window over: stays pending; a stale one (the server sweeps jobs long before this) fails.
-                if let creation = creation(id), clock.now().timeIntervalSince(creation.createdAt) > Self.staleAfter {
+                if let creation = creation(id), clock.now().timeIntervalSince(submitStart(creation)) > Self.staleAfter {
                     fail(id, .system)
                 }
                 return

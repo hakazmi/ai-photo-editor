@@ -36,7 +36,7 @@ struct CreationsView: View {
             .background(LumoColor.background.ignoresSafeArea())
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: AppRoute.self) { route in
-                AppDestination(route: route, gender: .women)
+                AppDestination(route: route)
             }
         }
         .tint(LumoColor.textPrimary)
@@ -188,7 +188,7 @@ struct CreationsView: View {
     }
 
     private func accessibilityState(_ creation: Creation) -> String {
-        var parts = [creation.status.rawValue]
+        var parts = [creation.isWaitingForSlot ? "waiting" : creation.status.rawValue]
         if creation.savedToPhotos { parts.append("saved") }
         switch creation.thumbnail(in: jobs.files) {
         case .after: break
@@ -263,6 +263,8 @@ struct CreationsView: View {
             } else {
                 toast = .originalMissing
             }
+        } catch GenerationError.queueFull {
+            toast = .tooManyInProgress
         } catch {
             gate(retrying: creation)
         }

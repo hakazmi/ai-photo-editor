@@ -75,7 +75,7 @@ final class FilterLabModel {
 
     func loadInitialPhoto() async {
         guard photo == nil else { return }
-        let gender = AICreateModel.lookGender(for: DebugLaunch.initialGender)
+        let gender = DebugLaunch.initialGender.lookGender ?? .women
         guard let look = CatalogStore.shared.look(id: DebugLaunch.lookOrDefault),
               let url = Bundle.main.url(forResource: LookImageLoader.imageName(look, gender, .before), withExtension: "jpg")
         else { return }
