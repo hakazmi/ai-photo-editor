@@ -15,7 +15,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from . import account, apple, auth, catalog, config, credits, db, jobs, library
+from . import account, apple, auth, catalog, config, credits, db, jobs, library, revenuecat
 from .errors import APIError
 from .storage import storage
 
@@ -99,7 +99,13 @@ def me(user: auth.User = Depends(current_user)):
             "total_credits": p["daily_credits"] + p["purchased_credits"],
             "starter_pack_eligible": not p["starter_pack_used"],
             "ai_consent_version": p["ai_consent_version"],
-            "ai_consent_at": p["ai_consent_at"].isoformat() if p["ai_consent_at"] else None}
+            "ai_consent_at": p["ai_consent_at"].isoformat() if p["ai_consent_at"] else None,
+            # Payments (RevenueCat): the same plan under its new names, plus renewal and the Starter offer.
+            "plan": p["tier"],
+            "expires_at": p["tier_expires_at"].isoformat() if p["tier_expires_at"] else None,
+            "will_renew": bool(p["plan_will_renew"]) if p["tier"] != "none" else False,
+            "total": p["daily_credits"] + p["purchased_credits"],
+            "starter_available": not p["starter_pack_used"]}
 
 
 class ConsentIn(BaseModel):
@@ -234,6 +240,21 @@ def account_delete(user: auth.User = Depends(current_user)):
     return account.delete(user)
 
 
+# ── RevenueCat webhook (no user auth: the shared Authorization value from SSM) ──────────────────────────────────
+
+@app.post("/v1/webhooks/revenuecat")
+async def revenuecat_webhook(request: Request, authorization: str | None = Header(default=None)):
+    try:
+        revenuecat.check_auth(authorization)
+    except revenuecat.Unauthorized:
+        return error(401, "unauthorized", "Unauthorized")
+    try:
+        payload = json.loads(await request.body())
+    except ValueError:
+        return error(400, "bad_request", "Invalid JSON")
+    return {"ok": True, "result": revenuecat.handle(db.conn(), payload)}
+
+
 # ── App events (counts only) ─────────────────────────────────────────────────────────────────────────────────
 
 class SessionReplacedIn(BaseModel):
@@ -264,10 +285,20 @@ def download_failed(body: DownloadFailedIn, user: auth.User = Depends(current_us
 
 # ── Dev endpoints (TEST_MODE only; the caller's own profile) ──────────────────────────────────────────────────
 
-def require_test_mode(user: auth.User = Depends(current_user)):
-    """Dev endpoints: TEST_MODE on AND the caller on the allowlist (SSM `dev_user_ids`). Everyone else: 404."""
+def test_mode_only():
+    """Dev endpoints don't exist without TEST_MODE (prod): 404 before auth, so even an unauthenticated call can't
+    tell them apart from an unknown path."""
+    if not config.TEST_MODE:
+        raise APIError(404, "not_found", "Not Found")
+
+
+def require_dev_user(user: auth.User = Depends(current_user)):
+    """TEST_MODE on: only callers on the allowlist (SSM `dev_user_ids`). Everyone else: 404."""
     if not config.TEST_MODE or user.id not in config.dev_user_ids():
         raise APIError(404, "not_found", "Not Found")
+
+
+DEV_ONLY = [Depends(test_mode_only), Depends(require_dev_user)]
 
 
 class DevCreditsIn(BaseModel):
@@ -277,7 +308,7 @@ class DevCreditsIn(BaseModel):
     starter_pack_used: bool | None = None
 
 
-@app.post("/v1/dev/credits", dependencies=[Depends(require_test_mode)])
+@app.post("/v1/dev/credits", dependencies=DEV_ONLY)
 def dev_credits(body: DevCreditsIn, user: auth.User = Depends(current_user)):
     with db.conn().transaction(), db.conn().cursor() as cur:
         p = credits.lock_profile(cur, user.id)
@@ -291,7 +322,7 @@ def dev_credits(body: DevCreditsIn, user: auth.User = Depends(current_user)):
     return me(user)
 
 
-@app.get("/v1/dev/jobs/{job_id}/request-shape", dependencies=[Depends(require_test_mode)])
+@app.get("/v1/dev/jobs/{job_id}/request-shape", dependencies=DEV_ONLY)
 def dev_request_shape(job_id: str, user: auth.User = Depends(current_user)):
     """TestMode: what the worker sent the provider for the caller's job (model id, prompt length + hash, images,
     aspect ratio; never prompt text or image bytes) and the token usage."""
@@ -307,7 +338,7 @@ class DevTierIn(BaseModel):
     days: int | None = Field(default=None, ge=1, le=3650)
 
 
-@app.post("/v1/dev/tier", dependencies=[Depends(require_test_mode)])
+@app.post("/v1/dev/tier", dependencies=DEV_ONLY)
 def dev_tier(body: DevTierIn, user: auth.User = Depends(current_user)):
     now = credits.utc_now()
     with db.conn().transaction(), db.conn().cursor() as cur:

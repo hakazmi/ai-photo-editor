@@ -64,6 +64,11 @@ Parameters:
     Default: "true"
     AllowedValues: ["true", "false"]
     Description: true = the cleanup logs what it would delete and deletes nothing.
+  RevenueCatEnvironment:
+    Type: String
+    Default: SANDBOX
+    AllowedPattern: "^(SANDBOX|PRODUCTION)(,(SANDBOX|PRODUCTION))?$"
+    Description: RevenueCat webhook environments that change credits/plans; others are stored as ignored (staging SANDBOX).
 
 Globals:
   Function:
@@ -91,6 +96,7 @@ Globals:
         GUEST_INACTIVE_DAYS: !Ref GuestInactiveDays
         USER_INACTIVE_DAYS: !Ref UserInactiveDays
         CLEANUP_DRY_RUN: !Ref CleanupDryRun
+        REVENUECAT_ENVIRONMENT: !Ref RevenueCatEnvironment
 
 Resources:
   MediaBucket:

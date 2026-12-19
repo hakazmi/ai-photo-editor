@@ -55,7 +55,7 @@ def test_folder_to_id_mapping_covers_every_app_look_once():
 
 def test_decided_references_are_shared():
     decided = build_catalog.overrides()
-    assert decided == {"filters/DAY FLASH/referance image.jpg": "shared",
+    assert decided == {"filters/DAY FLASH/reference image.jpg": "shared",
                        "filters/SOFT SUNLIGHT/reference image.jpg": "shared"}
 
 

@@ -57,7 +57,7 @@ def split_spend(daily: int, purchased: int, cost: int) -> tuple[int, int] | None
 # ── DB helpers (call inside `with conn.transaction()`) ─────────────────────────────────────────────────────
 
 PROFILE_COLS = ("user_id, tier, tier_expires_at, daily_credits, daily_reset_on, purchased_credits, starter_pack_used, "
-                "ai_consent_at, ai_consent_version")
+                "ai_consent_at, ai_consent_version, plan_product_id, plan_period_type, plan_will_renew, plan_last_event_at")
 
 
 def ensure_profile(cur, user_id: str) -> None:

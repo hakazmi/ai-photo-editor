@@ -33,6 +33,9 @@ JOB_RETENTION_DAYS = int(os.environ.get("JOB_RETENTION_DAYS", "90"))
 GUEST_INACTIVE_DAYS = int(os.environ.get("GUEST_INACTIVE_DAYS", "90"))
 USER_INACTIVE_DAYS = int(os.environ.get("USER_INACTIVE_DAYS", "365"))
 CLEANUP_DRY_RUN = os.environ.get("CLEANUP_DRY_RUN", "true").lower() == "true"
+# RevenueCat webhook: store environments whose events change credits/plans (comma-separated; staging: SANDBOX).
+REVENUECAT_ENVIRONMENTS = {e.strip().upper() for e in os.environ.get("REVENUECAT_ENVIRONMENT", "SANDBOX").split(",")
+                           if e.strip()}
 
 MAX_UPLOAD_BYTES = 8 * 1024 * 1024
 UPLOAD_URL_SECONDS = 300

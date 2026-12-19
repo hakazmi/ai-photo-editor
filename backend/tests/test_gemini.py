@@ -211,6 +211,33 @@ def test_dev_endpoints_answer_only_allowlisted_users(env, monkeypatch):
                   headers={"Authorization": f"Bearer {allowed.id}"}).status_code == 404, "empty list: nobody"
 
 
+DEV_CALLS = (("post", "/v1/dev/credits", {"purchased": 5}), ("post", "/v1/dev/tier", {"tier": "gold"}),
+             ("get", "/v1/dev/jobs/00000000-0000-0000-0000-000000000000/request-shape", None))
+
+
+def test_dev_endpoints_work_with_test_mode_for_allowlisted_users(env, monkeypatch):
+    allowed = make_user()
+    monkeypatch.setattr(auth, "verify", lambda token, **_: allowed)
+    monkeypatch.setattr(config, "dev_user_ids", lambda: {allowed.id})
+    monkeypatch.setattr(config, "TEST_MODE", True)
+    c, h = TestClient(api.app), {"Authorization": f"Bearer {allowed.id}"}
+    assert c.post("/v1/dev/credits", json={"purchased": 7}, headers=h).json()["purchased_credits"] == 7
+    assert c.post("/v1/dev/tier", json={"tier": "plus", "days": 3}, headers=h).status_code == 200
+
+
+def test_dev_endpoints_are_404_without_test_mode_even_for_allowlisted_or_anonymous(env, monkeypatch):
+    allowed = make_user()
+    monkeypatch.setattr(auth, "verify", lambda token, **_: allowed)
+    monkeypatch.setattr(config, "dev_user_ids", lambda: {allowed.id})
+    monkeypatch.setattr(config, "TEST_MODE", False)
+    c = TestClient(api.app)
+    for headers in ({"Authorization": f"Bearer {allowed.id}"}, {}):   # allowlisted user, and no token at all
+        for method, path, body in DEV_CALLS:
+            r = c.request(method, path, json=body, headers=headers)
+            assert r.status_code == 404 and r.json()["error"]["code"] == "not_found", (path, headers)
+    assert _purchased(allowed) != 5, "nothing changed"
+
+
 def test_dev_allowlist_reads_ssm_and_is_empty_when_missing(monkeypatch):
     monkeypatch.undo()   # the real config.dev_user_ids
     monkeypatch.setattr(config, "secret", lambda name: " a , b,,c ")

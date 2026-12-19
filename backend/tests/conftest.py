@@ -66,7 +66,7 @@ from helpers import FakeQueue, FakeStorage, seed_catalog  # noqa: E402
 def env(pg):
     """Clean tables + fresh S3/SQS fakes for each DB test."""
     with db.conn().cursor() as cur:
-        cur.execute("truncate app.creations, app.credit_ledger, app.jobs, app.profiles, auth.users cascade")
+        cur.execute("truncate app.creations, app.credit_ledger, app.jobs, app.profiles, app.revenuecat_events, auth.users cascade")
     s, q = FakeStorage(), FakeQueue()
     seed_catalog(s)
     catalog.cache.clear()
