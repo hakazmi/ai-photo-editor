@@ -1,29 +1,34 @@
 import SwiftData
 import SwiftUI
 
-/// Profile (sheet from the avatar on AI Create): guest card, credits (from the server with the live backend), recent
-/// creations, privacy note, settings, Delete my data and Delete account.
+/// Profile (sheet from the avatar on AI Create): guest card, credits (from the server with the live backend) and
+/// settings; Settings → Account & data (`AccountDataView`) holds the retention note, Delete my data and Delete account.
 struct ProfileView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
-    @Environment(AppRouter.self) private var router
     @Environment(CreditStore.self) private var credits
-    @Environment(PurchaseStore.self) private var purchases
-    @Environment(JobStore.self) private var jobs
+    @Environment(RevenueCatPurchases.self) private var store
     @Environment(BackendSession.self) private var backend
-    @Query(sort: \Creation.createdAt, order: .reverse) private var creations: [Creation]
 
     @State private var toast: ToastMessage?
     @State private var page: WebPage?
     @State private var purchaseRoute: PurchaseRoute?
     @State private var isRestoring = false
-    @State private var isShowingDelete = DebugLaunch.flag("deleteSheet")
-    @State private var isShowingDeleteAccount = DebugLaunch.flag("deleteAccountSheet")
-    @State private var isDeletingAccount = false
+    /// DEBUG `-accountData` (or `-deleteSheet` / `-deleteAccountSheet`) opens Account & data.
+    @State private var isShowingAccountData = DebugLaunch.flag("accountData") || DebugLaunch.flag("deleteSheet")
+        || DebugLaunch.flag("deleteAccountSheet")
     @State private var isShowingSignOut = DebugLaunch.flag("signOutSheet")
     @State private var isShowingPrivacy = DebugLaunch.flag("privacySheet")
 
     var body: some View {
+        NavigationStack {
+            content
+                .toolbar(.hidden, for: .navigationBar)
+                .navigationDestination(isPresented: $isShowingAccountData) { AccountDataView() }
+        }
+    }
+
+    private var content: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 HStack {
@@ -46,30 +51,12 @@ struct ProfileView: View {
                     SignedInCard(name: name, email: email) { isShowingSignOut = true }
                 }
                 CreditsCard(onGetMore: { purchaseRoute = credits.gateRoute })
-                if !creations.isEmpty {
-                    RecentCreationsSection(creations: Array(creations.prefix(3))) {
-                        dismiss()
-                        router.selection = .creations
-                    }
-                    .padding(.top, 8)
-                }
-                Text("Your photo is deleted from our servers right after processing. Results are kept there for \(AppConfig.retentionText) so they reach your phone, then deleted. Created images are saved only on your phone.")
-                    .lumoStyle(.subhead)
-                    .foregroundStyle(LumoColor.textTertiary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, 4)
-                    .accessibilityIdentifier("profile.privacyNote")
                 Text("Settings")
                     .lumoStyle(.sectionTitle)
                     .foregroundStyle(LumoColor.textPrimary)
                     .accessibilityAddTraits(.isHeader)
                     .padding(.top, 12)
                 SettingsList(isRestoring: isRestoring, action: perform)
-                DestructiveButton(title: SettingsList.Row.deleteData.title) { perform(.deleteData) }
-                    .accessibilityIdentifier("profile.\(SettingsList.Row.deleteData.rawValue)")
-                    .padding(.top, 4)
-                DestructiveButton(title: "Delete account") { isShowingDeleteAccount = true }
-                    .accessibilityIdentifier("profile.deleteAccount")
                 Text("\(AppConfig.appName) · Version \(AppConfig.version())")
                     .lumoStyle(.subhead)
                     .foregroundStyle(LumoColor.textTertiary)
@@ -82,16 +69,10 @@ struct ProfileView: View {
             .padding(.bottom, 24)
         }
         .scrollIndicators(.hidden)
+        .background(LumoColor.background.ignoresSafeArea())
         .lumoToast($toast)
         .safariSheet($page)
         .purchaseFlow($purchaseRoute)
-        .sheet(isPresented: $isShowingDelete) {
-            DeleteDataSheet(onDelete: deleteData, onCancel: { isShowingDelete = false })
-        }
-        .sheet(isPresented: $isShowingDeleteAccount) {
-            DeleteAccountSheet(isDeleting: isDeletingAccount, onDelete: deleteAccount,
-                               onCancel: { isShowingDeleteAccount = false })
-        }
         .sessionExpiredPrompt()   // Profile is a sheet: the root can't present over it
         .sheet(isPresented: $isShowingPrivacy) {
             AIPrivacySheet(onClose: { isShowingPrivacy = false })
@@ -113,11 +94,11 @@ struct ProfileView: View {
     private func perform(_ row: SettingsList.Row) {
         switch row {
         case .restore: restore()
-        case .manageSubscription: openURL(AppConfig.manageSubscriptionsURL)
+        case .manageSubscription: Task { await store.manageSubscriptions() }
         case .support: AppConfig.supportMailURL.map { openURL($0) }
         case .privacy: isShowingPrivacy = true
         case .terms: page = .terms
-        case .deleteData: isShowingDelete = true
+        case .accountData: isShowingAccountData = true
         }
     }
 
@@ -125,35 +106,15 @@ struct ProfileView: View {
         isRestoring = true
         Task {
             defer { isRestoring = false }
-            do {
-                let restored = try await purchases.restore()
-                toast = ToastMessage(text: restored ? "Purchases restored" : "Nothing to restore",
-                                     systemImage: restored ? "checkmark.circle.fill" : nil)
-            } catch {
-                toast = ToastMessage(text: error.localizedDescription, systemImage: "exclamationmark.circle")
+            await store.restore()
+            switch store.status {
+            case .info(let text)?:
+                toast = ToastMessage(text: text, systemImage: text == "Purchases restored" ? "checkmark.circle.fill" : nil)
+            case .error(let text)?:
+                toast = ToastMessage(text: text, systemImage: "exclamationmark.circle")
+            default: break
             }
-        }
-    }
-
-    private func deleteData() {
-        isShowingDelete = false
-        AccountData.deleteMyData(jobs: jobs)
-        toast = ToastMessage(text: "Your data was deleted", systemImage: "checkmark.circle.fill")
-    }
-
-    /// `DELETE /v1/account`, then this phone's creations and pending jobs go, and a new guest starts.
-    private func deleteAccount() {
-        isDeletingAccount = true
-        Task {
-            defer { isDeletingAccount = false }
-            do {
-                try await backend.deleteAccount(jobs: jobs)
-                isShowingDeleteAccount = false
-                toast = ToastMessage(text: "Your account was deleted", systemImage: "checkmark.circle.fill")
-            } catch {
-                isShowingDeleteAccount = false
-                toast = ToastMessage(text: "Couldn't delete your account. Try again.", systemImage: "wifi.exclamationmark")
-            }
+            store.status = nil
         }
     }
 }
