@@ -85,6 +85,18 @@ struct MeResponse: Codable, Equatable, Sendable {
     /// The AI consent text version the profile agreed to (nil = none).
     var aiConsentVersion: Int? = nil
     var aiConsentAt: String? = nil
+    /// Payments fields (backend 2026-12-19). Optional so older servers still decode.
+    var planName: String? = nil   // "plan" (same value as `tier`)
+    var expiresAt: String? = nil
+    var willRenew: Bool? = nil
+    var total: Int? = nil
+    var starterAvailable: Bool? = nil
+
+    enum CodingKeys: String, CodingKey {
+        case userId, isGuest, tier, tierExpiresAt, dailyCredits, purchasedCredits, totalCredits, starterPackEligible
+        case aiConsentVersion, aiConsentAt, expiresAt, willRenew, total, starterAvailable
+        case planName = "plan"
+    }
 
     /// The plan, when the tier is plus/gold (renews at the expiry).
     var plan: ActivePlan? {

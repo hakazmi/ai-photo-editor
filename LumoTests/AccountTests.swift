@@ -313,18 +313,25 @@ final class AccountTests: XCTestCase {
 
     // MARK: Prompts
 
-    func testKeepCreditsPromptOncePerGuestCreditPurchase() async throws {
+    func testProtectCreditsPromptOnceAfterAGuestsFirstPurchase() async throws {
         let credits = CreditStore(defaults: nil)
-        let store = PurchaseStore(service: MockPurchaseService(behaviour: .succeed), credits: credits, defaults: nil)
+        let suite = "AccountTests-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let store = RevenueCatPurchases(client: MockStoreClient(delay: .zero).applying(to: credits), credits: credits,
+                                        defaults: defaults)
+        await store.startWithoutIdentity()
         var guest = true
         store.isGuestAccount = { guest }
-        try await store.buy(ProductID.pack20)
-        XCTAssertTrue(store.signInPromptPending)
-        store.signInPromptPending = false   // shown
-        try await store.buy(ProductID.plusWeekly)
-        XCTAssertFalse(store.signInPromptPending, "plans don't ask")
+        let first = await store.purchase(.pack40)
+        XCTAssertEqual(first, .completed)
+        XCTAssertTrue(store.signInPromptPending, "a guest's first purchase asks")
+        store.markSignInPromptShown()
+        _ = await store.purchase(.plus)
+        XCTAssertFalse(store.signInPromptPending, "only once")
         guest = false
-        try await store.buy(ProductID.pack20)
+        defaults.removeObject(forKey: RevenueCatPurchases.signInPromptShownKey)
+        _ = await store.purchase(.pack40)
         XCTAssertFalse(store.signInPromptPending, "signed-in users aren't asked")
     }
 

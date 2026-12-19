@@ -213,6 +213,8 @@ actor FakeBackend: BackendService {
     var me = MeResponse(userId: "u1", isGuest: true, tier: "none", tierExpiresAt: nil, dailyCredits: 0,
                         purchasedCredits: 100, totalCredits: 100, starterPackEligible: true)
     private(set) var deleted = 0
+    /// /v1/dev/* calls (buying must never make any).
+    private(set) var devCalls = 0
 
     func set(_ change: (inout MeResponse) -> Void) { change(&me) }
     func me() async throws -> MeResponse { me }
@@ -298,6 +300,7 @@ actor FakeBackend: BackendService {
     }
 
     func devSetCredits(purchased: Int?, daily: Int?, starterPackUsed: Bool?) async throws -> MeResponse {
+        devCalls += 1
         if let purchased { me.purchasedCredits = purchased }
         if let daily { me.dailyCredits = daily }
         if let starterPackUsed { me.starterPackEligible = !starterPackUsed }
@@ -306,6 +309,7 @@ actor FakeBackend: BackendService {
     }
 
     func devSetTier(_ tier: String, days: Int) async throws -> MeResponse {
+        devCalls += 1
         me.tier = tier
         me.tierExpiresAt = ISO8601DateFormatter().string(from: Date().addingTimeInterval(Double(days) * 86_400))
         me.dailyCredits = tier == "gold" ? 10 : 5
@@ -347,32 +351,33 @@ final class ServerCreditsTests: XCTestCase {
         XCTAssertEqual(credits.balance, 99, "the server wins")
     }
 
-    func testPurchasesGoThroughTheDevEndpointsAndReconcile() async throws {
+    func testPurchasesNeverCallTheDevEndpointsAndCreditsComeFromTheServer() async throws {
         let backend = FakeBackend()
         let credits = CreditStore(defaults: nil)
         credits.apply(try await backend.me())
-        let store = PurchaseStore(service: BackendPurchaseService(backend: backend), credits: credits, defaults: nil)
-        store.reconcile = { credits.apply(try! await backend.me()) }
-
-        XCTAssertNotNil(store.starter)
-        try await store.buy(ProductID.starter)
-        XCTAssertEqual(credits.purchased, 105)
-        XCTAssertNil(store.starter, "Starter pack gone after buying (starter_pack_eligible false)")
-        do {
-            try await store.buy(ProductID.starter)
-            XCTFail("the Starter pack is once only")
-        } catch {
-            XCTAssertEqual(error as? PurchaseError, .alreadyOwned)
+        let client = MockStoreClient(delay: .zero)   // the store: no local grant (`apply` not wired)
+        let store = RevenueCatPurchases(client: client, credits: credits, defaults: nil)
+        store.pollInterval = .milliseconds(10)
+        store.pollTimeout = .milliseconds(200)
+        var serverGrant = false
+        store.reloadAccount = {
+            var me = try! await backend.me()
+            if serverGrant { me.purchasedCredits += 40 }
+            credits.apply(me)
         }
+        await store.startWithoutIdentity()
 
-        try await store.buy(ProductID.pack20)
-        XCTAssertEqual(credits.purchased, 125, "added to the current purchased balance")
+        let before = credits.purchased
+        let pending = await store.purchase(.pack40)
+        XCTAssertEqual(pending, .pending, "the server doesn't show it yet")
+        XCTAssertEqual(credits.purchased, before, "nothing granted on the phone")
+        XCTAssertEqual(store.status, .info("Purchase complete. Your credits will appear in a moment."))
 
-        try await store.buy(ProductID.goldWeekly)
-        XCTAssertEqual(credits.plan?.tier, .gold)
-        XCTAssertEqual(credits.daily, 10)
-        let expiry = try XCTUnwrap(credits.plan?.renewsAt)
-        XCTAssertEqual(expiry.timeIntervalSinceNow, 7 * 86_400, accuracy: 60, "7 days")
+        serverGrant = true
+        await store.foregroundRefresh()
+        XCTAssertEqual(credits.purchased, before + 40, "the next foreground picks up the webhook's grant")
+        let devCalls = await backend.devCalls
+        XCTAssertEqual(devCalls, 0, "buying never uses /v1/dev/*")
     }
 
     func testMockDeleteAccountClearsLocalCreations() async throws {

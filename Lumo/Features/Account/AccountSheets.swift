@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// "Keep your credits safe": after a guest buys a credit pack or the starter pack (once per purchase). Dismissible.
+/// "Protect your credits": once, after a guest's first successful purchase (`RevenueCatPurchases.signInPromptPending`).
+/// Never blocks the purchase; dismissible.
 struct KeepCreditsSheet: View {
     let onDone: (_ signedIn: Bool) -> Void
 
@@ -10,11 +11,11 @@ struct KeepCreditsSheet: View {
         VStack(spacing: 12) {
             SheetIcon(systemImage: "lock.shield")
                 .padding(.bottom, 6)
-            Text("Keep your credits safe")
+            Text("Protect your credits")
                 .lumoStyle(.title)
                 .foregroundStyle(LumoColor.textPrimary)
                 .accessibilityIdentifier("keepCredits.title")
-            Text("Sign in with Apple so your credits and plan stay with you if you change or reset your phone.")
+            Text("Sign in with Apple so you don't lose them if you delete the app.")
                 .lumoStyle(.body)
                 .foregroundStyle(LumoColor.textSecondary)
                 .multilineTextAlignment(.center)

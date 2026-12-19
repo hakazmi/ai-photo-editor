@@ -27,6 +27,11 @@ final class CreditStore {
     private(set) var plan: ActivePlan?
     /// The one-time starter pack was bought (it isn't offered again).
     private(set) var starterBought: Bool
+    /// The plan renews (false: auto-renew is off and it ends at `plan.renewsAt`). From `/v1/me` `will_renew`.
+    private(set) var planWillRenew = true
+    /// The account has or had a plan (`/v1/me`: plan not none, or `expires_at` set): Account & data then warns that
+    /// deleting the account doesn't cancel the App Store subscription.
+    private(set) var hasOrHadPlan = false
     /// Balances come from the server (`apply`); no local refill.
     private(set) var isServerBacked = false
     /// The account is a guest (anonymous) one; nil until the server said.
@@ -40,7 +45,7 @@ final class CreditStore {
 
     private enum Key {
         static let daily = "credits.daily", purchased = "credits.purchased", plan = "credits.plan"
-        static let starter = "credits.starterBought", refillDay = "credits.refillDay"
+        static let starter = "credits.starterBought", refillDay = "credits.refillDay", hadPlan = "credits.hadPlan"
     }
 
     /// Loads the ledger from `defaults` (nil: in memory only, starting with `purchased` credits and no plan).
@@ -55,6 +60,7 @@ final class CreditStore {
         daily = storedDay == nil ? storedPlan?.tier.dailyCredits ?? 0 : defaults?.integer(forKey: Key.daily) ?? 0
         self.purchased = defaults?.object(forKey: Key.purchased) == nil ? max(0, purchased) : defaults?.integer(forKey: Key.purchased) ?? 0
         starterBought = defaults?.bool(forKey: Key.starter) ?? false
+        hasOrHadPlan = storedPlan != nil || defaults?.bool(forKey: Key.hadPlan) == true
         refillDay = storedDay ?? calendar.startOfDay(for: now())
         refillIfNeeded()
     }
@@ -101,6 +107,7 @@ final class CreditStore {
     func setPlan(_ newPlan: ActivePlan?) {
         let changedTier = newPlan?.tier != plan?.tier
         plan = newPlan
+        if newPlan != nil { hasOrHadPlan = true }
         if let newPlan, changedTier {
             daily = newPlan.tier.dailyCredits
             refillDay = calendar.startOfDay(for: now())
@@ -115,7 +122,9 @@ final class CreditStore {
         daily = max(0, me.dailyCredits)
         purchased = max(0, me.purchasedCredits)
         plan = me.plan
-        starterBought = !me.starterPackEligible
+        starterBought = !(me.starterAvailable ?? me.starterPackEligible)
+        planWillRenew = me.willRenew ?? true
+        hasOrHadPlan = me.plan != nil || me.expiresAt != nil
         refillDay = calendar.startOfDay(for: now())
         save()
     }
@@ -127,8 +136,10 @@ final class CreditStore {
 
     #if DEBUG
     /// Sets the whole ledger (DEBUG `-plan`, `-credits`, `-starterBought`): refilled today, so it stays as given.
-    func debugSet(plan: ActivePlan?, daily: Int?, purchased: Int, starterBought: Bool) {
+    func debugSet(plan: ActivePlan?, daily: Int?, purchased: Int, starterBought: Bool, willRenew: Bool = true) {
         self.plan = plan
+        planWillRenew = willRenew
+        hasOrHadPlan = plan != nil
         self.daily = daily ?? plan?.tier.dailyCredits ?? 0
         self.purchased = purchased
         self.starterBought = starterBought
@@ -143,6 +154,7 @@ final class CreditStore {
         defaults.set(purchased, forKey: Key.purchased)
         defaults.set(plan.flatMap { try? JSONEncoder().encode($0) }, forKey: Key.plan)
         defaults.set(starterBought, forKey: Key.starter)
+        defaults.set(hasOrHadPlan, forKey: Key.hadPlan)
         defaults.set(refillDay, forKey: Key.refillDay)
     }
 }

@@ -193,7 +193,7 @@ enum Onboarding {
     @MainActor
     static func isNeeded(defaults: UserDefaults = .standard) -> Bool {
         #if DEBUG
-        if DebugLaunch.flag("resetOnboarding") { defaults.set(false, forKey: doneKey) }
+        if DebugLaunch.flag("resetOnboarding") || DebugLaunch.flag("simulateReinstall") { defaults.set(false, forKey: doneKey) }
         if DebugLaunch.screen == .onboarding { return true }
         if DebugLaunch.screen != nil { return false }
         #endif

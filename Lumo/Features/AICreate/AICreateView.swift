@@ -7,6 +7,8 @@ struct AICreateView: View {
     @Environment(CreditStore.self) private var credits
 
     @State private var isShowingProfile = DebugLaunch.screen == .profile
+    /// The credit pill opens the paywall.
+    @State private var isShowingPaywall: PurchaseRoute?
     /// Bottom of the carousel in content coordinates (constant once laid out, so it stays valid
     /// even after the lazy stack unloads the carousel).
     @State private var carouselBottom: CGFloat = 0
@@ -52,6 +54,7 @@ struct AICreateView: View {
                 .presentationCornerRadius(LumoRadius.sheet)
                 .presentationBackground(LumoColor.background)
         }
+        .purchaseFlow($isShowingPaywall)
     }
 
     private var home: some View {
@@ -143,7 +146,9 @@ struct AICreateView: View {
                 .foregroundStyle(LumoColor.textPrimary)
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 0)
-            CreditPill(count: credits.balance)
+            Button { isShowingPaywall = .paywall } label: { CreditPill(count: credits.balance) }
+                .buttonStyle(PressableButtonStyle())
+                .accessibilityHint("Opens the paywall")
                 .accessibilityIdentifier("home.credits")
             GlassIconButton(systemImage: "person", accessibilityLabel: "Profile") {
                 isShowingProfile = true

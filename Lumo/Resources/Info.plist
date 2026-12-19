@@ -28,6 +28,10 @@
 	<string>Take a selfie to create your look.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Save your creations to Photos.</string>
+	<key>RevenueCatAppleKey</key>
+	<string>$(REVENUECAT_APPLE_KEY)</string>
+	<key>RevenueCatTestStoreKey</key>
+	<string>$(REVENUECAT_TEST_STORE_KEY)</string>
 	<key>SupabaseAnonKey</key>
 	<string>$(SUPABASE_ANON_KEY)</string>
 	<key>SupabaseURL</key>

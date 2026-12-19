@@ -1,25 +1,20 @@
 import SwiftUI
 
-/// Which purchase screen is showing.
+/// Which purchase screen is showing (one paywall for everyone: it shows plans, an upgrade or packs by account).
 enum PurchaseRoute: String, Identifiable {
-    /// Full-screen paywall (plans).
     case paywall
-    /// The paywall with the Starter pack offer already open (DEBUG `-screen starter`).
-    case starter
-    /// Credit packs sheet.
-    case packs
 
     var id: String { rawValue }
 }
 
 extension CreditStore {
-    /// The credit gate: out of credits without a plan → the paywall; with a plan → credit packs.
-    var gateRoute: PurchaseRoute { hasPlan ? .packs : .paywall }
+    /// The credit gate: not enough credits → the paywall (plans for no plan, Gold for Plus, packs for Gold).
+    var gateRoute: PurchaseRoute { .paywall }
 }
 
 extension View {
-    /// Presents the paywall (full screen) or the credit packs sheet for `route`. `onPurchased` runs after a
-    /// successful purchase closed the screen (continue what needed the credits).
+    /// Presents the paywall for `route`. `onClose(purchased)` runs once it closed; `purchased` = the account shows the
+    /// purchase (continue what needed the credits). After a guest's first purchase, "Protect your credits" shows once.
     func purchaseFlow(_ route: Binding<PurchaseRoute?>, onClose: @escaping (_ purchased: Bool) -> Void = { _ in }) -> some View {
         modifier(PurchaseFlowModifier(route: route, onClose: onClose))
     }
@@ -28,44 +23,35 @@ extension View {
 private struct PurchaseFlowModifier: ViewModifier {
     @Binding var route: PurchaseRoute?
     let onClose: (Bool) -> Void
-    /// "Or get daily credits with Pro": the paywall opens once the packs sheet is gone.
-    @State private var opensPaywallNext = false
-    /// "Keep your credits safe" (a guest just bought credits); opens once the purchase screen is gone.
-    @State private var showsKeepCredits = false
-    @Environment(PurchaseStore.self) private var purchases
+    @State private var purchased = false
+    @State private var showsSignInPrompt = false
+    @Environment(RevenueCatPurchases.self) private var store
 
     func body(content: Content) -> some View {
         content
-            .fullScreenCover(isPresented: binding(for: [.paywall, .starter]), onDismiss: offerSignIn) {
-                PaywallView(onClose: { purchased in finish(purchased) }, showsStarterImmediately: route == .starter)
-            }
-            .sheet(isPresented: binding(for: [.packs]), onDismiss: {
-                guard opensPaywallNext else { return offerSignIn() }
-                opensPaywallNext = false
-                route = .paywall
-            }) {
-                CreditPacksSheet(onFinish: { purchased in finish(purchased) }, onShowPlans: {
-                    opensPaywallNext = true
+            .fullScreenCover(item: $route, onDismiss: dismissed) { _ in
+                PaywallView { didPurchase in
+                    purchased = didPurchase
                     route = nil
-                })
+                }
             }
-            .sheet(isPresented: $showsKeepCredits) {
-                KeepCreditsSheet { _ in showsKeepCredits = false }
+            .sheet(isPresented: $showsSignInPrompt, onDismiss: finish) {
+                KeepCreditsSheet { _ in showsSignInPrompt = false }
             }
     }
 
-    private func offerSignIn() {
-        guard purchases.signInPromptPending else { return }
-        purchases.signInPromptPending = false
-        showsKeepCredits = true
+    private func dismissed() {
+        if store.signInPromptPending {
+            store.markSignInPromptShown()
+            showsSignInPrompt = true   // onClose runs when the prompt closes
+        } else {
+            finish()
+        }
     }
 
-    private func finish(_ purchased: Bool) {
-        route = nil
-        onClose(purchased)
-    }
-
-    private func binding(for routes: Set<PurchaseRoute>) -> Binding<Bool> {
-        Binding(get: { route.map(routes.contains) ?? false }, set: { if !$0, route.map(routes.contains) == true { route = nil } })
+    private func finish() {
+        let didPurchase = purchased
+        purchased = false
+        onClose(didPurchase)
     }
 }

@@ -16,14 +16,16 @@ struct RootView: View {
     }()
     @State private var router = AppRouter(selection: DebugLaunch.initialTab, homePath: DebugLaunch.initialHomePath)
     @State private var credits: CreditStore
-    @State private var purchases: PurchaseStore
     @State private var jobs: JobStore
     @State private var backend: BackendSession
     /// AI consent (asked before the first photo is sent; the sheet shows while a request is waiting).
     @State private var consent: AIConsent
-    /// First launch: onboarding, then the paywall, then AI Create.
+    /// Purchases: RevenueCat (live; configured with the Supabase user id once auth is ready) or the mock store.
+    @State private var revenueCat: RevenueCatPurchases
+    /// First launch: onboarding, then the paywall ONCE (`OnboardingPaywall`), then AI Create. The paywall never opens by
+    /// itself after that.
     @State private var isOnboarding = Onboarding.isNeeded()
-    /// Paywall / packs shown over everything (onboarding, DEBUG `-screen paywall|starter|packs`).
+    /// The paywall over everything (DEBUG `-screen paywall`); otherwise screens open their own.
     @State private var purchaseRoute: PurchaseRoute? = RootView.initialPurchaseRoute
     @Environment(\.scenePhase) private var scenePhase
     /// Ready results not opened yet (the Creations badge).
@@ -35,21 +37,23 @@ struct RootView: View {
     #endif
 
     /// Live backend (staging / prod from the build config) unless the mock is asked for or the build has no config:
-    /// mock = the local ledger, `MockGenerationService` and `MockPurchaseService` (UI tests, previews, screenshots).
+    /// mock = the local ledger, `MockGenerationService` and `MockStoreClient` (UI tests, previews, screenshots).
     init(container: ModelContainer) {
         let live = DebugLaunch.usesMockBackend ? nil : BackendSession.live(credits: CreditStore(defaults: Self.serverLedger))
-        let credits: CreditStore, purchases: PurchaseStore, service: GenerationService, session: BackendSession
+        let credits: CreditStore, purchases: RevenueCatPurchases, service: GenerationService, session: BackendSession
         if let live, let backend = live.backend {
             credits = live.creditStore
-            purchases = PurchaseStore(service: BackendPurchaseService(backend: backend), credits: credits)
-            purchases.reconcile = { [weak live] in await live?.refreshCredits() }
+            purchases = RevenueCatPurchases(client: RevenueCatStoreClient(), credits: credits)
+            purchases.reloadAccount = { [weak live] in await live?.refreshCredits() }
             service = LiveGenerationService(backend: backend)
             session = live
+            session.onUserId = { [weak purchases] id in await purchases?.identify(userId: id) }
         } else {
             credits = CreditStore()
-            purchases = PurchaseStore(service: MockPurchaseService(behaviour: DebugLaunch.purchaseBehaviour), credits: credits)
+            purchases = RevenueCatPurchases(client: MockStoreClient(behaviour: DebugLaunch.purchaseBehaviour).applying(to: credits),
+                                            credits: credits, defaults: DebugLaunch.screen == nil ? .standard : nil)
             #if DEBUG
-            Self.applyDebugLedger(credits, purchases)
+            Self.applyDebugLedger(credits)
             #endif
             // Seeded in-progress creations stay in progress (screenshots, UI tests).
             // `-mockDuration <s>` sets how long mock jobs run (relaunch tests).
@@ -80,10 +84,10 @@ struct RootView: View {
             jobs.onJobFinished = { [weak session] in Task { await session?.refreshCredits() } }
         }
         _credits = State(initialValue: credits)
-        _purchases = State(initialValue: purchases)
         _jobs = State(initialValue: jobs)
         _backend = State(initialValue: session)
         _consent = State(initialValue: consent)
+        _revenueCat = State(initialValue: purchases)
     }
 
     /// The last server balance, shown until `/v1/me` answers (kept apart from the mock ledger's keys).
@@ -96,16 +100,18 @@ struct RootView: View {
                     HomeGenderPreference().save(choice)
                     aiCreateModel.selectedGender = choice
                     Onboarding.markDone()
-                    purchaseRoute = .paywall
+                    if OnboardingPaywall.shouldShow() {
+                        OnboardingPaywall.markShown()   // before it opens: a kill mid-paywall doesn't bring it back
+                        purchaseRoute = .paywall
+                    }
+                    withAnimation(.easeInOut(duration: 0.3)) { isOnboarding = false }
                 }
                 .transition(.opacity)
             } else {
                 tabs
             }
         }
-        .purchaseFlow($purchaseRoute) { _ in
-            withAnimation(.easeInOut(duration: 0.3)) { isOnboarding = false }
-        }
+        .purchaseFlow($purchaseRoute)
         #if DEBUG
         .sheet(isPresented: $isShowingKeepCredits) {
             KeepCreditsSheet { _ in isShowingKeepCredits = false }
@@ -114,10 +120,10 @@ struct RootView: View {
         .sessionExpiredPrompt()   // reads BackendSession from the environment injected just below
         .environment(router)
         .environment(credits)
-        .environment(purchases)
         .environment(jobs)
         .environment(backend)
         .environment(consent)
+        .environment(revenueCat)
         .sheet(item: $consent.request) { _ in
             AIConsentSheet(onAgree: { consent.agree() }, onNotNow: { consent.notNow() })
         }
@@ -128,7 +134,7 @@ struct RootView: View {
             // `-simulateSessionExpired`: Supabase reports the refresh token invalid (mock world; UI tests).
             if DebugLaunch.flag("simulateSessionExpired") { await backend.handleSessionInvalid() }
             #endif
-            await purchases.refresh()
+            if !backend.isLive { await revenueCat.startWithoutIdentity() }   // live: after auth (onUserId)
         }
         .lumoToast(cantVerifyToast, duration: 6)
         .onChange(of: scenePhase) { _, phase in
@@ -139,7 +145,7 @@ struct RootView: View {
             Task {
                 await backend.connect()
                 await LookAvailability.shared.refresh(from: backend.backend)
-                await purchases.refresh()
+                await revenueCat.foregroundRefresh()
             }
         }
         .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: RunLoop.main)) { _ in
@@ -159,25 +165,22 @@ struct RootView: View {
     private static var initialPurchaseRoute: PurchaseRoute? {
         switch DebugLaunch.screen {
         case .paywall: .paywall
-        case .starter: .starter
-        case .packs: .packs
         default: nil
         }
     }
 
     #if DEBUG
-    /// `-plan`, `-credits daily=…,purchased=…`, `-starterBought` (any `-screen` launch starts from a known ledger:
-    /// no plan and 12 purchased credits unless given; the Starter offer not yet shown).
-    private static func applyDebugLedger(_ credits: CreditStore, _ purchases: PurchaseStore) {
+    /// `-plan`, `-planEnds` (auto-renew off), `-credits daily=…,purchased=…`, `-starterBought` (any `-screen` launch
+    /// starts from a known ledger: no plan and 12 purchased credits unless given).
+    private static func applyDebugLedger(_ credits: CreditStore) {
         guard DebugLaunch.setsLedger else { return }
         let plan = DebugLaunch.plan.map { tier in
             ActivePlan(tier: tier, renewsAt: Calendar.current.date(byAdding: .day, value: 6, to: Calendar.current.startOfDay(for: .now)) ?? .now)
         }
         let starter = DebugLaunch.flag("starterBought")
         let given = DebugLaunch.credits
-        credits.debugSet(plan: plan, daily: given?.daily, purchased: given?.purchased ?? (plan == nil ? 12 : 0), starterBought: starter)
-        MockPurchaseService.setAccount(plan: plan, starterBought: starter)
-        purchases.debugResetStarterOffer()
+        credits.debugSet(plan: plan, daily: given?.daily, purchased: given?.purchased ?? (plan == nil ? 12 : 0),
+                         starterBought: starter, willRenew: !DebugLaunch.flag("planEnds"))
     }
 
     /// Any `-screen` launch starts with the AI consent given (UI tests, screenshots) unless `-resetConsent`, or

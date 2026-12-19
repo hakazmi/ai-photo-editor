@@ -1,148 +1,175 @@
 import SwiftUI
 
-/// "Unlock every look": the weekly plans (Gold preselected), Restore / Terms / Privacy. The close button appears
-/// after 2 s; the first close offers the Starter pack (unless bought) over the dimmed paywall.
+/// The paywall: "Unlock more looks". No plan: Gold (pre-selected, Best value) and Plus; Plus: Gold as an upgrade;
+/// Gold: credit packs only. Credit packs: Starter Pack (while available) and 40 Credits. Prices from the store only.
+/// One button for the selection; renewal terms, Restore Purchases, Terms of Use and Privacy Policy under it (App
+/// Review); the close button is always visible. Credits come from the server (`/v1/me`) after a purchase.
 struct PaywallView: View {
-    /// `purchased`: a plan or the starter pack was bought.
+    /// `purchased`: something was bought and the account shows it (continue what needed the credits).
     let onClose: (_ purchased: Bool) -> Void
-    /// DEBUG `-screen starter`: open with the Starter pack offer showing.
-    var showsStarterImmediately = false
 
-    @Environment(PurchaseStore.self) private var purchases
-    @State private var selected: PlanTier = DebugLaunch.value(for: "selectPlan") == "plus" ? .plus : .gold
-    @State private var showsClose = false
-    @State private var isPurchasing = false
-    @State private var isRestoring = false
-    @State private var isShowingStarter = false
-    @State private var starterPurchased = false
-    @State private var toast: ToastMessage?
-    @State private var successTrigger = 0
+    @Environment(RevenueCatPurchases.self) private var store
+    @State private var selected: StorePackage?
     @State private var page: WebPage?
+    @State private var successTrigger = 0
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var state: PaywallState { store.paywall }
+    private var selection: StorePackage? { state.validSelection(selected) }
 
     var body: some View {
-        GeometryReader { proxy in
-            content(heroHeight: proxy.size.height < 700 ? 200 : 300)
-        }
-    }
-
-    private func content(heroHeight: CGFloat) -> some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                PaywallHero(height: heroHeight)
-
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("LUMO PRO")
-                        .lumoStyle(.micro)
-                        .foregroundStyle(LumoColor.textSecondary)
-                    Text("Unlock every look")
-                        .lumoStyle(.display)
-                        .foregroundStyle(LumoColor.textPrimary)
-                        .accessibilityAddTraits(.isHeader)
-                        .accessibilityIdentifier("paywall.title")
+            VStack(alignment: .leading, spacing: 12) {
+                header
+                if let line = state.currentPlanLine {
+                    CurrentPlanCard(line: line) { Task { await store.manageSubscriptions() } }
                 }
-                .padding(.horizontal, LumoSpacing.textMargin)
-                .padding(.top, -28)   // over the hero's fade
-
-                VStack(alignment: .leading, spacing: 9) {
-                    BenefitRow(text: "Daily credits, refilled every day")
-                    BenefitRow(text: "Every template and effect")
-                    BenefitRow(text: "New looks every week")
-                }
-                .padding(.horizontal, LumoSpacing.textMargin + 2)
-                .padding(.top, 18)
-
-                VStack(spacing: 10) {
-                    ForEach([PlanTier.plus, .gold], id: \.self) { tier in
-                        if let product = purchases.plan(tier) {
-                            PlanCard(product: product, isSelected: selected == tier) { selected = tier }
+                if store.items.isEmpty {
+                    loadingPrices
+                } else {
+                    ForEach(state.plans) { item in
+                        PaywallOptionCard(item: item, isSelected: selection == item.package,
+                                          badge: item.package == .gold ? "Best value" : nil) { selected = item.package }
+                    }
+                    if !state.packs.isEmpty {
+                        Text("Credit packs")
+                            .lumoStyle(.headline)
+                            .foregroundStyle(LumoColor.textSecondary)
+                            .accessibilityAddTraits(.isHeader)
+                            .padding(.top, state.plans.isEmpty ? 0 : 10)
+                        ForEach(state.packs) { item in
+                            PaywallOptionCard(item: item, isSelected: selection == item.package, compact: true) {
+                                selected = item.package
+                            }
                         }
                     }
                 }
-                .padding(.horizontal, LumoSpacing.textMargin)
-                .padding(.top, 24)
             }
+            .padding(.horizontal, LumoSpacing.textMargin)
+            .padding(.top, 64)
             .padding(.bottom, 16)
+            // Accessibility text sizes: the button, terms and links scroll with the plans (pinned, they'd cover them).
+            if typeSize.isAccessibilitySize { bottomBar }
         }
         .scrollIndicators(.hidden)
         .scrollBounceBehavior(.basedOnSize)
-        .ignoresSafeArea(edges: .top)
-        .safeAreaInset(edge: .bottom, spacing: 0) { bottomBar }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if !typeSize.isAccessibilitySize { bottomBar }
+        }
         .background(LumoColor.background.ignoresSafeArea())
         .overlay(alignment: .topTrailing) {
-            GlassIconButton(systemImage: "xmark", accessibilityLabel: "Close") { close() }
+            GlassIconButton(systemImage: "xmark", accessibilityLabel: "Close") { onClose(false) }
                 .padding(.trailing, LumoSpacing.textMargin)
                 .padding(.top, 8)
-                .opacity(showsClose ? 1 : 0)
-                .allowsHitTesting(showsClose)
-                .accessibilityHidden(!showsClose)
                 .accessibilityIdentifier("paywall.close")
         }
-        .overlay {
-            LumoColor.sheetDim.ignoresSafeArea()
-                .opacity(isShowingStarter ? 1 : 0)
-                .animation(.easeInOut(duration: 0.25), value: isShowingStarter)
-                .allowsHitTesting(false)
-        }
-        .lumoToast($toast)
         .sensoryFeedback(.success, trigger: successTrigger)
-        .sheet(isPresented: $isShowingStarter, onDismiss: { onClose(starterPurchased) }) {
-            StarterPackSheet { purchased in
-                starterPurchased = purchased
-                isShowingStarter = false
-            }
-        }
         .safariSheet($page)
         .task {
-            if showsStarterImmediately { openStarter() }
-            try? await Task.sleep(for: .seconds(2))
-            withAnimation(.easeOut(duration: 0.3)) { showsClose = true }
+            store.status = nil
+            await store.foregroundRefresh()
+            #if DEBUG
+            if DebugLaunch.flag("paywallUpdating") { store.debugShowUpdating() }
+            #endif
         }
     }
 
-    private var finePrint: String {
-        guard let product = purchases.plan(selected) else { return "Cancel anytime." }
-        let intro = product.introDisplayPrice ?? product.displayPrice
-        return "First week \(intro), then \(product.displayPrice)/week. Cancel anytime."
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(PaywallText.title)
+                .lumoStyle(.display)
+                .foregroundStyle(LumoColor.textPrimary)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+                .accessibilityIdentifier("paywall.title")
+            Text(PaywallText.subtitle)
+                .lumoStyle(.bodyLarge)
+                .foregroundStyle(LumoColor.textSecondary)
+                .accessibilityIdentifier("paywall.subtitle")
+        }
+        .padding(.bottom, 8)
     }
 
-    /// CTA, fine print and links: pinned to the bottom so they stay visible on every screen size.
+    private var loadingPrices: some View {
+        HStack(spacing: 10) {
+            ProgressView().tint(LumoColor.textSecondary)
+            Text("Loading prices…").lumoStyle(.subhead).foregroundStyle(LumoColor.textTertiary)
+        }
+        .frame(maxWidth: .infinity, minHeight: 120)
+        .task { await store.loadItems() }
+    }
+
+    /// Button, status, terms and links: pinned to the bottom so they stay visible.
     private var bottomBar: some View {
-        VStack(spacing: 0) {
-            PrimaryButton(title: "Continue with \(selected.name)", isLoading: isPurchasing) { buy(selected.productId) }
+        VStack(spacing: 8) {
+            if let selection {
+                PrimaryButton(title: state.buttonTitle(selection), isLoading: store.isPurchasing) {
+                    buy(selection)
+                }
+                .disabled(store.isRestoring)
                 .accessibilityIdentifier("paywall.continue")
-            Text(finePrint)
-                .lumoStyle(.subhead)
-                .foregroundStyle(LumoColor.textTertiary)
-                .multilineTextAlignment(.center)
-                .padding(.top, 12)
-                .accessibilityIdentifier("paywall.finePrint")
+            }
+            statusLine
+            if let selection {
+                Text(state.terms(selection))
+                    .lumoStyle(.caption)
+                    .foregroundStyle(LumoColor.textTertiary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("paywall.finePrint")
+            }
             footer
         }
         .padding(.horizontal, LumoSpacing.textMargin)
         .padding(.top, 12)
         .background {
             LinearGradient(stops: [.init(color: LumoColor.background.opacity(0), location: 0),
-                                   .init(color: LumoColor.background, location: 0.18)],
+                                   .init(color: LumoColor.background, location: 0.12)],
                            startPoint: .top, endPoint: .bottom)
                 .ignoresSafeArea()
         }
     }
 
-    private var footer: some View {
-        HStack(spacing: 4) {
-            Group {
-                if isRestoring {
-                    ProgressView().tint(LumoColor.textSecondary).frame(width: 64)
-                } else {
-                    footerLink("Restore") { restore() }.accessibilityIdentifier("paywall.restore")
-                }
-                footerLink("Terms") { page = .terms }
-                footerLink("Privacy") { page = .privacy }
+    @ViewBuilder
+    private var statusLine: some View {
+        switch store.status {
+        case .info(let text)?:
+            Text(text).lumoStyle(.subhead).foregroundStyle(LumoColor.textPrimary)
+                .multilineTextAlignment(.center).accessibilityIdentifier("paywall.status")
+        case .error(let text)?:
+            Text(text).lumoStyle(.subhead).foregroundStyle(LumoColor.destructiveText)
+                .multilineTextAlignment(.center).accessibilityIdentifier("paywall.status")
+        case .updating?:
+            HStack(spacing: 8) {
+                ProgressView().tint(LumoColor.textSecondary)
+                Text("Updating your credits…").lumoStyle(.subhead).foregroundStyle(LumoColor.textPrimary)
             }
-            .lumoStyle(.subhead)
-            .foregroundStyle(LumoColor.textTertiary)
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("paywall.status")
+        case nil:
+            EmptyView()
         }
-        .frame(height: 36)
+    }
+
+    private var footer: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 2) { footerLinks }
+            VStack(spacing: 0) { footerLinks }
+        }
+        .lumoStyle(.subhead)
+        .foregroundStyle(LumoColor.textTertiary)
+    }
+
+    @ViewBuilder
+    private var footerLinks: some View {
+        if store.isRestoring {
+            ProgressView().tint(LumoColor.textSecondary).frame(width: 120, height: LumoMetrics.minTapTarget)
+        } else {
+            footerLink("Restore Purchases") { Task { await store.restore() } }
+                .accessibilityIdentifier("paywall.restore")
+        }
+        footerLink("Terms of Use") { page = .terms }.accessibilityIdentifier("paywall.terms")
+        footerLink("Privacy Policy") { page = .privacy }.accessibilityIdentifier("paywall.privacy")
     }
 
     private func footerLink(_ title: String, action: @escaping () -> Void) -> some View {
@@ -152,43 +179,11 @@ struct PaywallView: View {
             .contentShape(Rectangle())
     }
 
-    // MARK: Actions
-
-    private func close() {
-        if purchases.shouldOfferStarter { openStarter() } else { onClose(false) }
-    }
-
-    private func openStarter() {
-        purchases.markStarterOffered()
-        isShowingStarter = true
-    }
-
-    private func buy(_ productId: String) {
-        isPurchasing = true
+    private func buy(_ package: StorePackage) {
         Task {
-            defer { isPurchasing = false }
-            do {
-                guard try await purchases.buy(productId) else { return }   // cancelled: nothing
+            if await store.purchase(package) == .completed {
                 successTrigger += 1
-                toast = ToastMessage(text: "\(selected.name) is active", systemImage: "checkmark.circle.fill")
-                try? await Task.sleep(for: .seconds(1.4))
                 onClose(true)
-            } catch {
-                toast = ToastMessage(text: error.localizedDescription, systemImage: "exclamationmark.circle")
-            }
-        }
-    }
-
-    private func restore() {
-        isRestoring = true
-        Task {
-            defer { isRestoring = false }
-            do {
-                let restored = try await purchases.restore()
-                toast = ToastMessage(text: restored ? "Purchases restored" : "Nothing to restore",
-                                     systemImage: restored ? "checkmark.circle.fill" : nil)
-            } catch {
-                toast = ToastMessage(text: error.localizedDescription, systemImage: "exclamationmark.circle")
             }
         }
     }

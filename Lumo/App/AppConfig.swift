@@ -9,9 +9,12 @@ enum AppConfig {
     /// Signed-in users' cloud library (cloud fetch, import after sign-in, cloud delete). Off: Creations are local-only
     /// for everyone. The code stays (`JobStore+Cloud.swift`); the backend has the same switch.
     static let cloudLibraryEnabled = false
-    /// Placeholder until the real Privacy Policy is published (the consent screen and Profile → Privacy link here).
-    static let privacyURL = URL(string: "https://example.com/privacy")!
-    static let termsURL = URL(string: "https://example.com/terms")!
+    /// PLACEHOLDER — replace before App Store submission with the published Privacy Policy URL (the paywall, the
+    /// consent screen, onboarding and Profile → Privacy link here).
+    static let privacyPolicyURLPlaceholder = URL(string: "https://example.com/privacy")!
+    static let privacyURL = privacyPolicyURLPlaceholder
+    /// Terms of Use: Apple's standard EULA (paywall, onboarding, Profile).
+    static let termsURL = URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!
     static let supportEmail = "support@example.com"
     static let manageSubscriptionsURL = URL(string: "https://apps.apple.com/account/subscriptions")!
 
@@ -23,6 +26,17 @@ enum AppConfig {
     static let supabaseAnonKey = infoString("SupabaseAnonKey")
     /// The Lumo backend (Function URL of the lumo-<stage> stack). Debug: SUPABASE_ENV; Release: prod.
     static let apiBaseURL = infoString("LumoAPIURL")
+    /// RevenueCat public SDK keys (safe to ship). The Test Store key is empty in Release builds.
+    static let revenueCatTestStoreKey = infoString("RevenueCatTestStoreKey")
+    static let revenueCatAppleKey = infoString("RevenueCatAppleKey")
+    /// Simulator Debug builds: the Test Store; device and Release builds: the App Store.
+    static var revenueCatKey: (key: String, testStore: Bool) {
+        #if DEBUG && targetEnvironment(simulator)
+        return (revenueCatTestStoreKey, true)
+        #else
+        return (revenueCatAppleKey, false)
+        #endif
+    }
     /// Both values present. The app keeps its mock services until the Supabase phase (and whenever this is false).
     static var hasSupabaseConfig: Bool { !supabaseURL.isEmpty && !supabaseAnonKey.isEmpty }
     /// Supabase + API URL present: the live backend can be used (otherwise the app runs on its mocks).

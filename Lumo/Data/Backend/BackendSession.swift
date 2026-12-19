@@ -42,6 +42,8 @@ final class BackendSession {
     /// "Can't verify your account" (toast) or "Your session expired" (sheet); see `BackendSession+Auth.swift`.
     var authNotice: AuthNotice?
     @ObservationIgnored var isReplacingSession = false
+    /// The Supabase user id after every account update (launch, sign-in / merge, new guest). Live only.
+    @ObservationIgnored var onUserId: (@MainActor (String) async -> Void)?
     /// The credit store this session reconciles.
     var creditStore: CreditStore { credits }
     @ObservationIgnored private var connectTask: Task<Void, Never>?
@@ -124,7 +126,9 @@ final class BackendSession {
     }
 
     func updateAccount() async {
-        account = Self.account(for: await identity.currentUser())
+        let user = await identity.currentUser()
+        account = Self.account(for: user)
+        if isLive, let id = user?.id { await onUserId?(id) }   // RevenueCat follows the Supabase user id
         jobs?.cloud = account.isSignedIn && cloudLibraryEnabled ? backend : nil
     }
 

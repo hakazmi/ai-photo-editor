@@ -18,8 +18,8 @@ enum DebugLaunch {
         case editor
         /// A finished AI result with the editor opened from it ("Edit with filters").
         case resultEditor
-        /// Step 8: first-launch onboarding, the paywall, the Starter pack offer (over the paywall), Credit packs.
-        case onboarding, paywall, starter, packs
+        /// First-launch onboarding; the paywall (mock store: `-plan`, `-planEnds`, `-starterBought`, `-paywallUpdating`).
+        case onboarding, paywall
     }
 
     static var screen: Screen? {
@@ -87,7 +87,7 @@ enum DebugLaunch {
     }
 
     /// `-purchaseFails` / `-purchaseCancels`: every mock purchase fails / is cancelled.
-    static var purchaseBehaviour: MockPurchaseService.Behaviour {
+    static var purchaseBehaviour: MockStoreClient.Behaviour {
         if flag("purchaseFails") { return .fail }
         if flag("purchaseCancels") { return .cancel }
         return .succeed

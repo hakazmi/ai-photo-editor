@@ -1,5 +1,6 @@
 // Supabase app config (committed). Values come from Config/Supabase.generated.xcconfig, written by
-// scripts/gen-config.sh from .env.<env> (only SUPABASE_URL, SUPABASE_ANON_KEY and LUMO_API_URL, all public).
+// scripts/gen-config.sh from .env.<env> (only SUPABASE_URL, SUPABASE_ANON_KEY, LUMO_API_URL and the RevenueCat
+// public SDK keys).
 // Debug uses SUPABASE_ENV (local.xcconfig, default staging); Release always uses prod.
 // Missing files → empty values → the app keeps its mock services.
 
@@ -14,3 +15,9 @@ LUMO_SUPABASE_ENV = $(LUMO_SUPABASE_ENV_$(CONFIGURATION))
 SUPABASE_URL = $(SUPABASE_URL_$(LUMO_SUPABASE_ENV))
 SUPABASE_ANON_KEY = $(SUPABASE_ANON_KEY_$(LUMO_SUPABASE_ENV))
 LUMO_API_URL = $(LUMO_API_URL_$(LUMO_SUPABASE_ENV))
+
+// RevenueCat public SDK keys. The Test Store key is Debug only (simulator builds use it); Release never carries it.
+REVENUECAT_APPLE_KEY = $(REVENUECAT_APPLE_KEY_$(LUMO_SUPABASE_ENV))
+LUMO_RC_TEST_STORE_KEY_Debug = $(REVENUECAT_TEST_STORE_KEY_$(LUMO_SUPABASE_ENV))
+LUMO_RC_TEST_STORE_KEY_Release =
+REVENUECAT_TEST_STORE_KEY = $(LUMO_RC_TEST_STORE_KEY_$(CONFIGURATION))

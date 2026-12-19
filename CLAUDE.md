@@ -6,7 +6,9 @@ Developer docs (backend architecture, flows, AWS, database, operations, app inte
 
 ## Rules
 - SwiftUI only. No third-party UI libraries (no third-party packages at all unless agreed). Agreed so far:
-  supabase-swift (SPM in `project.yml`, product `Auth` only) for the guest session.
+  supabase-swift (SPM in `project.yml`, product `Auth` only) for the guest session; RevenueCat purchases-ios
+  (product `RevenueCat`) for payments (`RevenueCatPurchases`; keys REVENUECAT_TEST_STORE_KEY / REVENUECAT_APPLE_KEY
+  via gen-config; simulator Debug = Test Store, device/Release = App Store).
 - All colours, fonts, radii, spacing and shadows come from `Lumo/DesignSystem`
   (`LumoColor`, `LumoTextStyle` / `.lumoStyle(_:)`, `LumoRadius`, `LumoSpacing`, `LumoMetrics`, `.floatingShadow()`).
 - Never hard-code hex values (or ad-hoc `Color(red:…)`) in feature views. Add a token to `DesignSystem` instead.
@@ -141,9 +143,13 @@ Developer docs (backend architecture, flows, AWS, database, operations, app inte
   PROD needs Haider's separate go. Claude Code makes NO image-generation calls itself (no smoke-real.sh, no jobs against
   the gemini-mode stack, only `smoke.sh --no-jobs` there) unless Haider asks for a specific one. Rollback:
   `backend/scripts/deploy.sh` (fake). Costs: `backend/scripts/cost-report.sh`.
-- No payment integration (RevenueCat, webhooks, App Check enforcement) until Haider says 'green signal for payments'.
+- Payments: Haider gave the green signal for payments for STAGING ONLY on 2026-12-19 (RevenueCat webhook
+  `POST /v1/webhooks/revenuecat`, SSM `/lumo/dev/revenuecat_webhook_auth`, SANDBOX events only; the app's RevenueCat SDK
+  with the Test Store on the simulator). PROD needs Haider's separate go. No real-money or Apple sandbox purchases by
+  Claude Code. Credits and plans come only from the server (`/v1/me`); the app never grants credits locally.
 - Backend: `backend/` (SAM stack `lumo-staging`, AWS profile `lumo`, region `us-east-1` on every command); see
-  `backend/README.md`. `backend/scripts/deploy.sh` deploys fake (default) or, with `--gemini`, real Gemini on staging. Never print SSM values,
+  `backend/README.md`. `backend/scripts/deploy.sh --gemini` is THE staging deploy command (real Gemini with the spend caps); a plain
+  `backend/scripts/deploy.sh` switches staging to the FAKE provider (only as a rollback). Never print SSM values,
   the DB URL (or any part of it, incl. in error messages), tokens or keys: names, host and port only.
   The look catalog is NOT in the Lambda package (deploy.sh refuses if look data slips in): it's in S3 `catalog/`.
 
@@ -166,13 +172,15 @@ Only UI tests: add `-only-testing:LumoUITests`. UI tests find views by accessibi
 "<label>, changed"), `adjust.resetAll`, `editor.adjustSlider|adjustValue|adjustTitle|adjustTools`; Creations:
 `creations.section.inProgress|ready|history`, `creation.<section>` cards (value "<status>[, saved][, original only|history only]"),
 `creation.retry`, `creation.save`, `creations.clearAll`, `clear.title|confirm|cancel`, `creations.empty`, `creations.browse`; the Creations tab
-button's value is "<n> new"; Step 8: `onboarding.title|continue|legal`, `onboarding.gender.title|women|men|both|continue`, `paywall.title|close|continue|finePrint|restore`,
-`paywall.plan.plus|gold`, `starter.title|buy|noThanks`, `packs.title|buy|pro`, `packs.<productId>`, `confirm.credits`,
-`profile.close|guest|apple|account|signedInWith|signOut|balance|breakdown|plan|getMore|recent|seeAll|privacyNote|version`, `profile.deleteAccount`,
+button's value is "<n> new"; Step 8: `onboarding.title|continue|legal`, `onboarding.gender.title|women|men|both|continue`,
+`paywall.title|subtitle|close|continue|finePrint|status|restore|terms|privacy|currentPlan|manage`, `paywall.plan.plus|gold`,
+`paywall.pack.starter|pack_40`, `confirm.credits`,
+`profile.close|guest|apple|account|signedInWith|signOut|balance|breakdown|plan|getMore|version`,
+`accountData.title|back|privacyNote|manage` with `profile.deleteData|deleteAccount` (Settings → Account & data),
 `signOut.title|confirm|cancel`, `keepCredits.title|apple|notNow`, `consent.title|agree|notNow|privacy`,
 `privacy.title|status|withdraw|done`, `sessionExpired.title|apple|notNow`, `result.savedHint`, `result.savedHint.dismiss`, `creation.unsaved`, `creation.expired`,
 `generating.title`, `deleteAccount.title|confirm|cancel`, `failure.title|message|retry|getCredits`, `profile.<settings row>`
-(`restore`, `manageSubscription`, `support`, `privacy`, `terms`, `deleteData`), `delete.title|confirm|cancel`).
+(`restore`, `manageSubscription`, `support`, `privacy`, `terms`, `accountData`), `delete.title|confirm|cancel`).
 Don't put an identifier on a screen's root container: it overrides its children's. Keep them when refactoring.
 Grid cards expose `accessibilityValue` "before"/"after".
 
@@ -198,7 +206,8 @@ Never require a physical device for a step unless the prompt says so.
      `lookDetail -look <id>` (default `night-flash`); add `-gender men|all` to any Home screen (default women; plain launches restore the saved All | Women | Men choice,
      `HomeGenderPreference`, All when never chosen); `filters` (tab root;
      with `-mockPhoto` "Choose a photo" opens the editor on a sample), `creations` (add `-mockPhoto` for one running + one ready creation, or `-seedCreations` for every
-     section and card state: 1 processing, 2 ready unseen, 6 history incl. before-only, history-only and failed), `profile` (sheet), `designSystem`.
+     section and card state: 1 processing, 2 ready unseen, 6 history incl. before-only, history-only and failed), `profile` (sheet), `designSystem`, `paywall` (mock store; `-plan plus|gold`, `-planEnds` (auto-renew off),
+     `-starterBought`, `-paywallUpdating` (the "Updating your credits…" state), `-purchaseFails|-purchaseCancels`).
      Generate flow (look via `-look <id>`): `confirmPhoto -mockPhoto`, `generating -mockPhoto`, `result -mockPhoto`,
      `failure -mockFail noFace|unsafeContent|system`.
    - `-screen designSystem -section <id>` scrolls the Design System Preview to a section:
@@ -253,15 +262,22 @@ Never require a physical device for a step unless the prompt says so.
   JPEG 0.92, no metadata), `FaceCheck` (Vision).
 - `Lumo/App/AppConfig.swift` – app name, retention days (`days(_:)` pluralises), Terms/Privacy/support/manage URLs, version,
   support mailto. `SafariView` / `.safariSheet` open web pages in-app.
-- `Lumo/Data/Purchases` – `PurchaseService` protocol (`products`, `purchase`, `restore`, `currentPlan`) + `MockPurchaseService`
-  (its "Apple ID" state in `mockStore.*` defaults; RevenueCat/StoreKit replaces it in the backend phase), `PurchaseProduct`
-  (prices come from the product, never from views), `CreditStore` (UserDefaults ledger: plan daily credits refill at local
+- `Lumo/Data/Purchases` – `RevenueCatPurchases` (the one store model: packages, purchase → poll `/v1/me` 1.5 s × 20 s,
+  restore, manage subscriptions, the one-time "Protect your credits" prompt; RevenueCat app user id = the LOWERCASED
+  Supabase user id) on a `StoreClient` (`RevenueCatStoreClient` live, `MockStoreClient` in the mock world, whose
+  "server" is the local ledger), `StoreModels` (`StorePackage` gold_weekly|plus_weekly|starter|pack_40, `StoreItem`
+  with StoreKit's localized prices, `PaywallText` + `PaywallState`: pure, unit-tested in `PaywallTests`), `PlanTier`,
+  `CreditStore` (UserDefaults ledger: plan daily credits refill at local
   midnight without rollover, purchased never expire, daily spent first, refunds to the same bucket — `Creation.creditsFromDaily`),
-  `PurchaseStore` (buy / restore applied to the ledger, Starter offer once), `AuthService` + mock.
+  the live app never grants credits locally (the RevenueCat webhook does, on the server). `AuthService` + mock.
   `Lumo/Data/Account/AccountData.swift`: Delete my data (creations + files + remote results, favourites, settings; keeps
   credits, plan, onboarding) and the Profile status lines.
-- `Lumo/Features/Onboarding` (first launch, `onboarding.done`), `Lumo/Features/Purchases` (Paywall, Starter pack, Credit
-  packs, `.purchaseFlow(_:)` + `CreditStore.gateRoute`: out of credits → paywall without a plan, packs with one; after a
+- `Lumo/Features/Onboarding` (first launch, `onboarding.done`; the FIRST onboarding ends on the paywall once —
+  `OnboardingPaywall`, flag in UserDefaults + Keychain so a reinstall doesn't show it again; never automatic after that), `Lumo/Features/Purchases`
+  (`PaywallView`: Gold (Best value, pre-selected) + Plus, Credit packs (Starter while available, 40 Credits), Plus →
+  "Upgrade to Gold", Gold → packs only, current plan + Manage subscription, renewal terms, Restore Purchases, Terms of
+  Use = Apple's EULA, Privacy Policy = `AppConfig.privacyPolicyURLPlaceholder` (REPLACE before submission);
+  `.purchaseFlow(_:)` + `CreditStore.gateRoute`: not enough credits / the Home credit pill / Profile → the paywall; after a
   purchase the screen continues what needed the credit), `Lumo/Features/Profile`.
 - `Lumo/App/AppRouter.swift` – `AppRoute` and the Home/Creations paths; flow screens close/replace themselves through it.
   The tab bar hides whenever the current tab has a pushed screen.
@@ -278,14 +294,14 @@ Never require a physical device for a step unless the prompt says so.
   the name on a gradient plate inside (`FilterStrip.captionWidth`, min scale 0.75; the caption-fit tests check every name
   in both brand states). Compare: press on the photo ≥ 0.15 s (moving > 10pt or a pinch cancels it), light haptic.
   `EditorLayoutUITests` prints `PHOTO_AREA` (≥ 56% of the screen on iPhone 17).
-- Purchases flags (any `-screen` launch starts from a fixed ledger: no plan, 12 purchased credits, Starter offer not shown):
+- Purchases flags (any `-screen` launch starts from a fixed ledger: no plan, 12 purchased credits; mock store):
   `-plan none|plus|gold` (renews in 6 days), `-credits daily=3,purchased=4` (or `-credits <n>` = n purchased),
   `-starterBought`, `-purchaseFails`, `-purchaseCancels`, `-signedIn` (mock world starts signed in with Apple, "Alex Morgan"),
   `-mockAppleSignIn` (the Apple button signs in with a mock account; UI tests), `-keepCreditsSheet`, `-signOutSheet`,
   `-resetConsent` (no AI consent; any other `-screen` launch starts with it given), `-consentSheet` (the consent sheet open),
   `-privacySheet` (Profile with Privacy open), `-keepConsent` (a `-screen` launch uses the stored consent),
-  `-simulateSessionExpired` (Supabase reports the refresh token invalid after connect), `-resetOnboarding` (first launch again; other `-screen` launches
-  skip onboarding), `-onboardingGender` (with `-screen onboarding`: opens on the "Show me looks for" step), `-deleteSheet` (Profile with Delete my data open), `-deleteAccountSheet` (Delete account open). Plain launches use the stored ledger.
+  `-simulateSessionExpired` (Supabase reports the refresh token invalid after connect), `-resetOnboarding` (first launch again, incl. the onboarding paywall flag; other `-screen` launches
+  skip onboarding), `-simulateReinstall` (onboarding again, Keychain paywall flag kept), `-onboardingGender` (with `-screen onboarding`: opens on the "Show me looks for" step), `-accountData` (Profile → Account & data), `-deleteSheet` (Account & data with Delete my data open), `-deleteAccountSheet` (Delete account open). Plain launches use the stored ledger.
 - Creations flags: `-seedCreations` (wipes, then seeds), `-seedUnsaved` (wipes, then "Making your look…" + "Ready · connect
   to save · 2 days left"), `-resetCreations` (no creations), `-clearSheet` (Clear all sheet open),
   `-failNextJob` (the next mock job fails), `-mockDuration <s>` (mock job length; relaunch tests). UI tests that save to

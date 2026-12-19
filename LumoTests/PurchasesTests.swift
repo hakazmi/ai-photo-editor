@@ -2,8 +2,7 @@ import UIKit
 import XCTest
 @testable import Lumo
 
-/// Step 8: the credit ledger (daily + purchased buckets, midnight refill), mock purchases, restore, the Starter
-/// offer, retention copy, and Delete my data / Clear all reaching the backend.
+/// Step 8: the credit ledger (daily + purchased buckets, midnight refill), retention copy, and Delete my data / Clear all reaching the backend.
 @MainActor
 final class PurchasesTests: XCTestCase {
     private var defaults: UserDefaults!
@@ -26,11 +25,6 @@ final class PurchasesTests: XCTestCase {
 
     private func makeCredits() -> CreditStore {
         CreditStore(defaults: defaults, now: { [unowned self] in now }, calendar: calendar)
-    }
-
-    private func makeService(_ behaviour: MockPurchaseService.Behaviour = .succeed) -> MockPurchaseService {
-        let clock = now
-        return MockPurchaseService(defaults: defaults, delay: .zero, behaviour: behaviour, now: { clock })
     }
 
     private func gold() -> ActivePlan { ActivePlan(tier: .gold, renewsAt: now.addingTimeInterval(6 * 86_400)) }
@@ -114,82 +108,6 @@ final class PurchasesTests: XCTestCase {
         XCTAssertTrue(relaunched.starterBought)
     }
 
-    // MARK: Purchases
-
-    func testPlanPurchaseSetsDailyAllowance() async throws {
-        let credits = makeCredits()
-        let store = PurchaseStore(service: makeService(), credits: credits, defaults: defaults)
-        let bought = try await store.buy(ProductID.goldWeekly)
-        XCTAssertTrue(bought)
-        XCTAssertEqual(credits.plan?.tier, .gold)
-        XCTAssertEqual(credits.daily, 10)
-        XCTAssertEqual(credits.balance, 10)
-        try await store.buy(ProductID.plusWeekly)
-        XCTAssertEqual(credits.plan?.tier, .plus)
-        XCTAssertEqual(credits.daily, 5)
-    }
-
-    func testPacksAddPurchasedCreditsAndShowPricePerCredit() async throws {
-        let credits = makeCredits()
-        let store = PurchaseStore(service: makeService(), credits: credits, defaults: defaults)
-        try await store.buy(ProductID.pack60)
-        XCTAssertEqual(credits.purchased, 60)
-        XCTAssertEqual(store.creditPacks.map(\.pricePerCredit), ["$0.20 per credit", "$0.17 per credit", "$0.13 per credit"])
-        XCTAssertEqual(store.product(ProductID.pack60)?.tag, "Most popular")
-    }
-
-    func testCancelChangesNothingAndFailureThrows() async throws {
-        let credits = makeCredits()
-        let cancelled = try await PurchaseStore(service: makeService(.cancel), credits: credits, defaults: defaults).buy(ProductID.goldWeekly)
-        XCTAssertFalse(cancelled)
-        XCTAssertNil(credits.plan)
-        do {
-            try await PurchaseStore(service: makeService(.fail), credits: credits, defaults: defaults).buy(ProductID.pack20)
-            XCTFail("expected a failure")
-        } catch {
-            XCTAssertEqual(error as? PurchaseError, .failed)
-        }
-        XCTAssertEqual(credits.balance, 0)
-    }
-
-    func testStarterIsOfferedOnceAndHiddenAfterPurchase() async throws {
-        let credits = makeCredits()
-        let store = PurchaseStore(service: makeService(), credits: credits, defaults: defaults)
-        XCTAssertTrue(store.shouldOfferStarter)
-        store.markStarterOffered()
-        XCTAssertFalse(store.shouldOfferStarter)
-        XCTAssertFalse(PurchaseStore(service: makeService(), credits: credits, defaults: defaults).shouldOfferStarter,
-                       "still shown-once after relaunch")
-
-        let fresh = PurchaseStore(service: makeService(), credits: makeCredits(), defaults: nil)
-        XCTAssertNotNil(fresh.starter)
-        try await fresh.buy(ProductID.starter)
-        XCTAssertEqual(fresh.credits.purchased, 5)
-        XCTAssertNil(fresh.starter, "hidden after purchase")
-        XCTAssertFalse(fresh.shouldOfferStarter)
-        do {
-            try await fresh.buy(ProductID.starter)
-            XCTFail("one-time pack bought twice")
-        } catch {
-            XCTAssertEqual(error as? PurchaseError, .alreadyOwned)
-        }
-    }
-
-    func testRestore() async throws {
-        let empty = PurchaseStore(service: makeService(), credits: makeCredits(), defaults: nil)
-        let nothing = try await empty.restore()
-        XCTAssertFalse(nothing, "Nothing to restore")
-
-        MockPurchaseService.setAccount(plan: gold(), starterBought: true, defaults: defaults)
-        let credits = CreditStore(defaults: nil, now: { [unowned self] in now }, calendar: calendar)   // new phone
-        let store = PurchaseStore(service: makeService(), credits: credits, defaults: nil)
-        let restored = try await store.restore()
-        XCTAssertTrue(restored)
-        XCTAssertEqual(credits.plan?.tier, .gold)
-        XCTAssertEqual(credits.daily, 10)
-        XCTAssertTrue(credits.starterBought)
-    }
-
     // MARK: Copy
 
     func testRetentionDaysArePluralised() {
@@ -199,26 +117,17 @@ final class PurchasesTests: XCTestCase {
         XCTAssertEqual(AppConfig.days(3, qualifier: "more"), "3 more days")
         XCTAssertEqual(AppConfig.retentionText, AppConfig.resultRetentionDays == 1 ? "1 day" : "\(AppConfig.resultRetentionDays) days")
 
-        let ready = Creation(jobId: "j", lookId: "night-flash", lookName: "Night", lookKind: .template, gender: .women,
-                             createdAt: now.addingTimeInterval(-3600), status: .ready, completedAt: now.addingTimeInterval(-3600))
-        XCTAssertEqual(CreationStatusLine.text(for: ready, now: now, calendar: calendar), "Today · Connect to save · 3 days left",
-                       "finished, not on the phone yet")
-        ready.afterPath = "x/after.jpg"
-        XCTAssertEqual(CreationStatusLine.text(for: ready, now: now, calendar: calendar), "Today · Saved on this phone")
-        ready.savedToPhotos = true
-        XCTAssertEqual(CreationStatusLine.text(for: ready, now: now, calendar: calendar), "Today · Saved to Photos")
-        let failed = Creation(jobId: "f", lookId: "night-flash", lookName: "Night", lookKind: .template, gender: .women,
-                              createdAt: now.addingTimeInterval(-86_400), status: .failed)
-        XCTAssertEqual(CreationStatusLine.text(for: failed, now: now, calendar: calendar), "Yesterday · Failed, credit refunded")
+        let today = calendar.startOfDay(for: now).addingTimeInterval(3600)
+        XCTAssertEqual(CreationStatusLine.day(today, now: now, calendar: calendar), "Today")
+        XCTAssertEqual(CreationStatusLine.day(today.addingTimeInterval(-86_400), now: now, calendar: calendar), "Yesterday")
     }
 
     // MARK: Deleting
 
     func testDeleteMyDataKeepsCreditsAndPurchases() async throws {
         let credits = makeCredits()
-        let store = PurchaseStore(service: makeService(), credits: credits, defaults: defaults)
-        try await store.buy(ProductID.goldWeekly)
-        try await store.buy(ProductID.pack20)
+        credits.setPlan(gold())
+        credits.addPurchased(20)
         let favourites = FavouriteFilters(defaults: defaults, catalog: nil)
         favourites.replace(with: ["mono", "coast"], catalog: nil)
 
@@ -236,8 +145,6 @@ final class PurchasesTests: XCTestCase {
         XCTAssertEqual(credits.daily, 10)
         XCTAssertEqual(credits.purchased, 20)
         XCTAssertEqual(credits.plan?.tier, .gold)
-        let accountPlan = await makeService().currentPlan
-        XCTAssertEqual(accountPlan?.tier, .gold, "the store account keeps the plan")
         XCTAssertEqual(makeCredits().purchased, 20, "persisted ledger untouched")
 
         try await Task.sleep(for: .milliseconds(100))

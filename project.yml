@@ -12,11 +12,15 @@ settings:
   base:
     SWIFT_VERSION: "5.0"
 
-# The only third-party package (agreed in B3a): Supabase Auth for anonymous sessions (Keychain, token refresh).
+# Third-party packages: Supabase Auth for anonymous sessions (agreed in B3a) and RevenueCat (payments).
 packages:
   Supabase:
     url: https://github.com/supabase/supabase-swift
     from: "2.0.0"
+  # Payments (green signal for STAGING given 2026-12-19): RevenueCat SDK, product RevenueCat only.
+  RevenueCat:
+    url: https://github.com/RevenueCat/purchases-ios-spm   # official SPM mirror (small clone)
+    from: "5.114.0"
 
 targets:
   Lumo:
@@ -37,6 +41,8 @@ targets:
     dependencies:
       - package: Supabase
         product: Auth
+      - package: RevenueCat
+        product: RevenueCat
     # Supabase URL + anon key (public): Debug = SUPABASE_ENV from local.xcconfig (default staging), Release = prod.
     configFiles:
       Debug: Config/Supabase.xcconfig
@@ -90,6 +96,9 @@ targets:
         SupabaseURL: $(SUPABASE_URL)
         SupabaseAnonKey: $(SUPABASE_ANON_KEY)
         LumoAPIURL: $(LUMO_API_URL)
+        # RevenueCat public SDK keys (Test Store key empty in Release).
+        RevenueCatTestStoreKey: $(REVENUECAT_TEST_STORE_KEY)
+        RevenueCatAppleKey: $(REVENUECAT_APPLE_KEY)
         UIAppFonts:
           - Geist-Regular.ttf
           - Geist-Medium.ttf

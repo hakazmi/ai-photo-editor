@@ -65,13 +65,12 @@ final class LiveBackendE2ETests: XCTestCase {
         await session.refreshCredits()
         XCTAssertEqual(credits.balance, 99, "server balance after one job")
 
-        // 4. Starter pack through the dev endpoint: +5 purchased, offer gone (starter_pack_eligible false).
-        let purchases = PurchaseStore(service: BackendPurchaseService(backend: backend), credits: credits, defaults: nil)
-        purchases.reconcile = { await session.refreshCredits() }
-        XCTAssertNotNil(purchases.starter)
-        try await purchases.buy(ProductID.starter)
+        // 4. Starter pack via the dev endpoint (test helper; the app buys through RevenueCat): +5 purchased, offer gone.
+        XCTAssertFalse(credits.starterBought)
+        _ = try await backend.devSetCredits(purchased: credits.purchased + 5, daily: nil, starterPackUsed: true)
+        await session.refreshCredits()
         XCTAssertEqual(credits.purchased, 104)
-        XCTAssertNil(purchases.starter, "Starter pack hidden after buying")
+        XCTAssertTrue(credits.starterBought, "Starter pack hidden after buying")
 
         // 5. Delete account → local creations gone → a new guest with 100 credits.
         try await session.deleteAccount(jobs: jobs)

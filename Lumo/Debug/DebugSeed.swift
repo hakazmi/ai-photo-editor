@@ -120,7 +120,7 @@ extension View {
             .environment(creditStore)
             .environment(BackendSession(mockWith: creditStore))
             .environment(AIConsent(defaults: nil))
-            .environment(PurchaseStore(service: MockPurchaseService(defaults: UserDefaults(suiteName: "preview")!), credits: creditStore, defaults: nil))
+            .environment(RevenueCatPurchases(client: MockStoreClient().applying(to: creditStore), credits: creditStore, defaults: nil))
             .environment(JobStore(container: container, files: files, credits: creditStore, service: MockGenerationService()))
             .modelContainer(container)
     }

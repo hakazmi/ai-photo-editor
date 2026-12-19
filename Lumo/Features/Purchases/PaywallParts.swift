@@ -1,109 +1,103 @@
 import SwiftUI
 
-/// Three of the catalog's featured AFTER photos side by side at the top of the paywall (the middle one wider),
-/// bleeding under the status bar and fading into the background.
-struct PaywallHero: View {
-    /// 300 on regular phones; shorter on small screens so both plans stay above the pinned CTA.
-    var height: CGFloat = 300
-    private static let spacing: CGFloat = 8
-    private let looks: [Look] = Array(CatalogStore.shared.looks.filter(\.isFeatured).prefix(3))
-
-    var body: some View {
-        GeometryReader { proxy in
-            let available = proxy.size.width - Self.spacing * 4
-            let side = (available * 108 / 358).rounded()
-            let widths = [side, available - side * 2, side]
-            HStack(alignment: .top, spacing: Self.spacing) {
-                ForEach(Array(looks.enumerated()), id: \.element.id) { index, look in
-                    card(look, size: CGSize(width: widths[index % 3], height: proxy.size.height - (index == 1 ? 0 : 12)))
-                }
-            }
-            .padding(.horizontal, Self.spacing)
-        }
-        .frame(height: height)
-        .overlay {
-            LinearGradient(stops: [.init(color: LumoColor.background.opacity(0), location: 0.35),
-                                   .init(color: LumoColor.background, location: 0.97)],
-                           startPoint: .top, endPoint: .bottom)
-        }
-        .accessibilityElement()
-        .accessibilityLabel("Example looks")
-        .accessibilityAddTraits(.isImage)
-    }
-
-    private func card(_ look: Look, size: CGSize) -> some View {
-        LookImageReader(look: look, gender: .women, side: .after, size: size) { image in
-            image.resizable().scaledToFill()
-        }
-        .frame(width: size.width, height: size.height)
-        .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: LumoRadius.card, bottomTrailingRadius: LumoRadius.card,
-                                          style: .continuous))
-    }
-}
-
-/// A benefit line with a lilac check.
-struct BenefitRow: View {
-    let text: String
-
-    var body: some View {
-        HStack(spacing: 14) {
-            Image(systemName: "checkmark")
-                .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(LumoColor.iridescentLilac)
-                .frame(width: 18)
-            Text(text)
-                .lumoStyle(.bodyLarge)
-                .foregroundStyle(LumoColor.textPrimary)
-        }
-        .accessibilityElement(children: .combine)
-    }
-}
-
-/// One weekly plan as a full-width row: radio, name (+ tag), credits a day; first-week price and the weekly price
-/// on the right. Selected: iridescent ring.
-struct PlanCard: View {
-    let product: PurchaseProduct
+/// A plan or pack on the paywall: radio, name (+ badge), what it gives, and the store's price line. Selected:
+/// strong glass + iridescent ring. Text wraps at large Dynamic Type sizes (nothing is truncated).
+struct PaywallOptionCard: View {
+    let item: StoreItem
     let isSelected: Bool
+    var badge: String? = nil
+    /// Smaller rows for the credit packs.
+    var compact = false
     let onSelect: () -> Void
 
-    private var tier: PlanTier { product.plan ?? .plus }
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var priceLine: String { PaywallText.priceLine(item) }
+    private var detail: String { PaywallText.detail(item.package) }
 
     var body: some View {
         Button(action: onSelect) {
-            HStack(spacing: 12) {
+            HStack(alignment: .center, spacing: 12) {
                 RadioMark(isSelected: isSelected)
-                VStack(alignment: .leading, spacing: 3) {
-                    HStack(spacing: 8) {
-                        Text(tier.name).lumoStyle(.headline).fixedSize()
-                        if let tag = product.tag { CardTag(text: tag) }
-                    }
-                    Text("\(tier.dailyCredits) credits a day")
-                        .lumoStyle(.subhead)
-                        .foregroundStyle(LumoColor.textSecondary)
+                if typeSize.isAccessibilitySize {
+                    VStack(alignment: .leading, spacing: 4) { name; info; price(alignment: .leading) }
+                } else {
+                    VStack(alignment: .leading, spacing: 3) { name; info }
+                    Spacer(minLength: 8)
+                    price(alignment: .trailing)
                 }
-                Spacer(minLength: 6)
-                VStack(alignment: .trailing, spacing: 3) {
-                    Text(product.introDisplayPrice ?? product.displayPrice)
-                        .lumoStyle(.price)
-                        .monospacedDigit()
-                    Text("then \(product.displayPrice)/week")
-                        .lumoStyle(.subhead)
-                        .foregroundStyle(LumoColor.textSecondary)
-                }
-                .fixedSize()
             }
-            .lineLimit(1)
             .foregroundStyle(LumoColor.textPrimary)
             .padding(.horizontal, 16)
-            .frame(maxWidth: .infinity, minHeight: 72)
+            .padding(.vertical, compact ? 10 : 14)
+            .frame(maxWidth: .infinity, minHeight: compact ? 60 : 76, alignment: .leading)
             .glassBackground(cornerRadius: LumoRadius.plan, strong: isSelected)
             .selectionRing(isSelected, cornerRadius: LumoRadius.plan)
             .contentShape(RoundedRectangle(cornerRadius: LumoRadius.plan, style: .continuous))
         }
         .buttonStyle(PressableButtonStyle())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(tier.name), \(tier.dailyCredits) credits a day, \(product.introDisplayPrice ?? product.displayPrice) first week, then \(product.displayPrice) a week\(product.tag.map { ", \($0.lowercased())" } ?? "")")
+        .accessibilityLabel(accessibilityText)
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
-        .accessibilityIdentifier("paywall.plan.\(tier.rawValue)")
+        .accessibilityIdentifier(item.package.plan != nil ? "paywall.plan.\(item.package.plan!.rawValue)"
+                                                          : "paywall.pack.\(item.package.rawValue)")
+    }
+
+    private var name: some View {
+        HStack(spacing: 8) {
+            Text(item.package.title).lumoStyle(compact ? .bodyLarge : .headline)
+            if let badge { CardTag(text: badge, iridescent: true) }
+        }
+    }
+
+    private var info: some View {
+        Text(detail)
+            .lumoStyle(.subhead)
+            .foregroundStyle(LumoColor.textSecondary)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func price(alignment: HorizontalAlignment) -> some View {
+        let parts = Self.split(priceLine)
+        return VStack(alignment: alignment, spacing: 2) {
+            Text(parts.main).lumoStyle(compact ? .callout : .price).monospacedDigit()
+            if let rest = parts.rest {
+                Text(rest).lumoStyle(.caption).foregroundStyle(LumoColor.textSecondary)
+            }
+        }
+        .multilineTextAlignment(alignment == .leading ? .leading : .trailing)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// "$7.99 for the first week, then $11.99/week" → ("$7.99", "for the first week, then $11.99/week"): the price
+    /// large, the rest small. A line without an intro stays whole.
+    static func split(_ line: String) -> (main: String, rest: String?) {
+        guard line.contains(", then "), let range = line.range(of: " for ") else { return (line, nil) }
+        return (String(line[..<range.lowerBound]), "for " + line[range.upperBound...])
+    }
+
+    private var accessibilityText: String {
+        [item.package.title, detail, priceLine, badge?.lowercased()].compactMap { $0 }.joined(separator: ", ")
+    }
+}
+
+/// "You're on Plus · renews Dec 26" with Manage subscription.
+struct CurrentPlanCard: View {
+    let line: String
+    let onManage: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(line)
+                .lumoStyle(.headline)
+                .foregroundStyle(LumoColor.textPrimary)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("paywall.currentPlan")
+            GlassButton(title: "Manage subscription", action: onManage)
+                .accessibilityIdentifier("paywall.manage")
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .glassBackground(cornerRadius: LumoRadius.plan)
     }
 }
