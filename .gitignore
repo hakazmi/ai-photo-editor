@@ -36,3 +36,6 @@ supabase/.temp/
 # Incoming / replaced look preview masters (local only)
 previews-incoming/
 previews-backup/
+
+# Beautify test photos (tests and simulator screenshots only; never commit or bundle)
+beautify-test-photos/

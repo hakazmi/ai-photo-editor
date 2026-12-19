@@ -44,7 +44,13 @@ struct EditorView: View {
                 state: session.state,
                 showOriginal: isHolding || forceHold || !session.state.isEdited,
                 isHolding: $isHolding,
-                forceHold: forceHold
+                forceHold: forceHold,
+                faces: tool == .beautify ? session.faces : [],
+                selectedFace: session.selectedFace,
+                showsFaceMarkers: tool == .beautify,
+                showsLandmarks: showsLandmarks,
+                showsLandmarkWarning: showsLandmarkWarning,
+                onSelectFace: { session.selectedFace = $0 }
             )
             .padding(.horizontal, LumoSpacing.photoMargin)
             .padding(.top, Self.photoGap)
@@ -74,6 +80,8 @@ struct EditorView: View {
         .onChange(of: session.adjustFocus) { _, focus in
             if focus != nil { tool = .adjust }
         }
+        // Undo/redo of a Beautify change shows Beautify (on the face that changed).
+        .onChange(of: session.beautifyFocus) { _, _ in tool = .beautify }
         .onDisappear {
             SwipeBack.isBlocked = false
             session.release()
@@ -120,9 +128,25 @@ struct EditorView: View {
         case .adjust:
             AdjustPanel(session: session)
         case .beautify:
-            ComingSoonPanel(title: "Beautify", systemImage: "wand.and.stars",
-                            message: "Natural skin and light retouching is on its way.")
+            BeautifyPanel(session: session)
         }
+    }
+
+    /// DEBUG: the selected face failed `LandmarkCheck` (a red "Landmarks?" badge on the photo).
+    private var showsLandmarkWarning: Bool {
+        #if DEBUG
+        tool == .beautify && session.selectedFaceLooksWrong
+        #else
+        false
+        #endif
+    }
+
+    private var showsLandmarks: Bool {
+        #if DEBUG
+        tool == .beautify && session.showsLandmarks
+        #else
+        false
+        #endif
     }
 
     // MARK: Actions
@@ -138,6 +162,35 @@ struct EditorView: View {
             session.applyAdjustments(seeded)
         }
         await session.load()
+        // DEBUG Beautify seeds (after face detection): `-face <n>` (1-based), `-eyeSide left|right`, `-eyes <value>`,
+        // `-beautify noseSize=50,chin=-30`, `-preset glam`, `-beautifyTool nose`, `-subTool noseWidth`.
+        if let face = DebugLaunch.value(for: "face").flatMap(Int.init), session.faces.indices.contains(face - 1) {
+            session.selectedFace = face - 1
+        }
+        if let side = DebugLaunch.value(for: "eyeSide").flatMap(EyeSide.init(rawValue:)) { session.eyeSide = side }
+        if let eyes = DebugLaunch.value(for: "eyes").flatMap(Int.init) { session.applyEyeSize(eyes) }
+        if let preset = DebugLaunch.value(for: "preset").flatMap(BeautifyPreset.init(rawValue:)) {
+            session.applyPreset(preset)
+            session.beautifyTool = .presets
+        }
+        if let list = DebugLaunch.value(for: "beautify") {
+            let values = list.split(separator: ",").reduce(into: [BeautifySlider: Int]()) { result, pair in
+                let parts = pair.split(separator: "=")
+                if parts.count == 2, let slider = BeautifySlider(rawValue: String(parts[0])), let value = Int(parts[1]) {
+                    result[slider] = value
+                }
+            }
+            session.applyBeautify(values)
+            if let first = values.keys.first(where: { $0.tool != .eyes }) {
+                session.beautifyTool = first.tool
+                session.beautifySubTool[first.tool] = first
+            }
+        }
+        if let name = DebugLaunch.value(for: "beautifyTool"), let tool = BeautifyTool(rawValue: name) { session.beautifyTool = tool }
+        if let name = DebugLaunch.value(for: "subTool"), let slider = BeautifySlider(rawValue: name), slider.tool != .eyes {
+            session.beautifyTool = slider.tool
+            session.beautifySubTool[slider.tool] = slider
+        }
         if DebugLaunch.flag("discardSheet") { isShowingDiscard = true }
     }
 

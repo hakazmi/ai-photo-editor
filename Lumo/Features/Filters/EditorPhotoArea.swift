@@ -13,6 +13,14 @@ struct EditorPhotoArea: View {
     /// Comparing (press on the photo or the top-bar compare button).
     @Binding var isHolding: Bool
     var forceHold = false
+    /// Beautify: face markers (several faces) and the DEBUG landmark overlay, drawn over the photo.
+    var faces: [FaceLandmarks] = []
+    var selectedFace = 0
+    var showsFaceMarkers = false
+    var showsLandmarks = false
+    /// DEBUG: the face's landmarks failed the self-check.
+    var showsLandmarkWarning = false
+    var onSelectFace: (Int) -> Void = { _ in }
 
     @State private var scale: CGFloat = Self.launchZoom
     @State private var lastScale: CGFloat = Self.launchZoom
@@ -55,6 +63,29 @@ struct EditorPhotoArea: View {
             .simultaneousGesture(compare)
             .onTapGesture(count: 2) { resetZoom() }
             .overlay(alignment: .topLeading) {
+                if !faces.isEmpty, !isHolding, !forceHold, showsFaceMarkers || showsLandmarks {
+                    FaceOverlay(faces: faces, photoRect: photoRect(fitted: fitted, container: geo.size),
+                                selectedFace: selectedFace, showsMarkers: showsFaceMarkers,
+                                showsLandmarks: showsLandmarks, onSelect: onSelectFace)
+                        .mask(alignment: .topLeading) {
+                            Rectangle().frame(width: visible.width, height: visible.height).offset(x: visible.minX, y: visible.minY)
+                        }
+                }
+            }
+            .overlay(alignment: .topLeading) {
+                if showsLandmarkWarning, !isHolding {
+                    Text("Landmarks?")
+                        .lumoStyle(.captionStrong)
+                        .foregroundStyle(LumoColor.textPrimary)
+                        .padding(.horizontal, 10)
+                        .frame(height: 26)
+                        .background(Capsule().fill(LumoColor.destructive))
+                        .offset(x: visible.minX + 12, y: visible.minY + 12)
+                        .accessibilityLabel("Debug: face landmarks look wrong")
+                        .accessibilityIdentifier("beautify.landmarkWarning")
+                }
+            }
+            .overlay(alignment: .topLeading) {
                 if isHolding || forceHold {
                     OriginalLabel()
                         .frame(width: visible.width)
@@ -78,12 +109,17 @@ struct EditorPhotoArea: View {
             : CGSize(width: container.width, height: container.width / aspect)
     }
 
+    /// The whole photo as drawn (zoom + pan), unclipped.
+    private func photoRect(fitted: CGSize, container: CGSize) -> CGRect {
+        let size = CGSize(width: fitted.width * scale, height: fitted.height * scale)
+        return CGRect(x: (container.width - size.width) / 2 + offset.width,
+                      y: (container.height - size.height) / 2 + offset.height,
+                      width: size.width, height: size.height)
+    }
+
     /// The photo as drawn (zoom + pan), clipped to the area: the rounded mask and the label follow it.
     private func visibleRect(fitted: CGSize, container: CGSize) -> CGRect {
-        let size = CGSize(width: fitted.width * scale, height: fitted.height * scale)
-        let photo = CGRect(x: (container.width - size.width) / 2 + offset.width,
-                           y: (container.height - size.height) / 2 + offset.height,
-                           width: size.width, height: size.height)
+        let photo = photoRect(fitted: fitted, container: container)
         let clipped = photo.intersection(CGRect(origin: .zero, size: container))
         return clipped.isNull ? .zero : clipped
     }

@@ -43,10 +43,17 @@ final class PreviewCompositor: @unchecked Sendable {
         var count = 0
     }
 
+    private struct RetouchKey: Equatable {
+        let side: Int
+        let retouch: BeautifyState
+        let faces: [FaceLandmarks]
+    }
+
     private struct FilterKey: Equatable {
         let side: Int
-        let filterId: String
+        let filterId: String?
         let intensity: Double
+        let beautify: BeautifyState
     }
 
     let photo: FilterPhoto
@@ -75,6 +82,9 @@ final class PreviewCompositor: @unchecked Sendable {
     private var stats = Stats()
     private var sources: [Int: CIImage] = [:]
     private var filteredCache: (key: FilterKey, image: CIImage)?
+    /// Retouch on the source, kept while only shape sliders (or the filter / Adjust) change.
+    private var retouchCache: (key: RetouchKey, image: CIImage)?
+    private var lastRetouchKey: RetouchKey?
     private var lastFilterKey: FilterKey?
 
     init?(photo: FilterPhoto, engine: RenderEngine = .shared) {
@@ -98,6 +108,8 @@ final class PreviewCompositor: @unchecked Sendable {
         sources.removeAll()
         filteredCache = nil
         lastFilterKey = nil
+        retouchCache = nil
+        lastRetouchKey = nil
     }
 
     // MARK: Drawing
@@ -176,19 +188,38 @@ final class PreviewCompositor: @unchecked Sendable {
         guard let cached = texture(of: image) else { return image }
         sources = [side: cached]   // one size at a time
         if filteredCache?.key.side != side { filteredCache = nil }
+        if retouchCache?.key.side != side { retouchCache = nil }
         return cached
     }
 
-    /// Cached when the filter and intensity match the previous draw (an Adjust drag), live otherwise (the
-    /// intensity slider changes it every frame).
+    /// Beautify's warp + the filter. Cached when Beautify, the filter and intensity match the previous draw (an
+    /// Adjust drag), live otherwise (the intensity or eye-size slider changes it every frame).
     private func filterStage(_ state: EditState, source: CIImage, side: Int) -> CIImage {
-        guard let id = state.filterId else { return source }
-        let key = FilterKey(side: side, filterId: id, intensity: state.intensity)
+        guard state.filterId != nil || state.hasBeautify else { return source }
+        let key = FilterKey(side: side, filterId: state.filterId, intensity: state.intensity, beautify: state.beautify)
         if let cached = filteredCache, cached.key == key { return cached.image }
-        let live = engine.filtered(state, input: source).cropped(to: source.extent)
+        let warped = BeautifyPipeline.apply(state.beautify.shapeOnly, faces: photo.faces,
+                                            to: retouchStage(state.beautify, source: source, side: side))
+        let live = engine.filtered(state, input: warped).cropped(to: source.extent)
         defer { lastFilterKey = key }
         guard key == lastFilterKey, let cached = texture(of: live) else { return live }
         filteredCache = (key, cached)
+        return cached
+    }
+
+    /// Retouch on the source (original pixels, before the warps). Cached as a texture once the Retouch values hold
+    /// for two draws, so dragging Eyes / Nose / Lips / Face only warps; a Retouch drag, other faces or another size
+    /// rebuild it (one compositor = one photo).
+    private func retouchStage(_ beautify: BeautifyState, source: CIImage, side: Int) -> CIImage {
+        let retouch = beautify.retouchOnly
+        guard !retouch.isEmpty else { return source }
+        let faces = photo.faces
+        let key = RetouchKey(side: side, retouch: retouch, faces: faces)
+        if let cached = retouchCache, cached.key == key { return cached.image }
+        let live = RetouchPipeline.apply(retouch, faces: faces, retouch: photo.retouchFaces(), to: source)
+        defer { lastRetouchKey = key }
+        guard key == lastRetouchKey, let cached = texture(of: live) else { return live }
+        retouchCache = (key, cached)
         return cached
     }
 

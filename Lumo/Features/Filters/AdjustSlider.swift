@@ -4,12 +4,34 @@ import SwiftUI
 /// Bipolar (−100…+100): the fill grows from the centre either way, centre tick, haptic when crossing 0.
 /// 0…100: fill from the left, haptics at 0 and 100. Double-tap resets to 0.
 /// `onChange` fires live while dragging; `onRelease` once when the finger lifts (one undo step).
+/// Also Beautify's sliders (`init(title:range:…)`).
 struct AdjustSlider: View {
-    let tool: AdjustTool
+    let title: String
+    let range: ClosedRange<Int>
+    let isBipolar: Bool
     let value: Int
     let onChange: (Int) -> Void
     var onRelease: () -> Void = {}
     let onReset: () -> Void
+    var identifier = "editor.adjustSlider"
+
+    init(tool: AdjustTool, value: Int, onChange: @escaping (Int) -> Void, onRelease: @escaping () -> Void = {},
+         onReset: @escaping () -> Void) {
+        self.init(title: tool.title, range: tool.range, isBipolar: tool.isBipolar, value: value, onChange: onChange,
+                  onRelease: onRelease, onReset: onReset)
+    }
+
+    init(title: String, range: ClosedRange<Int>, isBipolar: Bool, value: Int, onChange: @escaping (Int) -> Void,
+         onRelease: @escaping () -> Void = {}, onReset: @escaping () -> Void, identifier: String = "editor.adjustSlider") {
+        self.title = title
+        self.range = range
+        self.isBipolar = isBipolar
+        self.value = value
+        self.onChange = onChange
+        self.onRelease = onRelease
+        self.onReset = onReset
+        self.identifier = identifier
+    }
 
     @State private var isDragging = false
     @State private var haptic = 0
@@ -17,8 +39,8 @@ struct AdjustSlider: View {
     private let knob: CGFloat = 24
     private let track: CGFloat = 4
 
-    private var lower: Double { Double(tool.range.lowerBound) }
-    private var span: Double { Double(tool.range.upperBound - tool.range.lowerBound) }
+    private var lower: Double { Double(range.lowerBound) }
+    private var span: Double { Double(range.upperBound - range.lowerBound) }
     /// 0…1 position of `v` along the track.
     private func fraction(_ v: Int) -> CGFloat { CGFloat((Double(v) - lower) / span) }
 
@@ -32,7 +54,7 @@ struct AdjustSlider: View {
                 Capsule().fill(LumoColor.iridescent)
                     .frame(width: max(abs(x - origin), value == 0 ? 0 : track), height: track)
                     .offset(x: min(x, origin))
-                if tool.isBipolar {
+                if isBipolar {
                     Capsule().fill(LumoColor.textTertiary).frame(width: 2, height: 10).offset(x: origin - 1)
                 }
                 Circle()
@@ -64,7 +86,7 @@ struct AdjustSlider: View {
         .animation(.spring(response: 0.25, dampingFraction: 0.7), value: isDragging)
         .sensoryFeedback(.impact(weight: .light), trigger: haptic)
         .accessibilityElement()
-        .accessibilityLabel(tool.title)
+        .accessibilityLabel(title)
         .accessibilityValue(AdjustTool.label(value))
         .accessibilityAdjustableAction { direction in
             switch direction {
@@ -74,13 +96,13 @@ struct AdjustSlider: View {
             }
             onRelease()
         }
-        .accessibilityIdentifier("editor.adjustSlider")
+        .accessibilityIdentifier(identifier)
     }
 
     private func update(to raw: Double) {
-        let new = min(max(Int(raw.rounded()), tool.range.lowerBound), tool.range.upperBound)
+        let new = min(max(Int(raw.rounded()), range.lowerBound), range.upperBound)
         guard new != value else { return }
-        let marks = tool.isBipolar ? [0] : [tool.range.lowerBound, tool.range.upperBound]
+        let marks = isBipolar ? [0] : [range.lowerBound, range.upperBound]
         if marks.contains(where: { (value < $0 && new >= $0) || (value > $0 && new <= $0) }) { haptic += 1 }
         onChange(new)
     }

@@ -79,10 +79,11 @@ final class RenderEngine: @unchecked Sendable {
 
     // MARK: Graph
 
-    /// The edit applied to an upright input: the filter (LUT + its effects at filter intensity), then the
-    /// Adjust tools (`AdjustPipeline`). One Core Image graph, rendered once.
-    func image(for state: EditState, input: CIImage) -> CIImage {
-        AdjustPipeline.apply(state, to: filtered(state, input: input))
+    /// The edit applied to an upright input (the whole photo at any size): Beautify's face warps (`faces`
+    /// normalised), the filter (LUT + its effects at filter intensity), then the Adjust tools. One Core Image graph,
+    /// rendered once.
+    func image(for state: EditState, input: CIImage, faces: BeautifyFaces = BeautifyFaces()) -> CIImage {
+        AdjustPipeline.apply(state, to: filtered(state, input: BeautifyPipeline.apply(state.beautify, faces: faces, to: input)))
     }
 
     /// The filter stage alone (LUT + the filter's own bloom / vignette / grain at `state.intensity`); the input
@@ -189,7 +190,7 @@ final class RenderEngine: @unchecked Sendable {
         defer { signposter.endInterval("export", interval) }
 
         guard let decoded = photo.decode(maxSide: Self.exportLongSide(for: photo.pixelSize)) else { throw ExportError.decodeFailed }
-        let output = image(for: state, input: CIImage(cgImage: decoded)).settingProperties([:])
+        let output = image(for: state, input: CIImage(cgImage: decoded), faces: photo.beautifyFaces(for: state.beautify)).settingProperties([:])
         let colorSpace = Self.colorSpace(for: photo)
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("lumo-export-\(UUID().uuidString).jpg")
         let quality = CIImageRepresentationOption(rawValue: kCGImageDestinationLossyCompressionQuality as String)

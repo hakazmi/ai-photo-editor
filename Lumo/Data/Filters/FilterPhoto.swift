@@ -16,6 +16,9 @@ final class FilterPhoto: @unchecked Sendable, Identifiable, Hashable {
     private let source: CGImageSource
     private let lock = NSLock()
     private var downsampled: [Int: CGImage] = [:]
+    private var detectedFaces: [FaceLandmarks] = []
+    private var retouchCache: [RetouchFace?]?
+    private var retouchMs: Double = 0
 
     convenience init?(url: URL) {
         guard let source = CGImageSourceCreateWithURL(url as CFURL, [kCGImageSourceShouldCache: false] as CFDictionary)
@@ -43,6 +46,38 @@ final class FilterPhoto: @unchecked Sendable, Identifiable, Hashable {
     }
 
     var longSide: CGFloat { max(pixelSize.width, pixelSize.height) }
+
+    /// Faces found by `FaceDetector` (normalised, upright, largest first); empty until detection ran. Every render
+    /// of this photo (preview, sharp zoom, save) warps with these.
+    var faces: [FaceLandmarks] {
+        get { lock.withLock { detectedFaces } }
+        set { lock.withLock { detectedFaces = newValue; retouchCache = nil } }
+    }
+
+    /// Retouch masks + skin colour per face, built once (on first use, or `prepareRetouch()` after detection) and
+    /// kept until the faces change.
+    func retouchFaces() -> [RetouchFace?] {
+        if let cached = lock.withLock({ retouchCache }) { return cached }
+        let faces = self.faces
+        let start = ContinuousClock.now
+        let built = RetouchMask.build(faces: faces, photoSize: pixelSize, sample: decode(maxSide: BeautifyTuning.skinSampleSide))
+        let ms = start.duration(to: .now).milliseconds
+        lock.withLock {
+            if detectedFaces == faces {
+                retouchCache = built
+                retouchMs = ms
+            }
+        }
+        return built
+    }
+
+    /// How long the last mask build took (ms).
+    var retouchBuildMilliseconds: Double { lock.withLock { retouchMs } }
+
+    /// What Beautify renders with: the faces, and Retouch's masks only when a Retouch slider is on (built then).
+    func beautifyFaces(for state: BeautifyState) -> BeautifyFaces {
+        BeautifyFaces(faces: faces, retouch: state.faces.values.contains { $0.hasRetouch } ? retouchFaces() : [])
+    }
 
     static func == (lhs: FilterPhoto, rhs: FilterPhoto) -> Bool { lhs.id == rhs.id }
     func hash(into hasher: inout Hasher) { hasher.combine(id) }

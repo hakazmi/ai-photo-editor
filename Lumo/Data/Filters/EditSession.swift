@@ -31,6 +31,30 @@ final class EditSession {
         let serial: Int
     }
 
+    /// Beautify: face detection (once per photo, after the working image loads), the face being edited (largest
+    /// first) and which eye(s) the slider moves. See `EditSession+Beautify.swift`.
+    enum FaceDetection: Equatable {
+        case pending
+        case done(count: Int)
+    }
+    private(set) var faceDetection = FaceDetection.pending
+    private(set) var faces: [FaceLandmarks] = []
+    var selectedFace = 0
+    var eyeSide = EyeSide.both
+    /// The Beautify tool open in the panel and each tool's chosen sub-tool.
+    var beautifyTool = BeautifyTool.eyes
+    var beautifySubTool: [BeautifyTool: BeautifySlider] = [.nose: .noseSize, .lips: .lipsSize, .face: .faceWidth, .retouch: .smooth]
+    /// Faces whose landmarks failed `LandmarkCheck` (rules broken, by face index).
+    private(set) var faceChecks: [Int: [LandmarkCheck.Rule]] = [:]
+    /// Detection time of this photo (DEBUG readout, timings).
+    private(set) var detectionMs: Double?
+    /// Bumped when undo/redo changed Beautify: the editor switches to the Beautify tab.
+    private(set) var beautifyFocus = 0
+    #if DEBUG
+    /// DEBUG: draw the detected landmarks over the photo (`-showLandmarks`).
+    var showsLandmarks = DebugLaunch.flag("showLandmarks")
+    #endif
+
     /// The last committed state (the slider may move `state` away from it until release).
     @ObservationIgnored private var committed = EditState.original
     @ObservationIgnored private var intensities: [String: Double] = [:]
@@ -70,6 +94,31 @@ final class EditSession {
             compositor = PreviewCompositor(photo: photo, engine: engine)
             compositor?.isSharpZoomEnabled = !DebugLaunch.flag("noSharpZoom")
         }
+        await detectFaces()
+    }
+
+    /// Vision on a ~1024px upright copy, off the main thread; the faces go on the photo (every render uses them).
+    func detectFaces() async {
+        guard faceDetection == .pending else { return }
+        let photo = photo
+        var result = await Task.detached(priority: .userInitiated) { FaceDetector.detect(photo: photo) }.value
+        #if DEBUG
+        // `-landmarks <json>`: faces detected on the Mac (tools/beautify_landmarks.swift) instead of the simulator's
+        // unreliable Vision landmarks.
+        if let path = DebugLaunch.value(for: "landmarks"), let data = FileManager.default.contents(atPath: path),
+           let faces = try? JSONDecoder().decode([FaceLandmarks].self, from: data) {
+            result = FaceDetector.Result(faces: faces, milliseconds: result.milliseconds)
+        }
+        #endif
+        guard !isReleased else { return }
+        photo.faces = result.faces
+        faces = result.faces
+        faceChecks = LandmarkCheck.run(result.faces, size: photo.pixelSize)
+        detectionMs = result.milliseconds
+        selectedFace = 0
+        faceDetection = .done(count: result.faces.count)
+        // Retouch masks + skin colour, ready before the first slider move (cached on the photo).
+        if !result.faces.isEmpty { Task.detached(priority: .utility) { _ = photo.retouchFaces() } }
     }
 
     /// Frees the working image and thumbnails (the editor closed). The session can't be used afterwards.
@@ -157,6 +206,7 @@ final class EditSession {
         commit()
         guard let previous = history.undo(from: state) else { return }
         focusChangedAdjustment(from: state, to: previous)
+        focusChangedBeautify(from: state, to: previous)
         apply(previous)
     }
 
@@ -164,7 +214,34 @@ final class EditSession {
         commit()
         guard let next = history.redo(from: state) else { return }
         focusChangedAdjustment(from: state, to: next)
+        focusChangedBeautify(from: state, to: next)
         apply(next)
+    }
+
+    /// Beautify changed: show it, on the face that changed.
+    private func focusChangedBeautify(from current: EditState, to next: EditState) {
+        guard current.beautify != next.beautify else { return }
+        let changed = Set(current.beautify.faces.keys).union(next.beautify.faces.keys)
+            .filter { current.beautify[face: $0] != next.beautify[face: $0] }
+        if let face = changed.min(), faces.indices.contains(face) {
+            selectedFace = face
+            let before = current.beautify[face: face], after = next.beautify[face: face]
+            if let slider = BeautifySlider.allCases.first(where: { before[$0] != after[$0] }) {
+                beautifyTool = before.preset != after.preset && (after.preset ?? .none) != .none ? .presets : slider.tool
+                if slider.tool != .eyes { beautifySubTool[slider.tool] = slider }
+            }
+        }
+        beautifyFocus += 1
+    }
+
+    // MARK: Beautify (state changes; see EditSession+Beautify.swift)
+
+    /// Live change of the Beautify settings (renders, no undo step).
+    func updateBeautify(_ change: (inout BeautifyState) -> Void) {
+        var next = state.beautify
+        change(&next)
+        guard next != state.beautify else { return }
+        state.beautify = next
     }
 
     private func focusChangedAdjustment(from current: EditState, to next: EditState) {

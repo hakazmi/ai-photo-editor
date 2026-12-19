@@ -123,6 +123,67 @@ Developer docs (backend architecture, flows, AWS, database, operations, app inte
   the editor. `SharpZoomMemoryTests` prints `ZOOM_MEMORY` / `ZOOM_PAN` for a synthetic 8064×6048 photo.
   `COMPRESS_PNG_FILES` is off so LUT PNGs ship unmodified.
 
+## Beautify (on-device, free; 3 stages done: eyes, nose, lips, face shape, presets, Retouch)
+- Engine: `Lumo/Data/Beautify`. `FaceDetector` = Vision `VNDetectFaceLandmarksRequest` (76 points; NOT the newer
+  `DetectFaceLandmarksRequest`), once per photo off the main thread on an upright ~1024px decode; `FaceLandmarks` are
+  normalised, origin bottom left (Vision = Core Image), Left/Right = as seen on screen (eyes, pupils, nose, noseCrest,
+  medianLine, outer/inner lips, faceContour); stored on `FilterPhoto.faces` so preview, sharp zoom and save warp the
+  same spot at their own size. `LocalWarp` = one Core Image warp kernel in Metal (`LocalWarp.metal`, built with
+  `MTL_COMPILER_FLAGS -fcikernel` / `MTLLINKER_FLAGS -cikernel`; needs Xcode's Metal Toolchain component), 16 `WarpOp`s
+  per pass, more ops = more passes (chained; `LocalWarp.sourcePoint` is the CPU twin incl. passes). Kinds: scale,
+  push (translate along a vector), directional scale (one axis). Falloff (1 − t²)², nothing moves outside the radius,
+  strength 0 = untouched. Order: Retouch (original pixels, original landmarks) → warps → filter → Adjust.
+- `BeautifyPipeline`: `FaceFrame` = the face's own axes (origin between the eyes, u = eye line, v = up, so every
+  direction follows the head's roll; W = jaw contour span, H = face box height). Eyes/Nose size/Lips size = scale;
+  Nose width = directional along u; Lips plump = directional along v; Slim / V-shape / Jawline = pushes at contour
+  anchors toward the centre line (resampled every 0.5 R, amounts added per anchor, capped, divided by the neighbours'
+  overlap); Chin = one push along v (+ = longer).
+- Tunables (`BeautifyTuning`, `BeautifyState.swift`): eyes `eyeRadiusToWidth` 1.4, `maxEyeSizeChange` 0.15; nose
+  `noseRadiusToWidth` 1.5, `maxNoseSizeChange` 0.12, `maxNoseWidthChange` 0.15; lips `lipsRadiusToWidth` 1.3,
+  `maxLipsSizeChange` 0.12, `maxLipsPlumpChange` 0.15; contour `contourRadiusToFaceWidth` 0.22, `contourAnchorSpacing`
+  0.5, `maxFaceWidthPush` 0.06 W, `maxVShapePush` 0.07 W, `maxJawlinePush` 0.06 W, `maxChinPush` 0.05 H,
+  `chinRadiusToFaceWidth` 0.3, `maxPushToRadius` 0.35 (no fold); contour radius 0.18 (owner's call; less
+  background bending than 0.22, `BEAUTIFY_BENDING`). All constants live in `BeautifyTuning.swift`.
+  Presets: `BeautifyTuning.presets` (the one table; eyes = both): Natural eyes 15 / face width 15 / nose width 10 /
+  smooth 20 / eye bags 20; Glam eyes 25 / V-shape 25 / nose size 15 / lips plump 20 / smooth 35 / eye bags 30 / eye
+  bright 25; Cute eyes 35 / chin −20 / face width 20 / nose size 15 / smooth 30 / eye bags 25 / eye bright 20; Slim
+  face width 40 / V-shape 30 / jawline 25 / smooth 15.
+- Retouch (`Retouch*.swift`, kernels in `Retouch.metal`), sliders 0…100: Smooth = frequency separation (guided filter
+  on a fine-blurred copy; the fine texture is added back, ≥ 40% on flat skin and all of it at edges such as hairs),
+  gated by a cached skin mask (jaw contour + estimated forehead, minus eyes / brows / lips / nostrils, feathered) AND
+  a per-pixel skin-colour gate (cheek samples: chromaticity + log luminance), so hair, beards and background stay;
+  Eye Bags = the crescent's low frequencies lifted toward the cheek below (never darker); Eye Bright = brightness
+  fading toward white + light local contrast + sharpen inside the open eyes (closed eyes skipped). Masks + skin model
+  are built once per photo (`FilterPhoto.retouchFaces()`, started after detection, dropped when the faces change);
+  radii are fractions of the face width, so preview / sharp zoom / save match. The editor preview caches the Retouch
+  result (`PreviewCompositor.retouchStage`, key = size + Retouch values + faces) so shape drags only warp. A colour kernel's inputs must be
+  cropped to its extent (otherwise Core Image ran it over the whole photo).
+- Settings live in `EditState.beautify` (per face: `BeautifySlider` → value, non-zero only; a preset just sets the
+  sliders, `Face.preset` nil = "Custom", None = all 0) → undo/redo/compare/Reset/Save like Filters and Adjust.
+  UI: tools Presets, Eyes (Both/Left/Right), Nose (Size/Width), Lips (Size/Plump), Face (Slim/V-shape/Chin/Jawline),
+  Retouch (Smooth/Eye Bags/Eye Bright, 0…100), sub-tools in the header (`SubToolPicker`), one slider; the six tools
+  spread evenly, or scroll where they don't fit.
+- Self-check (`LandmarkCheck`, after detection, per face): eyes in the face box, eyes ≥ 25% of the face width apart,
+  nose between eyes and mouth, mouth below nose, jaw contour round the lower face. Fails → log "Beautify: landmarks
+  look wrong" + rule; DEBUG: red "Landmarks?" badge on the photo (tools stay on); Release: tools off for that face,
+  "Couldn't map this face. Try another photo.".
+- The iOS 26 SIMULATOR's Vision landmark points are unreliable (they change run to run; face boxes are fine). For
+  simulator checks of the warp: `swiftc -O tools/beautify_landmarks.swift -o /tmp/lm && /tmp/lm <photo> <out.json>`
+  (runs Vision natively on the Mac), then launch with `-landmarks <out.json>` (DEBUG only). Mac landmarks for the six
+  stand-in sample photos: `LumoTests/Fixtures/landmarks-<photo>.json` (unit tests, benchmark, sheets).
+- Test photos: `beautify-test-photos/` (git-ignored, never bundled); `BeautifyBenchmarkTests` prints `BEAUTIFY_TIMING`
+  (every tool active). `TEST_RUNNER_LUMO_WRITE_SHEETS=1 … -only-testing:LumoTests/BeautifySheetTests` writes
+  `screenshots/beautify-stage2/<photo>-tools|presets|face-shape.png` (face shape with an amplified difference map:
+  look for background bending); `BeautifyRetouchSheetTests` (same switch) writes `screenshots/beautify-stage3/`
+  (`<photo>-retouch|presets|texture|beard.png`). Benchmark Mac landmarks for a test photo: `beautify-test-photos/<photo>.json`.
+- Flags (editor): `-tab beautify`, `-eyes <−100…100>`, `-eyeSide both|left|right`, `-face <n>` (1-based),
+  `-beautify noseSize=50,chin=-30` (slider ids: leftEye rightEye noseSize noseWidth lipsSize lipsPlump faceWidth vShape
+  chin jawline smooth eyeBags eyeBright), `-preset none|natural|glam|cute|slim`,
+  `-beautifyTool presets|eyes|nose|lips|face|retouch`, `-subTool <slider>`,
+  `-showLandmarks` (DEBUG landmark overlay; also the face icon in the Beautify header), `-landmarks <json>`.
+  Ids: `beautify.title|side|subTools|reset|slider|sliderValue|noFace|unmapped|landmarks|landmarkWarning`,
+  `beautify.tool.<tool>`, `beautify.preset.<preset>`, `beautify.preset.custom`, `beautify.face.<n>`.
+
 ## Environments (staging / prod) — see `docs/environments.md`
 - Work ONLY against staging. Never read, print, copy or use `.env.prod` / `.env.production*` (denied in
   `.claude/settings.json`), and never run commands against the prod database or prod Supabase project.
@@ -154,6 +215,7 @@ Developer docs (backend architecture, flows, AWS, database, operations, app inte
   The look catalog is NOT in the Lambda package (deploy.sh refuses if look data slips in): it's in S3 `catalog/`.
 
 ## Build
+Building needs Xcode's Metal Toolchain (Beautify's Core Image kernels): `xcodebuild -downloadComponent MetalToolchain` once per machine.
 ```
 xcodegen generate
 xcodebuild -project Lumo.xcodeproj -scheme Lumo -destination 'platform=iOS Simulator,name=iPhone 17' -derivedDataPath build/DerivedData build

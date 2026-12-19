@@ -81,7 +81,7 @@ extension PreviewCompositor {
         if !covers || abs(wanted.width / size.width - 1) > 0.02 { requestSharpRegion(viewport, virtualSize: wanted) }
 
         let canvas = region.image.clampedToExtent().cropped(to: CGRect(origin: .zero, size: size))
-        let picture = !showOriginal && state.isEdited ? engine.image(for: state, input: canvas) : canvas
+        let picture = !showOriginal && state.isEdited ? engine.image(for: state, input: canvas, faces: photo.beautifyFaces(for: state.beautify)) : canvas
         let rect = viewport.imageRect
         let place = CGAffineTransform(translationX: rect.minX, y: rect.minY)
             .scaledBy(x: rect.width / size.width, y: rect.height / size.height)

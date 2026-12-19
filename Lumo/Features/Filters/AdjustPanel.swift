@@ -102,12 +102,33 @@ struct AdjustToolButton: View {
     let isSelected: Bool
     let action: () -> Void
 
+    static let size: CGFloat = EditorToolButton.size
+
+    var body: some View {
+        EditorToolButton(title: tool.title, systemImage: tool.systemImage, isSelected: isSelected, isChanged: value != 0,
+                         accessibilityValue: value == 0 ? "0" : "\(AdjustTool.label(value)), changed",
+                         identifier: "adjust.\(tool.rawValue)", action: action)
+    }
+}
+
+/// The editor's round tool button (Adjust tools, Beautify tools): 48pt glass circle with a symbol, the name below,
+/// iridescent ring when selected, a dot when changed — or a small `badge` ("Coming soon") instead of the dot.
+struct EditorToolButton: View {
+    let title: String
+    let systemImage: String
+    let isSelected: Bool
+    var isChanged = false
+    var badge: String? = nil
+    var accessibilityValue = ""
+    let identifier: String
+    let action: () -> Void
+
     static let size: CGFloat = 48
 
     var body: some View {
         Button(action: action) {
             VStack(spacing: 4) {
-                Image(systemName: tool.systemImage)
+                Image(systemName: systemImage)
                     .font(.system(size: 18, weight: .medium))
                     .foregroundStyle(isSelected ? LumoColor.textPrimary : LumoColor.textSecondary)
                     .frame(width: Self.size, height: Self.size)
@@ -115,15 +136,23 @@ struct AdjustToolButton: View {
                     .overlay {
                         if isSelected { Circle().strokeBorder(LumoColor.iridescent, lineWidth: 2) }
                     }
-                Text(tool.title)
+                Text(title)
                     .lumoStyle(isSelected ? .captionStrong : .caption)
                     .foregroundStyle(isSelected ? LumoColor.textPrimary : LumoColor.textSecondary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.85)
-                Circle()
-                    .fill(LumoColor.iridescent)
-                    .frame(width: 5, height: 5)
-                    .opacity(value == 0 ? 0 : 1)
+                if let badge {
+                    Text(badge)
+                        .lumoStyle(.badge)
+                        .foregroundStyle(LumoColor.textTertiary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                } else {
+                    Circle()
+                        .fill(LumoColor.iridescent)
+                        .frame(width: 5, height: 5)
+                        .opacity(isChanged ? 1 : 0)
+                }
             }
             .frame(width: Self.size + 14)
             .contentShape(Rectangle())
@@ -131,9 +160,9 @@ struct AdjustToolButton: View {
         .buttonStyle(.plain)
         .animation(.easeOut(duration: 0.15), value: isSelected)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(tool.title)
-        .accessibilityValue(value == 0 ? "0" : "\(AdjustTool.label(value)), changed")
+        .accessibilityLabel(badge.map { "\(title), \($0)" } ?? title)
+        .accessibilityValue(accessibilityValue)
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
-        .accessibilityIdentifier("adjust.\(tool.rawValue)")
+        .accessibilityIdentifier(identifier)
     }
 }
