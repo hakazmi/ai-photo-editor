@@ -2,10 +2,10 @@ import SwiftData
 import SwiftUI
 
 /// Profile (sheet from the avatar on AI Create): guest card, credits (from the server with the live backend) and
-/// settings; Settings → Account & data (`AccountDataView`) holds the retention note, Delete my data and Delete account.
+/// settings (Privacy / Terms of use = the website in Safari, Help & support = `SupportSheet`); Settings → Account & data
+/// (`AccountDataView`) holds the retention note, AI photo consent, Delete my data and Delete account.
 struct ProfileView: View {
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.openURL) private var openURL
     @Environment(CreditStore.self) private var credits
     @Environment(RevenueCatPurchases.self) private var store
     @Environment(BackendSession.self) private var backend
@@ -14,11 +14,12 @@ struct ProfileView: View {
     @State private var page: WebPage?
     @State private var purchaseRoute: PurchaseRoute?
     @State private var isRestoring = false
-    /// DEBUG `-accountData` (or `-deleteSheet` / `-deleteAccountSheet`) opens Account & data.
+    /// DEBUG `-accountData` (or `-deleteSheet` / `-deleteAccountSheet` / `-privacySheet`) opens Account & data.
     @State private var isShowingAccountData = DebugLaunch.flag("accountData") || DebugLaunch.flag("deleteSheet")
-        || DebugLaunch.flag("deleteAccountSheet")
+        || DebugLaunch.flag("deleteAccountSheet") || DebugLaunch.flag("privacySheet")
     @State private var isShowingSignOut = DebugLaunch.flag("signOutSheet")
-    @State private var isShowingPrivacy = DebugLaunch.flag("privacySheet")
+    /// DEBUG `-supportSheet` (or `-supportPage`: the sheet with the support page open).
+    @State private var isShowingSupport = DebugLaunch.flag("supportSheet") || DebugLaunch.flag("supportPage")
 
     var body: some View {
         NavigationStack {
@@ -74,8 +75,8 @@ struct ProfileView: View {
         .safariSheet($page)
         .purchaseFlow($purchaseRoute)
         .sessionExpiredPrompt()   // Profile is a sheet: the root can't present over it
-        .sheet(isPresented: $isShowingPrivacy) {
-            AIPrivacySheet(onClose: { isShowingPrivacy = false })
+        .sheet(isPresented: $isShowingSupport) {
+            SupportSheet(onClose: { isShowingSupport = false })
         }
         .sheet(isPresented: $isShowingSignOut) {
             SignOutSheet(onSignOut: signOut, onCancel: { isShowingSignOut = false })
@@ -95,8 +96,8 @@ struct ProfileView: View {
         switch row {
         case .restore: restore()
         case .manageSubscription: Task { await store.manageSubscriptions() }
-        case .support: AppConfig.supportMailURL.map { openURL($0) }
-        case .privacy: isShowingPrivacy = true
+        case .support: isShowingSupport = true
+        case .privacy: page = .privacy
         case .terms: page = .terms
         case .accountData: isShowingAccountData = true
         }

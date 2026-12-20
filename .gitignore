@@ -39,3 +39,7 @@ previews-backup/
 
 # Beautify test photos (tests and simulator screenshots only; never commit or bundle)
 beautify-test-photos/
+
+# Website build output
+website/dist/
+website/.vercel/

@@ -21,6 +21,7 @@ struct WebPage: Identifiable, Equatable {
 
     static let terms = WebPage(url: AppConfig.termsURL)
     static let privacy = WebPage(url: AppConfig.privacyURL)
+    static let support = WebPage(url: AppConfig.supportURL)
 }
 
 extension View {

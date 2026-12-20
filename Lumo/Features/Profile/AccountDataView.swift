@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Profile → Settings → "Account & data": what happens to your data, Delete my data and Delete account (the same
-/// actions and confirmations they had on Profile; only their place changed).
+/// Profile → Settings → "Account & data": what happens to your data, AI photo consent (`AIPrivacySheet`: status and
+/// Withdraw consent), Delete my data and Delete account.
 struct AccountDataView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(RevenueCatPurchases.self) private var store
@@ -13,6 +13,7 @@ struct AccountDataView: View {
     @State private var isShowingDelete = DebugLaunch.flag("deleteSheet")
     @State private var isShowingDeleteAccount = DebugLaunch.flag("deleteAccountSheet")
     @State private var isDeletingAccount = false
+    @State private var isShowingConsent = DebugLaunch.flag("privacySheet")
 
     var body: some View {
         ScrollView {
@@ -39,6 +40,8 @@ struct AccountDataView: View {
                     .overlay(RoundedRectangle(cornerRadius: LumoRadius.card, style: .continuous)
                         .strokeBorder(LumoColor.glassStroke, lineWidth: 1))
                     .accessibilityIdentifier("accountData.privacyNote")
+
+                consentRow
 
                 DestructiveButton(title: "Delete my data") { isShowingDelete = true }
                     .accessibilityIdentifier("profile.deleteData")
@@ -70,6 +73,9 @@ struct AccountDataView: View {
         .background(LumoColor.background.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
         .lumoToast($toast)
+        .sheet(isPresented: $isShowingConsent) {
+            AIPrivacySheet(onClose: { isShowingConsent = false })
+        }
         .sheet(isPresented: $isShowingDelete) {
             DeleteDataSheet(onDelete: deleteData, onCancel: { isShowingDelete = false })
         }
@@ -77,6 +83,28 @@ struct AccountDataView: View {
             DeleteAccountSheet(isDeleting: isDeletingAccount, onDelete: deleteAccount,
                                onCancel: { isShowingDeleteAccount = false })
         }
+    }
+
+    /// "AI photo consent" → the consent status and Withdraw consent.
+    private var consentRow: some View {
+        Button { isShowingConsent = true } label: {
+            HStack(spacing: 14) {
+                Text("AI photo consent").lumoStyle(.bodyLarge)
+                Spacer(minLength: 8)
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(LumoColor.textTertiary)
+            }
+            .foregroundStyle(LumoColor.textPrimary)
+            .padding(.horizontal, 16)
+            .frame(height: 50)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PressableButtonStyle())
+        .background(RoundedRectangle(cornerRadius: LumoRadius.card, style: .continuous).fill(LumoColor.groupedFill))
+        .overlay(RoundedRectangle(cornerRadius: LumoRadius.card, style: .continuous)
+            .strokeBorder(LumoColor.glassStroke, lineWidth: 1))
+        .accessibilityIdentifier("accountData.consent")
     }
 
     private func section(_ title: String) -> some View {

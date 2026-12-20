@@ -1,0 +1,9 @@
+{
+  "name": "lumo-site",
+  "private": true,
+  "type": "module",
+  "description": "Lumo legal website (privacy, terms, support). Static HTML built from content/*.md, no dependencies.",
+  "scripts": {
+    "build": "node build.mjs"
+  }
+}

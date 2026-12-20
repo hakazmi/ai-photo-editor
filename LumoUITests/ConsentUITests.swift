@@ -1,6 +1,6 @@
 import XCTest
 
-/// B4: the AI consent screen (asked once, before the first photo is sent), Not now / Agree, Profile → Privacy →
+/// B4: the AI consent screen (asked once, before the first photo is sent), Not now / Agree, Profile → Account & data → AI photo consent →
 /// Withdraw consent, Filters without consent, and the 3-day notices (Generating line, the two Creations cards).
 /// `-resetConsent` starts without consent (other `-screen` launches start with it). With
 /// `TEST_RUNNER_LUMO_SHOTS_DIR=<abs path>` the screens are saved as screenshots.
@@ -103,10 +103,12 @@ final class ConsentUITests: XCTestCase {
     func testWithdrawInProfileThenAIAsksAgain() {
         let app = launch(["-screen", "profile"])
         XCTAssertTrue(element(app, "profile.guest").waitForExistence(timeout: 10))
-        let row = element(app, "profile.privacy")
-        for _ in 0..<4 where !row.isHittable { app.swipeUp() }
-        XCTAssertTrue(row.isHittable)
-        XCTAssertTrue(row.label.contains("Privacy"))
+        let accountData = element(app, "profile.accountData")
+        for _ in 0..<4 where !accountData.isHittable { app.swipeUp() }
+        accountData.tap()
+        let row = element(app, "accountData.consent")
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        XCTAssertTrue(row.label.contains("AI photo consent"))
         sleep(1)
         shot("b4-profile-privacy-row")
         row.tap()
@@ -119,6 +121,8 @@ final class ConsentUITests: XCTestCase {
         XCTAssertFalse(element(app, "privacy.withdraw").exists)
         element(app, "privacy.done").tap()
         waitGone(element(app, "privacy.title"))
+        element(app, "accountData.back").tap()
+        XCTAssertTrue(element(app, "profile.close").waitForExistence(timeout: 5))
         element(app, "profile.close").tap()
 
         let card = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'lookCard.'")).firstMatch

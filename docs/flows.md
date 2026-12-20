@@ -69,7 +69,7 @@ sequenceDiagram
 - The server enforces it: `POST /v1/jobs` answers 403 `consent_required` while the profile has no `ai_consent_at`.
   The app never hits this in practice: after every `/v1/me` it re-sends its stored consent when the server lacks it
   (a new guest after sign-out, a merged account), and a 403 during submit re-sends it once and retries.
-- **Profile → Privacy** shows the same text, the Privacy Policy link, when consent was given, and **Withdraw
+- **Profile → Account & data → AI photo consent** shows the same text, the Privacy Policy link, when consent was given, and **Withdraw
   consent** (cleared on the phone and with `DELETE /v1/me/consent`; AI features ask again).
 - Filters and Adjust never ask: they never send a photo.
 - Changing the text means bumping `AIConsent.currentVersion`: everyone is asked again.

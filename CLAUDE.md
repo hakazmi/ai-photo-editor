@@ -184,6 +184,15 @@ Developer docs (backend architecture, flows, AWS, database, operations, app inte
   Ids: `beautify.title|side|subTools|reset|slider|sliderValue|noFace|unmapped|landmarks|landmarkWarning`,
   `beautify.tool.<tool>`, `beautify.preset.<preset>`, `beautify.preset.custom`, `beautify.face.<n>`.
 
+## Website (`website/`, https://lumo.syarix.com)
+- Legal pages: `website/content/{privacy,terms,support}.md` are the owner's text: never reword them. `node build.mjs`
+  (no dependencies) writes plain HTML + `static/style.css` into `website/dist/` (git-ignored); no scripts, cookies or
+  analytics. Clean URLs via `vercel.json` (`cleanUrls`, security headers). Deploy from `website/`: `npx vercel --prod`
+  (project lumo-site, linked in `website/.vercel/`, git-ignored). DNS: CNAME `lumo` at the syarix.com provider.
+- The app links there through `AppConfig.privacyURL` / `termsURL` / `supportURL` (Paywall, onboarding, consent,
+  Profile → Privacy / Terms of use in `SafariView`; Help & support = `SupportSheet`: support page or Email us to
+  `AppConfig.supportEmail`, subject "Lumo support", app + iOS version in the body; copies the address without Mail).
+
 ## Environments (staging / prod) — see `docs/environments.md`
 - Work ONLY against staging. Never read, print, copy or use `.env.prod` / `.env.production*` (denied in
   `.claude/settings.json`), and never run commands against the prod database or prod Supabase project.
@@ -238,7 +247,7 @@ button's value is "<n> new"; Step 8: `onboarding.title|continue|legal`, `onboard
 `paywall.title|subtitle|close|continue|finePrint|status|restore|terms|privacy|currentPlan|manage`, `paywall.plan.plus|gold`,
 `paywall.pack.starter|pack_40`, `confirm.credits`,
 `profile.close|guest|apple|account|signedInWith|signOut|balance|breakdown|plan|getMore|version`,
-`accountData.title|back|privacyNote|manage` with `profile.deleteData|deleteAccount` (Settings → Account & data),
+`accountData.title|back|privacyNote|consent|manage`, `support.title|page|email|cancel` with `profile.deleteData|deleteAccount` (Settings → Account & data),
 `signOut.title|confirm|cancel`, `keepCredits.title|apple|notNow`, `consent.title|agree|notNow|privacy`,
 `privacy.title|status|withdraw|done`, `sessionExpired.title|apple|notNow`, `result.savedHint`, `result.savedHint.dismiss`, `creation.unsaved`, `creation.expired`,
 `generating.title`, `deleteAccount.title|confirm|cancel`, `failure.title|message|retry|getCredits`, `profile.<settings row>`
@@ -338,7 +347,7 @@ Never require a physical device for a step unless the prompt says so.
   `OnboardingPaywall`, flag in UserDefaults + Keychain so a reinstall doesn't show it again; never automatic after that), `Lumo/Features/Purchases`
   (`PaywallView`: Gold (Best value, pre-selected) + Plus, Credit packs (Starter while available, 40 Credits), Plus →
   "Upgrade to Gold", Gold → packs only, current plan + Manage subscription, renewal terms, Restore Purchases, Terms of
-  Use = Apple's EULA, Privacy Policy = `AppConfig.privacyPolicyURLPlaceholder` (REPLACE before submission);
+  Use = `AppConfig.termsURL` (the website's /terms, which links to Apple's EULA), Privacy Policy = `AppConfig.privacyURL`;
   `.purchaseFlow(_:)` + `CreditStore.gateRoute`: not enough credits / the Home credit pill / Profile → the paywall; after a
   purchase the screen continues what needed the credit), `Lumo/Features/Profile`.
 - `Lumo/App/AppRouter.swift` – `AppRoute` and the Home/Creations paths; flow screens close/replace themselves through it.
@@ -361,7 +370,8 @@ Never require a physical device for a step unless the prompt says so.
   `-starterBought`, `-purchaseFails`, `-purchaseCancels`, `-signedIn` (mock world starts signed in with Apple, "Alex Morgan"),
   `-mockAppleSignIn` (the Apple button signs in with a mock account; UI tests), `-keepCreditsSheet`, `-signOutSheet`,
   `-resetConsent` (no AI consent; any other `-screen` launch starts with it given), `-consentSheet` (the consent sheet open),
-  `-privacySheet` (Profile with Privacy open), `-keepConsent` (a `-screen` launch uses the stored consent),
+  `-privacySheet` (Account & data with AI photo consent open), `-supportSheet` (Help & support), `-supportPage` (its
+  support page open), `-keepConsent` (a `-screen` launch uses the stored consent),
   `-simulateSessionExpired` (Supabase reports the refresh token invalid after connect), `-resetOnboarding` (first launch again, incl. the onboarding paywall flag; other `-screen` launches
   skip onboarding), `-simulateReinstall` (onboarding again, Keychain paywall flag kept), `-onboardingGender` (with `-screen onboarding`: opens on the "Show me looks for" step), `-accountData` (Profile → Account & data), `-deleteSheet` (Account & data with Delete my data open), `-deleteAccountSheet` (Delete account open). Plain launches use the stored ledger.
 - Creations flags: `-seedCreations` (wipes, then seeds), `-seedUnsaved` (wipes, then "Making your look…" + "Ready · connect
@@ -396,7 +406,7 @@ Never require a physical device for a step unless the prompt says so.
 - AI consent (`Lumo/Data/Account/AIConsent.swift`, `Features/Account/AIConsentViews.swift`; Apple 5.1.2(i)): asked once
   before the first photo is sent (every AI entry point calls `consent.whenGiven`); version + time in UserDefaults and
   on the server (`PUT/DELETE /v1/me/consent`; jobs without it get 403). Bump `AIConsent.currentVersion` when the text
-  changes. Profile → Privacy shows it and Withdraw consent. Filters / Adjust never ask.
+  changes. Profile → Account & data → AI photo consent shows it and Withdraw consent. Filters / Adjust never ask.
 - Retention (see `docs/flows.md#retention`): inputs deleted when the job ends, results kept 3 days
   (`AppConfig.resultRetentionDays`), then `expired`; created images live only on the phone.
 - Cloud library: OFF (`AppConfig.cloudLibraryEnabled` / stack `CloudLibraryEnabled` = false). The code stays:

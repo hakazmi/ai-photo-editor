@@ -1,7 +1,7 @@
 import Foundation
 import UIKit
 
-/// App-wide constants (links, retention, support). Placeholder URLs until the website exists.
+/// App-wide constants (links, retention, support). Legal pages live on the Lumo website (`website/` in this repo).
 enum AppConfig {
     static let appName = "lumo"
     /// How long the server keeps a result so it reaches the phone (results/ lifecycle), then deletes it.
@@ -9,13 +9,15 @@ enum AppConfig {
     /// Signed-in users' cloud library (cloud fetch, import after sign-in, cloud delete). Off: Creations are local-only
     /// for everyone. The code stays (`JobStore+Cloud.swift`); the backend has the same switch.
     static let cloudLibraryEnabled = false
-    /// PLACEHOLDER — replace before App Store submission with the published Privacy Policy URL (the paywall, the
-    /// consent screen, onboarding and Profile → Privacy link here).
-    static let privacyPolicyURLPlaceholder = URL(string: "https://example.com/privacy")!
-    static let privacyURL = privacyPolicyURLPlaceholder
-    /// Terms of Use: Apple's standard EULA (paywall, onboarding, Profile).
-    static let termsURL = URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!
-    static let supportEmail = "support@example.com"
+    /// The Lumo website (Vercel project lumo-site).
+    static let websiteURL = URL(string: "https://lumo.syarix.com")!
+    /// Privacy Policy (paywall, consent screen, onboarding, Profile → Privacy).
+    static let privacyURL = websiteURL.appending(path: "privacy")
+    /// Terms of Use (paywall, onboarding, Profile); the page links to Apple's standard EULA.
+    static let termsURL = websiteURL.appending(path: "terms")
+    /// Help & support page (Profile → Help & support).
+    static let supportURL = websiteURL.appending(path: "support")
+    static let supportEmail = "syarixapps@gmail.com"
     static let manageSubscriptionsURL = URL(string: "https://apps.apple.com/account/subscriptions")!
 
     // MARK: Supabase (public values from Info.plist, written by scripts/gen-config.sh; see docs/environments.md)
@@ -66,15 +68,16 @@ enum AppConfig {
         return "\(short) (\(number))"
     }
 
-    /// mailto: link for Help & support, with the app version and device in the body.
+    /// mailto: link for Help & support ("Email us"): subject "Lumo support", the app version, device and iOS version
+    /// in the body.
     @MainActor
     static var supportMailURL: URL? {
         var components = URLComponents()
         components.scheme = "mailto"
         components.path = supportEmail
         let device = UIDevice.current
-        let body = "\n\n—\n\(appName) \(version(build: true))\n\(deviceModel) · \(device.systemName) \(device.systemVersion)"
-        components.queryItems = [URLQueryItem(name: "subject", value: "\(appName) support"), URLQueryItem(name: "body", value: body)]
+        let body = "\n\n—\nLumo \(version(build: true))\n\(deviceModel) · \(device.systemName) \(device.systemVersion)"
+        components.queryItems = [URLQueryItem(name: "subject", value: "Lumo support"), URLQueryItem(name: "body", value: body)]
         return components.url
     }
 

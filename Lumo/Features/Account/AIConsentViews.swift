@@ -85,7 +85,8 @@ struct AIConsentSheet: View {
     }
 }
 
-/// Profile → Privacy: the same text, the Privacy Policy link, when consent was given, and Withdraw consent.
+/// Profile → Account & data → AI photo consent: the same text, the Privacy Policy link, when consent was given, and
+/// Withdraw consent.
 struct AIPrivacySheet: View {
     let onClose: () -> Void
 

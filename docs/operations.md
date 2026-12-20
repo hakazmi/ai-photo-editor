@@ -179,7 +179,7 @@ Not done yet:
 - [ ] App Check / App Attest enforced in `auth.user_from_header`.
 - [ ] `MaxActiveJobsPerUser` above 0 and a prod `GlobalDailyJobCap`.
 - [ ] `CleanupDryRun=false` after checking a few dry-run counts.
-- [ ] The real Privacy Policy URL in `AppConfig.privacyURL` (consent screen, Profile → Privacy).
+- [ ] `lumo.syarix.com` serves /privacy, /terms and /support (`website/`, Vercel project lumo-site; DNS CNAME `lumo`).
 - [ ] Lambda concurrency quota raised; reserved concurrency for the worker if wanted.
 - [ ] Prod Supabase project: anonymous sign-ins, Apple provider (`com.syarix.lumo`), manual linking, asymmetric JWT
       keys; migrations run by Haider.

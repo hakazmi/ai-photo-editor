@@ -1,0 +1,7 @@
+# Upload only what the build needs.
+/*
+!/content
+!/static
+!/build.mjs
+!/package.json
+!/vercel.json

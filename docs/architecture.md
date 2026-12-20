@@ -118,7 +118,8 @@ Two green-signal rules (Haider's words, nothing else unlocks them):
 - Real payments (RevenueCat + webhooks) replace `/v1/dev/*`; App Check enforced in `auth.user_from_header`.
 - `MaxActiveJobsPerUser` above 0.
 - `CleanupDryRun=false` once the dry-run counts look right.
-- A real Privacy Policy URL in `AppConfig.privacyURL` (the consent screen links to it).
+- `lumo.syarix.com` live (DNS CNAME at the domain provider): `AppConfig.privacyURL` / `termsURL` / `supportURL`
+  point there (the consent screen, paywall, onboarding and Profile link to them).
 - A prod stage: `Stage` allowed values and the `STAGE != "dev"` guard in `config.py` must be changed on purpose.
 
 The full list is in [operations.md](operations.md#before-prod).
